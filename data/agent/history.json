@@ -42,6 +42,13 @@
       "users_prev": 231,
       "gsc_week_clicks": 40,
       "gsc_prev_week_clicks": 33
+    },
+    {
+      "date": "2026-12-05",
+      "users": 310,
+      "users_prev": 215,
+      "gsc_week_clicks": 52,
+      "gsc_prev_week_clicks": 40
     }
   ],
   "actions": [
@@ -104,6 +111,30 @@
       "type": "featured",
       "target": "/",
       "detail": "トップの「よく調べられている薬」を10件に更新（新しく4件）"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "title",
+      "target": "/medicines/yamasansenburi-2/",
+      "detail": "タイトル差し替え「ヤマサンセンブリの効果・成分｜眠くなる？似た薬との違い」→「ヤマサンセンブリ｜胃弱・食欲不振に効く？成分と効能を確認」（表示752回・クリック率0.1%）"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "title",
+      "target": "/medicines/puroderumaripeakurimu/",
+      "detail": "タイトル差し替え「プロデルマリペアクリームの効果・成分｜使い方と似た薬との違い」→「プロデルマリペアクリーム｜成分・効能と似た薬との違い」（表示121回・クリック率0.8%）"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "title",
+      "target": "/medicines/bisuteikapuserul/",
+      "detail": "タイトル差し替え「ビスティー鼻炎カプセルLの効果・成分｜眠くなる？似た薬との違い」→「ビスティー鼻炎カプセルL｜効き目・服用量・成分を整理」（表示103回・クリック率1.0%）"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "featured",
+      "target": "/",
+      "detail": "トップの「よく調べられている薬」を12件に更新（新しく8件）"
     }
   ],
   "sagasu_skip": []

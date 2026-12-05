@@ -33,6 +33,13 @@
           "post_per_day": 14.9,
           "post_days": 7,
           "verdict": "grow"
+        },
+        {
+          "date": "2026-12-05",
+          "pre_per_day": 2.0,
+          "post_per_day": 21.7,
+          "post_days": 7,
+          "verdict": "grow"
         }
       ],
       "lesson": "伸ばす → /switch/ の型（処方薬名＋市販薬名の組み合わせページ）を、平均順位18位で止まっている330薬以外の処方薬にも広げ、対象を500薬以上に拡張する。"
@@ -67,6 +74,13 @@
           "date": "2026-11-28",
           "pre_per_day": 0.0,
           "post_per_day": 0.3,
+          "post_days": 7,
+          "verdict": "drop"
+        },
+        {
+          "date": "2026-12-05",
+          "pre_per_day": 0.0,
+          "post_per_day": 2.3,
           "post_days": 7,
           "verdict": "drop"
         }
@@ -110,12 +124,27 @@
       "targets": [
         "/symptoms/"
       ],
-      "status": "proposed",
+      "status": "skipped",
       "proposed": "2026-11-28",
       "started": null,
       "fix_count": 0,
       "what": "症状ページ85件のタイトル・h1・冒頭文を、検索されている語形（例：「頭痛 市販薬」「花粉症 目のかゆみ 市販薬」）に合わせて作り直し、ページ内の選択肢を「症状に該当する成分3つ→その成分を含む薬一覧（1リンク）」の2ステップに絞り込む",
       "metric_week": "対象ページ群（/symptoms/）の1日あたり表示回数が現状の84回/日（2347÷28）から120回/日以上、かつ表示があったURL数が23件から35件以上になること",
+      "checks": []
+    },
+    {
+      "id": "2026-12-05-1",
+      "name": "症状ページを「症状名＋市販薬」検索向けに全面作り直し",
+      "kind": "search",
+      "targets": [
+        "/symptoms/"
+      ],
+      "status": "proposed",
+      "proposed": "2026-12-05",
+      "started": null,
+      "fix_count": 0,
+      "what": "症状ページ85件のタイトルと冒頭の見出しを「○○に使える市販薬の成分比較」型に統一し、検索結果でクリックされる形に作り直す。ページ内の構成も「1症状＝1画面・次の一歩は1つ（成分一覧へ）」の型に変える。",
+      "metric_week": "症状ページ（/symptoms/）の7日クリック数が5回以上、かつ表示があったURL数が55件以上（現状50件）ならば伸ばす",
       "checks": []
     }
   ]
