@@ -49,6 +49,13 @@
       "users_prev": 215,
       "gsc_week_clicks": 52,
       "gsc_prev_week_clicks": 40
+    },
+    {
+      "date": "2026-12-12",
+      "users": 418,
+      "users_prev": 310,
+      "gsc_week_clicks": 70,
+      "gsc_prev_week_clicks": 52
     }
   ],
   "actions": [
@@ -135,6 +142,36 @@
       "type": "featured",
       "target": "/",
       "detail": "トップの「よく調べられている薬」を12件に更新（新しく8件）"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "title",
+      "target": "/medicines/burumingorudo/",
+      "detail": "タイトル差し替え「ブルミンゴールドＶ微粒の効果・成分｜眠くなる？似た薬との違い」→「ブルミンゴールドＶ微粒の効果・成分・眠気について」（表示174回・クリック率1.1%）"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "title",
+      "target": "/medicines/deipashio/",
+      "detail": "タイトル差し替え「ディパシオＬの効果・成分｜眠くなる？似た薬との違い」→「ディパシオＬとカロナール・ロキソニンの違い・眠気・成分」（表示142回・クリック率0.7%）"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "title",
+      "target": "/medicines/anepirasofuto/",
+      "detail": "タイトル差し替え「新アネピラソフトの効果・成分｜眠くなる？似た薬との違い」→「新アネピラソフトとは？効果・成分・眠気について」（表示105回・クリック率1.9%）"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "title",
+      "target": "/medicines/seshionpuremiamu/",
+      "detail": "タイトル差し替え「セシオンＨＤプレミアムの効果・成分｜眠くなる？似た薬との違い」→「セシオンＨＤプレミアムの効果・成分・眠気について」（表示115回・クリック率0.9%）"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "featured",
+      "target": "/",
+      "detail": "トップの「よく調べられている薬」を12件に更新（新しく3件）"
     }
   ],
   "sagasu_skip": []
