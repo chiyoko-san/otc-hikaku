@@ -30,7 +30,7 @@ export function NextSteps({
       <h2 className="mb-3 border-l-4 border-brand pl-3 text-xl font-bold">
         {heading}
       </h2>
-      <ul className="grid gap-3 md:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {steps.map((s) => (
           <li key={s.href}>
             <Link

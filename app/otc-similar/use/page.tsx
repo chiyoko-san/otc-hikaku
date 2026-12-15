@@ -40,7 +40,7 @@ export default function OtcSimilarUseIndexPage() {
         薬の使いみちから、上乗せ料金の対象となる成分と、同じ成分の市販薬を探せます。
       </p>
 
-      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {OTC_SIMILAR_GROUPS.map((g) => {
           const count = rows.filter((r) => r.group === g.key).length;
           return (

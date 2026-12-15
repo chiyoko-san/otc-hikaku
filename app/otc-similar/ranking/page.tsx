@@ -228,7 +228,7 @@ export default function OtcSimilarRankingPage() {
 
       <section className="mt-12">
         <h2 className="text-xl font-bold md:text-2xl">自分の薬で計算する</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Link
             href={OTC_SIMILAR_PATHS.photo}
             className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-alert px-5 py-4 text-white"

@@ -157,19 +157,19 @@ export default function OtcSimilarHubPage() {
           </span>
         </Link>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <EntryCard href={OTC_SIMILAR_PATHS.simulator} title="いくら増える？" note="薬の名前と量を入れると金額が出ます" />
           <EntryCard href={OTC_SIMILAR_PATHS.name} title="薬の名前で探す" note="お薬手帳や薬袋の名前から。頭文字を押すだけ" />
           <EntryCard href={OTC_SIMILAR_PATHS.use} title="用途で探す" note="花粉症、湿布、保湿剤など12の用途から" />
         </div>
 
         <p className="mt-6 text-base text-gray-600">対象の薬を知る</p>
-        <div className="mt-2 grid gap-3">
+        <div className="mt-2 grid grid-cols-1 gap-3">
           <EntryCard href={OTC_SIMILAR_PATHS.all} title="対象77成分の一覧" note="花粉症・湿布・保湿・ステロイド外用・みずむしなど、用途別に代表的な薬と上乗せ額" />
         </div>
 
         <p className="mt-6 text-base text-gray-600">数字で見る</p>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <EntryCard href={OTC_SIMILAR_PATHS.quick} title="よく出る薬21種の早見表" note="ロキソニン・アレグラ・ヒルドイドなど。1回の処方でいくら増えるか" />
           <EntryCard href={OTC_SIMILAR_PATHS.ranking} title="上乗せが大きい薬ランキング" note="飲み薬・湿布・塗り薬・点鼻薬ごとに。ジェネリックで減る額も" />
         </div>
@@ -295,7 +295,7 @@ export default function OtcSimilarHubPage() {
         <section className="mt-12">
           <h2 className="text-xl font-bold md:text-2xl">よく聞かれる「対象外」の薬</h2>
           <p className="mt-3 text-base md:text-lg">次の薬は、今回の77成分の案には入っていません（上乗せ料金はかかりません）。</p>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {notTargets.map((d) => (
               <li key={d.slug} className="panel">
                 <div className="flex flex-wrap items-center gap-2">

@@ -794,7 +794,7 @@ export default async function MedicineDetailPage({ params }: Props) {
             <h2 className="mb-3 border-l-4 border-brand pl-3 text-xl font-bold">
               {peers.label}
             </h2>
-            <ul className="grid gap-2 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {peers.items.map((p) => (
                 <li key={p.id}>
                   <Link
@@ -825,7 +825,7 @@ export default async function MedicineDetailPage({ params }: Props) {
             <h2 className="mb-3 border-l-4 border-brand pl-3 text-xl font-bold">
               関連コラム
             </h2>
-            <ul className="grid gap-3 md:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {relatedColumns.map((c) => (
                 <li key={c.id} className="card p-4">
                   <Link href={columnHref(c)} className="block hover:underline">

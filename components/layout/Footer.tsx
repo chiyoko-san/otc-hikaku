@@ -3,7 +3,7 @@ import Link from 'next/link';
 export function Footer() {
   return (
     <footer className="mt-20 border-t border-gray-200 bg-gray-50">
-      <div className="container-wide grid gap-8 py-10 md:grid-cols-4">
+      <div className="container-wide grid grid-cols-1 gap-8 py-10 md:grid-cols-4">
         <div>
           <div className="mb-2 text-lg font-bold text-brand-ink">
             クスリノ<em className="not-italic text-brand">コンパス</em>

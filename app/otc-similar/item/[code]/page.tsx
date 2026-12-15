@@ -130,7 +130,7 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
       </p>
 
       {/* 大きな数字 */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="panel">
           <div className="text-sm text-gray-600 md:text-base">薬価（{unit}あたり）</div>
           <div className="mt-1 text-3xl font-bold md:text-4xl">{yen(unitPrice(item))}</div>

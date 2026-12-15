@@ -219,7 +219,7 @@ export function DamageReportForm() {
           <p className="text-sm text-gray-600">
             当てはまるものをすべて選んでください。
           </p>
-          <div className="grid gap-2 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {DAMAGE_TYPES.map((t) => (
               <label
                 key={t.id}
@@ -343,7 +343,7 @@ export function DamageReportForm() {
               className="w-full rounded border border-gray-300 px-3 py-2"
             />
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-bold">年代</label>
               <select

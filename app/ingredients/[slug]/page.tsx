@@ -302,7 +302,7 @@ export default async function IngredientDetailPage({ params }: Props) {
             <h2 className="mb-3 border-l-4 border-brand pl-3 text-xl font-bold">
               一緒に配合されることが多い成分
             </h2>
-            <ul className="grid gap-2 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {sum.partners.map((p) => (
                 <li key={p.slug}>
                   <Link

@@ -85,7 +85,7 @@ export default function SymptomsIndexPage() {
         <h2 className="mb-3 border-l-4 border-brand pl-3 text-xl font-bold text-brand-ink">
           よくある症状から選ぶ
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {popular.map((s) => (
             <li key={s.slug}>
               <Link

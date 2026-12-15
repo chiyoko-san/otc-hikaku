@@ -143,7 +143,7 @@ export function ColumnArticle({ col, related, isPreview = false }: Props) {
         {related.length > 0 ? (
           <aside className="mt-16 border-t border-gray-200 pt-8">
             <h2 className="mb-4 text-xl font-bold">関連コラム</h2>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {related.map((c) => (
                 <RelatedCard key={c.id} col={c} />
               ))}

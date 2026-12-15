@@ -124,7 +124,7 @@ export function IngredientFinder({ items }: { items: Item[] }) {
           <h2 className="mb-3 text-base font-bold text-brand-ink">
             よく見られる成分
           </h2>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {popular.map((i) => (
               <Link
                 key={i.slug}
@@ -174,7 +174,7 @@ export function IngredientFinder({ items }: { items: Item[] }) {
             </div>
           )}
 
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {filtered.slice(0, visible).map((i) => (
               <Link
                 key={i.slug}

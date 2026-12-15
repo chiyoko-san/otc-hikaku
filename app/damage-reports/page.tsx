@@ -52,7 +52,7 @@ export default async function DamageReportsIndexPage() {
       </header>
 
       {/* 統計 */}
-      <section className="mb-10 grid gap-4 md:grid-cols-2">
+      <section className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="rounded-lg border border-gray-200 bg-white p-6">
           <div className="text-sm text-gray-500">総報告件数</div>
           <div className="text-4xl font-bold text-brand">{stats.total}</div>

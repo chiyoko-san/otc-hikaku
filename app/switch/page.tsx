@@ -42,7 +42,7 @@ export default function SwitchIndexPage() {
         {/* 上乗せ料金ページへの動線 */}
         <OtcSimilarBanner />
 
-        <div className="mb-8 grid gap-3 md:grid-cols-2">
+        <div className="mb-8 grid grid-cols-1 gap-3 md:grid-cols-2">
           {SWITCH_DRUGS.map((d) => {
             const matchCount = getOtcMatchesForSwitch(d, 9999).length;
             const isTarget = d.otcSimilarNo != null;

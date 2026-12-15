@@ -171,7 +171,7 @@ function H2({ id, children }: { id?: string; children: ReactNode }) {
 
 function MedicineGrid({ list }: { list: Medicine[] }) {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {list.map((m) => (
         <MedicineCard key={m.id} med={m} badge="同成分" />
       ))}
@@ -302,7 +302,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             2026-11-22: 1つの箱に文章で並べていたのを、3枚の札＋「同じ／違う」の2枚に分けた。
             見出しの「まず結論」はやめ、札ごとに 絵・問い・大きな答え・補足1行 の順に置く。 */}
         <section className="mb-8" aria-label="この薬の要点">
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {/* 1. 同じ成分の市販薬はあるか */}
             <AnswerTile icon="hako" question="同じ成分の市販薬">
               {exact ? (
@@ -403,7 +403,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             処方薬との違い
           </h2>
           {hasText ? (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {a.same.trim().length > 0 && (
                 <div className="rounded-2xl bg-brand-light p-5">
                   <div className="mb-2 text-lg font-bold text-brand-dark">同じところ</div>
@@ -704,7 +704,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
         {siblings.length > 0 && (
           <section className="mb-10">
             <H2>同じ用途のほかの処方薬</H2>
-            <ul className="grid gap-2 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {siblings.map((s) => (
                 <li key={s.slug}>
                   <Link
@@ -724,7 +724,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
         {relatedColumns.length > 0 && (
           <section className="mb-10">
             <H2>関連コラム</H2>
-            <ul className="grid gap-3 md:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {relatedColumns.map((c) => (
                 <li key={c.id} className="card p-4">
                   <Link href={columnHref(c)} className="block">

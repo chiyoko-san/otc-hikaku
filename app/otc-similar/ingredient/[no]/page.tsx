@@ -108,7 +108,7 @@ export default async function OtcSimilarIngredientPage({ params }: { params: Par
       </p>
 
       {rep && (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-xl border-2 border-gray-300 bg-white p-5">
             <div className="text-base text-gray-700">例：{rep.name}の薬価（{unitLabel(rep.spec)}あたり）</div>
             <div className="text-3xl font-bold">{yen(unitPrice(rep))}</div>

@@ -350,7 +350,7 @@ export function MedicineBrowser({
         </div>
 
         {/* 分類・悩み/症状 */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold tracking-wide text-gray-500">
               分類
@@ -621,7 +621,7 @@ export function MedicineBrowser({
                 </div>
               )}
 
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {filtered.slice(0, visible).map((it) => (
                   <Link
                     key={it.s}

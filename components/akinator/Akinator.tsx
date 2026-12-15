@@ -147,7 +147,7 @@ export function Akinator({ categories }: { categories: AkCategory[] }) {
         {/* A-37-1: 開始画面は常時表示 */}
         <ConsultNotice className="mb-5" />
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {categories.map((c) => {
             const on = pickedCats.includes(c.id);
             return (
@@ -204,7 +204,7 @@ export function Akinator({ categories }: { categories: AkCategory[] }) {
           {q.multi ? '当てはまるものをすべて選んでください。' : '1つ選んでください。'}
         </p>
 
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {q.choices.map((ch) => {
             const on = selectedSet.has(ch.id);
             return (

@@ -24,7 +24,7 @@ const LINKS = [
  */
 export function FindByLinks() {
   return (
-    <div className="mx-auto grid max-w-3xl gap-3 text-left sm:grid-cols-3">
+    <div className="mx-auto grid grid-cols-1 max-w-3xl gap-3 text-left sm:grid-cols-3">
       {LINKS.map((l) => (
         <Link
           key={l.href}

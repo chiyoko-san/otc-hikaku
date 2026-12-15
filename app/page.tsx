@@ -87,7 +87,7 @@ export default function HomePage() {
         </p>
 
         {/* 用件を選ぶ */}
-        <div className="mt-8 grid gap-3 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
           <Link
             href="/otc-similar/"
             className="flex items-center justify-between gap-3 rounded-2xl bg-alert px-5 py-5 text-white md:col-span-3"
@@ -137,7 +137,7 @@ export default function HomePage() {
         {/* その他の入口 */}
         <section className="mt-12">
           <h2 className="text-xl font-bold md:text-2xl">ほかの調べ方</h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <li>
               <EntryCard href="/sagasu/" title="条件で探す" note="眠くならない・カフェインなし・子ども用など、条件に合う薬の一覧" />
             </li>
@@ -167,7 +167,7 @@ export default function HomePage() {
           <section className="mt-12">
             <h2 className="text-xl font-bold md:text-2xl">よく調べられている薬</h2>
             <p className="mt-2 text-sm text-gray-600 md:text-base">最近、検索で調べられることが多い薬です。</p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+            <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
               {featured.map((m) => (
                 <li key={m.id}>
                   <Link href={`/medicines/${m.slug}/`} className="flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-2 hover:border-brand">
@@ -188,7 +188,7 @@ export default function HomePage() {
           <section className="mt-12">
             <h2 className="text-xl font-bold md:text-2xl">今日の薬</h2>
             <p className="mt-2 text-sm text-gray-600 md:text-base">毎日入れ替わります。見かけたことのある薬があれば、成分を見てみてください。</p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+            <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
               {todays.map((m) => (
                 <li key={m.id}>
                   <Link href={`/medicines/${m.slug}/`} className="flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-2 hover:border-brand">
