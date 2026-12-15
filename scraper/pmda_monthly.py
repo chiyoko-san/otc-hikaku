@@ -51,12 +51,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pmda_v4 import PMDA, RISKS, norm_name
 
 # 詳細ページの取得とパース、カテゴリ判定。v1の実績あるロジックをそのまま使う。
-from pmda_monthly import (
+# （v1 は pmda_detail.py に置いてある。pmda_monthly から読むと自分自身を
+#   import して落ちるので、必ず pmda_detail から読む）
+from pmda_detail import (
     fetch, parse, decide, is_external, split_makers,
     SYM_MAP, WARN_CHECK, DROWSY_ING, DROWSY_TEXT,
 )
 
-SUPABASE_URL = (os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or "").rstrip("/")
+SUPABASE_URL = (os.environ.get("NEXT_PUBLIC_SUPABASE_URL")
+                or os.environ.get("SUPABASE_URL") or "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY") or ""
 TABLE = "medicines"
 
@@ -119,14 +122,41 @@ def sb_select_all(cols):
     return rows
 
 
+MISSING_COL = re.compile(r"Could not find the '([^']+)' column")
+DROPPED_COLS = []      # テーブルに無くて送るのをやめた列（レポート用）
+
+
 def sb_insert(records):
+    """まとめてINSERTする。テーブルに無い列があれば、その列だけ外して送り直す。"""
     url = f"{SUPABASE_URL}/rest/v1/{TABLE}"
     h = sb_headers({"Prefer": "return=minimal"})
-    r = requests.post(url, headers=h,
-                      data=json.dumps(records, ensure_ascii=False).encode("utf-8"),
-                      timeout=90)
-    if r.status_code >= 300:
-        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+    for c in DROPPED_COLS:
+        for rec in records:
+            rec.pop(c, None)
+    for _ in range(12):
+        r = requests.post(url, headers=h,
+                          data=json.dumps(records, ensure_ascii=False).encode("utf-8"),
+                          timeout=90)
+        if r.status_code < 300:
+            return
+        m = MISSING_COL.search(r.text or "")
+        if r.status_code == 400 and m and m.group(1) in records[0]:
+            col = m.group(1)
+            print(f"    ※ テーブルに列 {col} が無いので、この列は送らずに続けます")
+            DROPPED_COLS.append(col)
+            for rec in records:
+                rec.pop(col, None)
+            continue
+        break
+    raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+
+
+def summary(text):
+    """GitHub Actions の Summary 欄に出す（無ければ何もしない）。"""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(text + "\n")
 
 
 # ------------------------------------------------------------ record build
@@ -235,7 +265,8 @@ def main():
 
     if not SUPABASE_URL or not SUPABASE_KEY:
         sys.exit("環境変数 NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_KEY "
-                 "が設定されていません。")
+                 "が設定されていません。"
+                 "（GitHub の Settings → Secrets and variables → Actions を確認）")
 
     stamp = datetime.datetime.now().strftime("%Y-%m")
     os.makedirs(UPDATES_DIR, exist_ok=True)
@@ -278,9 +309,10 @@ def main():
     print("STEP 2/4  Supabase との差分")
     print("=" * 66)
 
-    existing = sb_select_all("id,pmda_id,name_norm")
+    # name_norm 列の有無に頼らず、name から毎回作る
+    existing = sb_select_all("id,pmda_id,name")
     have_ids = {m["pmda_id"] for m in existing if m.get("pmda_id")}
-    have_names = {m["name_norm"] for m in existing if m.get("name_norm")}
+    have_names = {norm_name(m["name"]) for m in existing if m.get("name")}
     max_id = max([m.get("id") or 0 for m in existing] + [0])
     print(f"DB既存: {len(existing):,}件")
 
@@ -297,6 +329,14 @@ def main():
             print(f"  [{it['pmda_id']}] {it['name'][:34]:<36} {it.get('risk','')}")
         if len(new_items) > 30:
             print(f"  ... 他 {len(new_items)-30:,}件")
+        summary("## PMDA月次更新（確認だけ・書き込みなし）\n")
+        summary(f"- PMDA取得: {len(items):,}件 / 申告 {declared:,}件"
+                f"（充足率 {coverage*100:.1f}%）")
+        summary(f"- DB既存: {len(existing):,}件")
+        summary(f"- 新しく見つかった薬: {len(new_items):,}件")
+        summary(f"- 販売終了の疑い: {len(gone):,}件\n")
+        for it in sorted(new_items, key=lambda x: x["key"])[:30]:
+            summary(f"- {it['name']}（{it.get('risk','')}）")
         return
 
     # ---------- 4. 新規品目の詳細取得と挿入 ----------
@@ -368,6 +408,15 @@ def main():
                 f.write(f"- ...他 {len(gone)-100}件\n")
 
     print(f"レポート: {UPDATES_DIR}/{stamp}.md")
+    summary("## PMDA月次更新（書き込み済み）\n")
+    summary(f"- PMDA取得: {len(items):,}件 / 申告 {declared:,}件"
+            f"（充足率 {coverage*100:.1f}%）")
+    summary(f"- DB既存: {len(existing):,}件")
+    summary(f"- 新規追加: {len(added):,}件"
+            f"（うち成分が取れた薬 {sum(1 for r in added if r['ings']):,}件）")
+    summary(f"- 販売終了の疑い: {len(gone):,}件（削除はしていません）")
+    if DROPPED_COLS:
+        summary(f"- テーブルに無くて送らなかった列: {', '.join(DROPPED_COLS)}")
     print(f"\n完了。新規 {len(added):,}件を追加しました。")
 
 
