@@ -1,18 +1,33 @@
 name: PMDA monthly update
 
-# 毎月2日の午前3時(日本時間)に実行。Actionsタブから手動実行も可能
+# 毎月2日の午前3時(日本時間)に自動実行（書き込みあり）。
+# Actionsタブから手動実行も可能。手動のときは「確認だけ」か「書き込む」を選ぶ。
 on:
   schedule:
     - cron: '0 18 1 * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview＝新しい薬が何件あるか見るだけ ／ run＝Supabaseに書き込む"
+        type: choice
+        options:
+          - preview
+          - run
+        default: preview
 
 permissions:
   contents: write
+
+concurrency:
+  group: pmda-monthly
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      MODE: ${{ github.event.inputs.mode || 'run' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -24,16 +39,26 @@ jobs:
         run: pip install requests beautifulsoup4
 
       - name: PMDA月次更新
-        run: python scraper/pmda_monthly.py --run
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ "$MODE" = "run" ]; then
+            python scraper/pmda_monthly.py --run
+          else
+            python scraper/pmda_monthly.py
+          fi
 
-      - name: 変更があればコミット
+      - name: レポートがあればコミット
+        if: env.MODE == 'run'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/medicines.json data/updates/
+          git add data/updates/
           if git diff --cached --quiet; then
             echo "変更なし。コミットしません。"
           else
             git commit -m "PMDA月次更新 $(date +%Y-%m)"
+            git pull --rebase
             git push
           fi
