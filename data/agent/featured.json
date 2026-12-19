@@ -1,18 +1,18 @@
 {
   "_note": "成長エージェントが書き換える。トップの「よく調べられている薬」に出す薬ページの slug（最大12）。存在しない・noindex の薬は表示時に自動で外れる",
-  "updated": "2026-12-12",
+  "updated": "2026-12-19",
   "medicines": [
     "hariesupuremiamu",
+    "seshionpuremiamu",
+    "medeipein-3",
+    "rikoripurasuesua",
     "bisuteikapuserul",
     "bitahaiyapurasuex",
     "tsumuraekisu",
     "inokyua",
-    "jikininfuasuton",
-    "jikininfuasutoneo-2",
     "aderongorudo",
-    "purekorusekimea",
+    "jikininfuasutoneo-2",
     "rakanaupva8kurimu",
-    "dorimineidoa",
-    "teroshin"
+    "jikininfuasuton"
   ]
 }

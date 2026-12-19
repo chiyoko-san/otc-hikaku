@@ -47,6 +47,13 @@
           "post_per_day": 24.9,
           "post_days": 7,
           "verdict": "grow"
+        },
+        {
+          "date": "2026-12-19",
+          "pre_per_day": 2.0,
+          "post_per_day": 39.7,
+          "post_days": 7,
+          "verdict": "grow"
         }
       ],
       "lesson": "伸ばす → /switch/ の型（処方薬名＋市販薬名の組み合わせページ）を、平均順位18位で止まっている330薬以外の処方薬にも広げ、対象を500薬以上に拡張する。"
@@ -95,6 +102,13 @@
           "date": "2026-12-12",
           "pre_per_day": 0.0,
           "post_per_day": 1.4,
+          "post_days": 7,
+          "verdict": "drop"
+        },
+        {
+          "date": "2026-12-19",
+          "pre_per_day": 0.0,
+          "post_per_day": 1.3,
           "post_days": 7,
           "verdict": "drop"
         }
@@ -168,12 +182,27 @@
       "targets": [
         "/symptoms/"
       ],
-      "status": "proposed",
+      "status": "skipped",
       "proposed": "2026-12-12",
       "started": null,
       "fix_count": 0,
       "what": "症状ページ85件のタイトルと本文構成を、「○○に使える市販薬」という検索語に正面から答える型に統一して作り直す",
       "metric_week": "症状ページ（/symptoms/）の1日あたり表示回数が300回以上、かつ表示があったURL数が60件以上（現状57件）になれば「伸ばす」",
+      "checks": []
+    },
+    {
+      "id": "2026-12-19-1",
+      "name": "症状ページを「症状名＋市販薬」検索向けに全面作り直し",
+      "kind": "search",
+      "targets": [
+        "/symptoms/"
+      ],
+      "status": "proposed",
+      "proposed": "2026-12-19",
+      "started": null,
+      "fix_count": 0,
+      "what": "症状ページ85件のタイトルタグ・h1・ページ構成を、「〇〇に効く市販薬」「〇〇の薬 市販」型の検索語に合わせて全件作り直す。1ページの中の選択肢を絞り、「まずこれ」を1つ示す構成にする。",
+      "metric_week": "対象ページ群（/symptoms/）の7日表示回数が2,644回以上を維持しつつ、表示1回以上のURL数が現在の56件から60件以上になること。順位変動の先行指標として平均順位28日が18.6位→15位以内に入ること。",
       "checks": []
     }
   ]

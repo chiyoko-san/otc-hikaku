@@ -56,6 +56,13 @@
       "users_prev": 310,
       "gsc_week_clicks": 70,
       "gsc_prev_week_clicks": 52
+    },
+    {
+      "date": "2026-12-19",
+      "users": 571,
+      "users_prev": 418,
+      "gsc_week_clicks": 65,
+      "gsc_prev_week_clicks": 70
     }
   ],
   "actions": [
@@ -169,6 +176,42 @@
     },
     {
       "date": "2026-12-12",
+      "type": "featured",
+      "target": "/",
+      "detail": "トップの「よく調べられている薬」を12件に更新（新しく3件）"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "title",
+      "target": "/medicines/meridonev/",
+      "detail": "タイトル差し替え「メリドンEV錠の効果・成分｜眠くなる？似た薬との違い」→「メリドンEV錠の効果・成分｜眠くなる成分あり」（表示144回・クリック率0.0%）"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "title",
+      "target": "/medicines/meridonpyua/",
+      "detail": "タイトル差し替え「メリドンピュアの効果・成分｜眠くなる？似た薬との違い」→「メリドンピュアの効果・成分｜眠くなる成分あり」（表示124回・クリック率0.8%）"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "title",
+      "target": "/medicines/bitahaiyapurasuex/",
+      "detail": "タイトル差し替え「新ビタハイヤープラスEX錠の効果・成分｜眠くなる？似た薬との違い」→「新ビタハイヤープラスEX錠の効果・成分｜眠くなる？」（表示114回・クリック率0.9%）"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "title",
+      "target": "/medicines/rikoripurasuesua/",
+      "detail": "タイトル差し替え「リコリプラスエースaの効果・成分｜眠くなる？似た薬との違い」→「リコリプラスエースaの効果・成分｜イブとの違いは？」（表示136回・クリック率0.7%）"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "title",
+      "target": "/medicines/erusukatto/",
+      "detail": "タイトル差し替え「エルスカットＬの効果・成分｜眠くなる？似た薬との違い」→「エルスカットＬの効果・成分｜MとLの違いも解説」（表示116回・クリック率1.7%）"
+    },
+    {
+      "date": "2026-12-19",
       "type": "featured",
       "target": "/",
       "detail": "トップの「よく調べられている薬」を12件に更新（新しく3件）"
