@@ -1,0 +1,23 @@
+{
+  "_note": "見張りエージェント（agent/guardian.py watch）が毎朝見る厚労省のページ。ページを足すときは sources に1行足すだけ。mode=page は新しいリンクを全部拾う。mode=news は keywords のどれかを題名に含むものだけ拾う。factcheck=true のページは、本文をサイトの記述と突き合わせる。",
+  "keywords": [
+    "OTC", "一般用医薬品", "要指導医薬品", "市販薬", "保険外療養", "特別の料金", "選定療養", "長期収載品",
+    "薬価", "後発医薬品", "スイッチ", "リスク区分", "医薬品・医療機器等安全性情報", "使用上の注意", "医薬品の回収",
+    "セルフメディケーション", "濫用等のおそれ", "薬機法", "医薬品医療機器等法", "医療保険部会", "中央社会保険医療協議会"
+  ],
+  "sources": [
+    {
+      "id": "otc-similar",
+      "name": "厚労省 OTC類似薬の一部保険外療養（制度ページ）",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/otc.html",
+      "mode": "page",
+      "factcheck": true
+    },
+    {
+      "id": "mhlw-news",
+      "name": "厚労省 新着情報",
+      "url": "https://www.mhlw.go.jp/new-info/index.html",
+      "mode": "news"
+    }
+  ]
+}

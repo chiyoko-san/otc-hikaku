@@ -1,0 +1,111 @@
+name: Guardian（毎朝7時・制度の見張り／日曜はデータと使いやすさも）
+
+# 見張りエージェント。間違いを出さないための守り（攻めは土曜の Growth agent）。
+#   毎朝  : 厚労省のページを見て、上乗せ料金・薬価・市販薬の区分に関わる動きがあった日だけ Issue を立てる
+#   日曜  : 上に加えて、薬のデータを PMDA の添付文書と突き合わせ（150品）、本番サイトをスマホ幅で開いて
+#           切れたリンク・はみ出し・読みにくい所を探し、「今ある課題」「解決策」「確認したこと」の Issue を1本立てる
+# サイトのコードもデータも書き換えない（見つけて知らせるだけ）。ラベルは guardian。
+# 見るページの一覧: data/guardian/sources.json ／ 本体: agent/guardian.py
+# 手動実行: mode=dryrun は全部を小さく試すだけ（Issue を立てない。結果は Summary に出る）
+
+on:
+  schedule:
+    - cron: "17 22 * * *"   # 毎朝 07:17 JST（UTC 22:17）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dryrun=全部を小さく試す（Issueなし） / daily=制度だけ / weekly=制度＋データ＋使いやすさ"
+        type: choice
+        required: true
+        default: dryrun
+        options:
+          - dryrun
+          - daily
+          - weekly
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: guardian
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODE: ${{ github.event.inputs.mode || 'auto' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install --quiet requests beautifulsoup4 lxml
+
+      - name: 今日やる範囲を決める
+        id: kind
+        run: |
+          # 日曜（日本時間）の朝は週次。それ以外は制度だけ
+          DOW=$(date -u -d '+9 hours' +%u)
+          if [ "$MODE" = "weekly" ] || [ "$MODE" = "dryrun" ]; then KIND=weekly
+          elif [ "$MODE" = "daily" ]; then KIND=daily
+          elif [ "$DOW" = "7" ]; then KIND=weekly
+          else KIND=daily; fi
+          echo "kind=$KIND" >> "$GITHUB_OUTPUT"
+          echo "範囲: $KIND（mode=$MODE）"
+
+      - name: 1) 制度ウォッチ
+        run: |
+          if [ "$MODE" = "dryrun" ]; then python agent/guardian.py watch --dry; else python agent/guardian.py watch; fi
+
+      - name: 2) データ監査（PMDA の添付文書と突き合わせ）
+        if: steps.kind.outputs.kind == 'weekly'
+        continue-on-error: true
+        run: |
+          if [ "$MODE" = "dryrun" ]; then python agent/guardian.py audit --sample 30 --dry; else python agent/guardian.py audit --sample 150; fi
+
+      - name: ブラウザを用意
+        if: steps.kind.outputs.kind == 'weekly'
+        continue-on-error: true
+        run: |
+          pip install --quiet playwright
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          python -m playwright install --with-deps chromium
+
+      - name: 3) 使いやすさ（スマホ幅で開く）
+        if: steps.kind.outputs.kind == 'weekly'
+        continue-on-error: true
+        run: |
+          if [ "$MODE" = "dryrun" ]; then python agent/guardian.py ux --sample 6; else python agent/guardian.py ux --sample 18; fi
+
+      - name: 報告
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          KIND="${{ steps.kind.outputs.kind }}"
+          [ -z "$KIND" ] && KIND=daily
+          if [ "$MODE" = "dryrun" ]; then
+            python agent/guardian.py report --kind "$KIND" --no-post
+          else
+            python agent/guardian.py report --kind "$KIND"
+          fi
+          cat agent/out/guardian/report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: 記録を残す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian-${{ github.run_number }}
+          path: agent/out/guardian/
+          retention-days: 30
+          if-no-files-found: ignore

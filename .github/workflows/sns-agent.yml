@@ -1,0 +1,140 @@
+name: SNS agent（毎日12時・X と Threads に自動投稿）
+
+# SNS 投稿エージェント。毎日1本、その日の型（文字だけ／図解／4コマ漫画）で投稿を作り、検査に通ったものだけ投稿する。
+#   月=文字 火=図解 水=4コマ 木=文字 金=図解 土=4コマ 日=文字
+#   - 使ってよい事実は data/sns/policy.json・lib/switch-data.ts・data/otc-similar-items.json・data/sns/evergreen.json だけ
+#   - 検査（数字・薬の名前・言い回し・長さ）に通らなければ、その日は投稿せず、ラベル sns-agent の Issue で知らせる
+#   - 鍵が入っていない SNS は飛ばす（X だけ、Threads だけでも動く）
+# 本体: agent/sns.py（文章と検査・投稿）、agent/sns_render.py（画像）
+# 手動実行: mode=dryrun は作るだけ（投稿しない。文章は Summary、画像は Artifacts「sns-agent」で見られる）
+#
+# 入れる Secrets（Settings → Secrets and variables → Actions）:
+#   X       : X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_SECRET
+#   Threads : THREADS_ACCESS_TOKEN
+#   任意    : SECRETS_PAT（Secrets を書き換えられる GitHub の鍵。入れておくと Threads の鍵を毎週自動で延ばす。
+#             無い場合、Threads の鍵は60日で切れるので、切れたら Issue で知らせる）
+
+on:
+  schedule:
+    - cron: "7 3 * * *"   # 毎日 12:07 JST（UTC 03:07）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dryrun=作るだけ（投稿しない） / run=作って投稿する"
+        type: choice
+        required: true
+        default: dryrun
+        options:
+          - dryrun
+          - run
+      format:
+        description: "型（auto=曜日どおり）"
+        type: choice
+        required: true
+        default: auto
+        options:
+          - auto
+          - text
+          - card
+          - manga
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: sns-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODE: ${{ github.event.inputs.mode || 'run' }}
+      FORMAT: ${{ github.event.inputs.format || 'auto' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE_KEY }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      SECRETS_PAT: ${{ secrets.SECRETS_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          pip install --quiet requests requests-oauthlib playwright
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          python -m playwright install --with-deps chromium
+
+      - name: 今日の投稿を作る・検査する
+        id: plan
+        run: |
+          ARGS=""
+          if [ "$FORMAT" != "auto" ]; then ARGS="--format $FORMAT"; fi
+          if python agent/sns.py plan $ARGS; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 投稿する
+        id: post
+        if: env.MODE == 'run' && steps.plan.outputs.ok == 'true'
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+        run: |
+          if python agent/sns.py post; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Threads の鍵を延ばす（月曜だけ・SECRETS_PAT があるとき）
+        if: env.MODE == 'run' && env.SECRETS_PAT != '' && env.THREADS_ACCESS_TOKEN != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: |
+          if [ "$(date -u -d '+9 hours' +%u)" != "1" ]; then echo "月曜ではないので何もしません"; exit 0; fi
+          F="$RUNNER_TEMP/threads_token"
+          if python agent/sns.py refresh-threads --out "$F" && [ -s "$F" ]; then
+            gh secret set THREADS_ACCESS_TOKEN --repo "${{ github.repository }}" < "$F"
+            echo "Threads の鍵を入れ直しました"
+          fi
+          rm -f "$F"
+
+      - name: 結果
+        if: always()
+        run: cat agent/out/sns/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: うまくいかなかった日は Issue で知らせる / 直ったら閉じる
+        if: always() && env.MODE == 'run'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create sns-agent --color 1f4d3a --description "SNS 投稿エージェントの失敗" 2>/dev/null || true
+          OPEN=$(gh issue list --label sns-agent --state open --json number --jq '.[0].number')
+          if [ "${{ steps.plan.outputs.ok }}" = "true" ] && [ "${{ steps.post.outputs.ok }}" = "true" ]; then
+            if [ -n "$OPEN" ]; then
+              gh issue comment "$OPEN" --body "直りました。$(date -u -d '+9 hours' '+%Y-%m-%d') の投稿は成功しました。"
+              gh issue close "$OPEN"
+            fi
+            exit 0
+          fi
+          { cat agent/out/sns/summary.md 2>/dev/null || echo "投稿を作る前に止まりました（Actions のログを確認）"; echo;
+            echo "---"; echo "Threads が「190」「expired」で失敗しているときは、鍵（THREADS_ACCESS_TOKEN）の期限切れです。作り直して Secrets に入れ直してください。"; } > sns_issue.md
+          if [ -n "$OPEN" ]; then
+            gh issue comment "$OPEN" --body-file sns_issue.md
+          else
+            gh issue create --title "SNS の自動投稿がうまくいきませんでした（$(date -u -d '+9 hours' '+%m/%d')）" --label sns-agent --body-file sns_issue.md
+          fi
+
+      - name: 記録を残す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sns-agent
+          path: agent/out/sns/
+          retention-days: 30
+          if-no-files-found: ignore
