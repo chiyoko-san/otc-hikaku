@@ -72,7 +72,7 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
   const faqs = [
     {
       q: `${item.name}は上乗せ料金（OTC類似薬の特別料金）の対象ですか？`,
-      a: `当サイトの照合では対象です。成分「${item.ingredient}」は厚生労働省が公表した対象77成分に含まれ、2027年3月から処方時に薬剤費の4分の1が上乗せされます。`,
+      a: `対象です。厚生労働省の対象医薬品リストに載っている品目です（成分「${item.ingredient}」）。2027年3月から処方時に薬剤費の4分の1が上乗せされます。`,
     },
     {
       q: `${item.name}の上乗せ料金はいくらですか？`,

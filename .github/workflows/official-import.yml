@@ -1,0 +1,78 @@
+name: Official import (公式データ取り込み係・毎週月曜)
+
+# 厚生労働省の「OTC類似薬の一部保険外療養」対象医薬品リスト（Excel）を取りに行き、
+# サイトの処方薬データ（data/otc-similar-items.json）と比べる。違いがあれば、公式リストに合わせた PR を作る。
+#   本体: scripts/import_otc_similar_official.py
+#   - 違いが無い週は何もしない（PR も Issue も作らない）
+#   - 公式リストにあるのにサイトの77成分に結びつかない品目は、取り込まずに PR 本文で知らせる（成分一覧の修正が要る）
+#   - ページが開けない・Excel が見つからない・行数が極端に少ないときは、何も書き換えずに失敗で終わる
+
+on:
+  schedule:
+    - cron: "20 20 * * 0"   # 毎週月曜 05:20 JST（UTC 日曜 20:20）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "report=比べるだけ（PR を作らない） / apply=違いがあれば PR を作る"
+        type: choice
+        required: true
+        default: report
+        options: [report, apply]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: official-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ github.event.inputs.mode || 'apply' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install --quiet requests beautifulsoup4 lxml openpyxl
+
+      - name: 取り込み
+        run: |
+          if [ "$MODE" = "apply" ]; then ARGS="--apply"; else ARGS=""; fi
+          python scripts/import_otc_similar_official.py $ARGS
+          cat official_import_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: PR を作る（違いがあるときだけ）
+        if: env.MODE == 'apply'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain -- data/otc-similar-items.json data/mhlw)" ]; then
+            echo "サイトのデータは公式リストと同じです。PR は作りません。"
+            exit 0
+          fi
+          STAMP=$(date -u -d '+9 hours' +%Y%m%d)
+          BRANCH="official-import/$STAMP"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "同じ日の PR ブランチがすでにあります（$BRANCH）。作り直しません。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add data/otc-similar-items.json data/mhlw
+          git commit -m "上乗せ料金の対象品目を厚労省の公式リストに合わせる $STAMP"
+          git push -u origin "$BRANCH"
+          {
+            echo "厚生労働省の対象医薬品リストが、サイトのデータと違っていました。公式リストに合わせた変更です。"
+            echo "Merge すると、処方薬のページ（\`/otc-similar/item/…\`）・成分ページ・シミュレーター・撮るだけの照合先がこの内容になります。"
+            echo
+            cat official_import_report.md
+          } > pr_body.md
+          gh pr create --base main --head "$BRANCH" --title "上乗せ料金の対象品目を公式リストに合わせる（$STAMP）" --body-file pr_body.md

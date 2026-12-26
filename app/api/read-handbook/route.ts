@@ -4,7 +4,7 @@ import { SWITCH_DRUGS } from '@/lib/switch-data';
 
 // 配置先: app/api/read-handbook/route.ts
 //
-// お薬手帳・薬袋の写真 → Claude（画像読み取り）→ 薬名の一覧 → 688品目の辞書に照合。
+// お薬手帳・薬袋の写真 → Claude（画像読み取り）→ 薬名の一覧 → 対象医薬品リストの辞書に照合。
 // - 画像は保存しない（メモリ上で処理して破棄）
 // - 薬名以外（氏名・生年月日・保険証番号など）は読み取らない指示を出す
 // - 1日の回数上限を Supabase の関数 bump_daily_counter で管理（未設定なら制限なしで動く）

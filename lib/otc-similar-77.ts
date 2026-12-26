@@ -26,6 +26,13 @@
  * 成分名への部分一致キー。switch-data.ts と同じ流儀。
  */
 
+import itemsRaw from '@/data/otc-similar-items.json';
+
+const ITEMS_META = itemsRaw as { source?: string; total: number };
+/** 処方薬データが厚労省の対象医薬品リストを取り込んだものか */
+const ITEMS_FROM_OFFICIAL = ITEMS_META.source === 'mhlw-official';
+const ITEMS_TOTAL = ITEMS_META.total;
+
 export type OtcSimilarGroup =
   | 'allergy'
   | 'pain'
@@ -77,9 +84,11 @@ export type OtcSimilarIngredient = {
 export const OTC_SIMILAR_META = {
   listStatus: '厚生労働省の公表（2027年3月1日施行時点）',
   ingredientCount: 77,
-  itemCountLabel: '1,042品目',
-  /** 品目ごとの判定についての注記（当サイトの照合であること） */
-  itemNote: '品目ごとの対象かどうかは、薬価基準から当サイトが照合したものです。厚生労働省の対象医薬品リスト（1,042品目）と異なる場合があります。',
+  itemCountLabel: ITEMS_FROM_OFFICIAL ? `${ITEMS_TOTAL.toLocaleString('ja-JP')}品目` : '1,042品目',
+  /** 品目ごとの判定についての注記。データが公式リストの取り込み（scripts/import_otc_similar_official.py）かどうかで文言が変わる */
+  itemNote: ITEMS_FROM_OFFICIAL
+    ? `品目は厚生労働省の対象医薬品リスト（${ITEMS_TOTAL.toLocaleString('ja-JP')}品目）のとおりです。`
+    : '品目ごとの対象かどうかは、薬価基準から当サイトが照合したものです。厚生労働省の対象医薬品リスト（1,042品目）と異なる場合があります。',
   feeRatioLabel: '薬剤費の4分の1',
   effectiveLabel: '2027年3月1日',
   lawLabel: '改正健康保険法（2026年5月成立）',
@@ -107,7 +116,7 @@ export const OTC_SIMILAR_77: OtcSimilarIngredient[] = [
   { no: 9, name: 'イブプロフェンピコノール', use: '非ステロイド系消炎鎮痛剤', group: 'skin', ingredientKeys: ['イブプロフェンピコノール'], rxExamples: ['スタデルム', 'ベシカム'] },
   { no: 10, name: 'インドメタシン', use: '鎮痛消炎剤', group: 'pain', ingredientKeys: ['インドメタシン'], rxExamples: ['インテバン', 'イドメシン'] },
   { no: 11, name: 'エタノール', use: '殺菌消毒剤', group: 'antiseptic', ingredientKeys: ['エタノール'] },
-  { no: 12, name: 'エピナスチン塩酸塩', use: '抗アレルギー薬', group: 'allergy', ingredientKeys: ['エピナスチン'], rxExamples: ['アレジオン'] },
+  { no: 12, name: 'エピナスチン塩酸塩', use: '抗アレルギー薬', group: 'allergy', ingredientKeys: ['エピナスチン'], rxExamples: ['アレジオン', 'アレジオン点眼液'] },
   { no: 13, name: 'Ｌ－カルボシステイン', use: '去痰薬', group: 'cold', ingredientKeys: ['カルボシステイン'], rxExamples: ['ムコダイン'] },
   { no: 14, name: '塩酸テトラヒドロゾリン・プレドニゾロン', use: '点鼻用血管収縮剤', group: 'allergy', ingredientKeys: ['テトラヒドロゾリン', 'プレドニゾロン'], matchAll: true, rxExamples: ['コールタイジン点鼻液'] },
   { no: 15, name: 'オキシコナゾール硝酸塩', use: '抗真菌薬', group: 'antifungal', ingredientKeys: ['オキシコナゾール'], rxExamples: ['オキナゾール'] },
@@ -123,8 +132,8 @@ export const OTC_SIMILAR_77: OtcSimilarIngredient[] = [
   { no: 25, name: 'サリチルアミド・アセトアミノフェン・無水カフェイン・プロメタジンメチレンジサリチル酸塩', use: '総合感冒剤', group: 'cold', ingredientKeys: ['サリチルアミド', 'アセトアミノフェン', 'カフェイン', 'プロメタジン'], matchAll: true, rxExamples: ['PL配合顆粒'] },
   { no: 26, name: 'サリチル酸', use: '寄生性皮膚疾患剤', group: 'skin', ingredientKeys: ['サリチル酸'], excludeKeys: ['サリチル酸メチル', 'サリチル酸グリコール'], rxExamples: ['サリチル酸ワセリン'] },
   { no: 27, name: 'サリチル酸メチル・dl-カンフル・トウガラシエキス', use: '鎮痛消炎剤', group: 'pain', ingredientKeys: ['サリチル酸メチル', 'カンフル', 'トウガラシ'], matchAll: true, rxExamples: ['MS温シップ', 'ラクール温シップ'] },
-  { no: 28, name: 'サリチル酸メチル・l-メントール・dl-カンフル', use: '鎮痛消炎剤', group: 'pain', ingredientKeys: ['サリチル酸メチル', 'メントール', 'カンフル'], matchAll: true, excludeKeys: ['トウガラシ', 'グリチルレチン酸'], rxExamples: ['MS冷シップ'] },
-  { no: 29, name: 'サリチル酸メチル・l-メントール・dl-カンフル・グリチルレチン酸', use: '鎮痛消炎剤', group: 'pain', ingredientKeys: ['サリチル酸メチル', 'メントール', 'カンフル', 'グリチルレチン酸'], matchAll: true, rxExamples: ['ラクール冷シップ'] },
+  { no: 28, name: 'サリチル酸メチル・l-メントール・dl-カンフル', use: '鎮痛消炎剤', group: 'pain', ingredientKeys: ['サリチル酸メチル', 'メントール', 'カンフル'], matchAll: true, excludeKeys: ['トウガラシ', 'グリチルレチン酸'], rxExamples: ['MS冷シップ', 'ラクール冷シップ'] },
+  { no: 29, name: 'サリチル酸メチル・l-メントール・dl-カンフル・グリチルレチン酸', use: '鎮痛消炎剤', group: 'pain', ingredientKeys: ['サリチル酸メチル', 'メントール', 'カンフル', 'グリチルレチン酸'], matchAll: true, rxExamples: ['スチックゼノールA'] },
   { no: 30, name: '酸化マグネシウム', use: '制酸・緩下剤', group: 'laxative', ingredientKeys: ['酸化マグネシウム'], rxExamples: ['マグミット'] },
   { no: 31, name: '酸化亜鉛', use: '収れん・消炎・保護剤', group: 'skin', ingredientKeys: ['酸化亜鉛'], rxExamples: ['亜鉛華軟膏'] },
   { no: 32, name: '次亜塩素酸ナトリウム', use: '殺菌消毒剤', group: 'antiseptic', ingredientKeys: ['次亜塩素酸'] },
@@ -159,7 +168,7 @@ export const OTC_SIMILAR_77: OtcSimilarIngredient[] = [
   { no: 61, name: 'ベタメタゾン吉草酸エステル・フラジオマイシン硫酸塩', use: 'ステロイド', group: 'steroid', ingredientKeys: ['ベタメタゾン吉草酸', 'フラジオマイシン'], matchAll: true, rxExamples: ['ベトネベートN軟膏・クリーム'] },
   { no: 62, name: 'ヘパリン類似物質', use: '血行促進・皮膚保湿剤', group: 'skin', ingredientKeys: ['ヘパリン類似物質'], rxExamples: ['ヒルドイド'] },
   { no: 63, name: 'ベポタスチンベシル酸塩', use: '抗アレルギー薬', group: 'allergy', ingredientKeys: ['ベポタスチン'], rxExamples: ['タリオン'] },
-  { no: 64, name: 'ペミロラストカリウム', use: '抗アレルギー薬', group: 'allergy', ingredientKeys: ['ペミロラスト'], rxExamples: ['アレギサール', 'ペミラストン'] },
+  { no: 64, name: 'ペミロラストカリウム', use: '抗アレルギー薬', group: 'allergy', ingredientKeys: ['ペミロラスト'], rxExamples: ['ペミラストン点眼液', 'アレギサール点眼液'] },
   { no: 65, name: 'ベルベリン塩化物水和物・ゲンノショウコエキス', use: '止瀉剤', group: 'gastro', ingredientKeys: ['ベルベリン', 'ゲンノショウコ'], matchAll: true, rxExamples: ['フェロベリン配合錠'] },
   { no: 66, name: 'ベンザルコニウム塩化物', use: '殺菌消毒剤', group: 'antiseptic', ingredientKeys: ['ベンザルコニウム'], rxExamples: ['オスバン'] },
   { no: 67, name: 'ホウ砂', use: '眼科用剤', group: 'mouth_eye', ingredientKeys: ['ホウ砂'] },
