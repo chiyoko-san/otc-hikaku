@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Params | Promise<Pa
   const unit = unitLabel(item.spec);
   return buildMetadata({
     title: `${item.name}の上乗せ料金はいくら？｜${unit}あたり+${yen(unitSurcharge(item))}（2027年3月〜）`,
-    description: `${item.name}（${item.ingredient}、${item.maker}）は2027年3月からのOTC類似薬「上乗せ料金」の対象（厚労省案）。${priceLabel(item)}なので上乗せ額は+${yen(unitSurcharge(item))}／${unit}。処方量と負担割合別の金額、ジェネリックとの差、同じ成分の市販薬を掲載。`,
+    description: `${item.name}（${item.ingredient}、${item.maker}）は2027年3月からのOTC類似薬「上乗せ料金」の対象。${priceLabel(item)}なので上乗せ額は+${yen(unitSurcharge(item))}／${unit}。処方量と負担割合別の金額、ジェネリックとの差、同じ成分の市販薬を掲載。`,
     path: OTC_SIMILAR_PATHS.item(item.code),
     type: 'article',
   });
@@ -72,7 +72,7 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
   const faqs = [
     {
       q: `${item.name}は上乗せ料金（OTC類似薬の特別料金）の対象ですか？`,
-      a: `厚生労働省の案では対象です。成分「${item.ingredient}」は対象77成分（案）に含まれ、2027年3月から処方時に薬剤費の4分の1が上乗せされる見込みです。最終的な対象は国の告示で確定します。`,
+      a: `当サイトの照合では対象です。成分「${item.ingredient}」は厚生労働省が公表した対象77成分に含まれ、2027年3月から処方時に薬剤費の4分の1が上乗せされます。`,
     },
     {
       q: `${item.name}の上乗せ料金はいくらですか？`,
@@ -116,7 +116,7 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
       />
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="inline-block rounded-md bg-alert px-2.5 py-1 text-sm font-bold text-white">上乗せ対象（案）</span>
+        <span className="inline-block rounded-md bg-alert px-2.5 py-1 text-sm font-bold text-white">上乗せ対象</span>
         <span className="pill-muted">{item.route}</span>
         {item.kind === '先発' && <span className="pill-muted">先発品</span>}
         {item.kind === '後発' && <span className="pill-muted">ジェネリック</span>}
@@ -188,7 +188,7 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
         heading={`${item.name}を使っている人に知らせる`}
         lead="薬の名前と増える額が入った文章です。本人や家族に送ると、同じページが開きます。"
         message={
-          `${item.name}（${item.ingredient}）は、2027年3月から病院でもらうと「上乗せ料金」がかかる薬です（厚労省案）。\n` +
+          `${item.name}（${item.ingredient}）は、2027年3月から病院でもらうと「上乗せ料金」がかかる薬です。\n` +
           `${typical}${unit.replace(/^1/, '')}なら +約${yen(e3.surcharge)}。3割負担の薬代：${yen(e3.before)} → ${yen(e3.after)}`
         }
         url={`${SITE_URL}${OTC_SIMILAR_PATHS.item(item.code)}`}
@@ -280,8 +280,8 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
       <section className="mt-12 rounded-2xl border-l-4 border-amber-400 bg-amber-50 p-5 text-base">
         <p className="font-bold">ご注意</p>
         <ul className="mt-2 list-disc space-y-2 pl-6">
-          <li>対象かどうかは{OTC_SIMILAR_META.listStatus}に基づく当サイトの推計で、最終的には国の告示で確定します。</li>
-          <li>こども、がん・難病の方、収入の少ない方、入院中の方、医師が長期使用を必要と判断した方などは上乗せ料金がかからない方向で検討されています。</li>
+          <li>対象の成分は{OTC_SIMILAR_META.listStatus}によります。{OTC_SIMILAR_META.itemNote}</li>
+          <li>お子さん（18歳になる年度の末まで）、がんや指定難病の治療で使う方、入院中の方、検査・手術に伴って使う場合、医師が長期の使用が必要と判断した場合、妊娠中・授乳中の方が特定の薬を使う場合などは、上乗せ料金がかかりません。</li>
           <li>当サイトは市販薬への切替をすすめるものではありません。薬の変更は医師・薬剤師に相談してください。</li>
         </ul>
       </section>

@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     entry.otcSimilarNo != null
       ? monthly
         ? `2027年3月からの上乗せ料金は${monthly.qtyLabel}で+約${yen(monthly.e3.diff)}（3割負担）。`
-        : '2027年3月からの上乗せ料金の対象（厚労省案）。'
-      : '2027年3月からの上乗せ料金は対象外（厚労省案）。';
+        : '2027年3月からの上乗せ料金の対象。'
+      : '2027年3月からの上乗せ料金は対象外。';
   const meta = buildMetadata({
     title: exact
       ? `${entry.rxName}と同じ成分の市販薬${n}品｜ネットで買える？上乗せ料金はいくら？`

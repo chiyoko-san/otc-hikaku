@@ -58,7 +58,7 @@ export default function PharmacyPage() {
         </p>
         <ul className="mt-3 list-disc space-y-1 pl-6 text-base text-gray-700">
           <li>POPのQRコードは「お薬手帳を撮るだけ」ページ（{SITE_URL}{OTC_SIMILAR_PATHS.photo}）につながります</li>
-          <li>対象品目は厚労省の案（77成分・約1,100品目）をもとにした当サイトの推計です。告示後に更新します</li>
+          <li>対象の成分は厚生労働省の公表（77成分・1,042品目）によります。品目ごとの表示は当サイトが薬価基準から照合したものです</li>
           <li>当サイトは市販薬への切替を推奨する立場ではなく、判断材料の提供と薬剤師・医師への相談を促す内容です</li>
         </ul>
       </div>

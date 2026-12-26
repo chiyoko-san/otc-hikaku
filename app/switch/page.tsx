@@ -34,7 +34,7 @@ export default function SwitchIndexPage() {
           <p className="text-lg leading-relaxed text-gray-700">
             「病院でもらっていた薬、市販でも買えますよ」と言われた方へ。
             処方薬の名前から、同じ有効成分を含む市販薬(OTC医薬品)を探せます。
-            2027年3月からは、市販薬と同じ成分の処方薬(OTC類似薬)に薬代の4分の1の「上乗せ料金」がかかる予定で、
+            2027年3月からは、市販薬と同じ成分の処方薬(OTC類似薬)に薬代の4分の1の「上乗せ料金」がかかり、
             自分で市販薬を選ぶ場面が増えます。
           </p>
         </header>
@@ -117,7 +117,7 @@ export default function SwitchIndexPage() {
                 </ul>
               </div>
             ))}
-          <p className="text-sm text-gray-600">● は同じ成分を含む市販薬がある薬、または上乗せ料金の対象（案）の薬。</p>
+          <p className="text-sm text-gray-600">● は同じ成分を含む市販薬がある薬、または上乗せ料金の対象の薬。</p>
         </section>
 
         <aside className="rounded bg-gray-50 p-4 text-sm leading-relaxed text-gray-600">
@@ -125,7 +125,7 @@ export default function SwitchIndexPage() {
             当ページは処方薬から市販薬への切替を保証・推奨するものではありません。
             処方薬と市販薬は同じ成分でも含有量・剤形・適応が異なる場合があります。
             購入・使用の前に必ず薬剤師または登録販売者に相談し、症状が続く場合は受診してください。
-            「上乗せ対象／対象外」は厚生労働省の案(2025年12月25日提示)に基づく表示で、最終的な対象は国の告示で決まります。
+            「上乗せ対象／対象外」は、厚生労働省が公表した対象77成分（2027年3月1日施行時点）に基づく表示です。
           </p>
         </aside>
       </div>

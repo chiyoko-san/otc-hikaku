@@ -250,7 +250,7 @@ export default async function IngredientDetailPage({ params }: Props) {
             </h2>
             <p className="mb-3 text-base leading-relaxed">
               {fee.map((f) => f.name).join('、')}
-              は、処方薬として受け取ると2027年3月から薬剤費の4分の1が上乗せされる対象成分(厚生労働省案)です。市販薬として買う場合は対象外です。
+              は、処方薬として受け取ると2027年3月から薬剤費の4分の1が上乗せされる対象成分です。市販薬として買う場合は対象外です。
             </p>
             <ul className="space-y-1">
               {fee.map((f) => (

@@ -127,7 +127,7 @@ export function getNextSteps(
         kind: 'fee',
         who: '病院でもらっている方',
         label: '2027年3月から、いくら増えるか計算する',
-        note: `${fee[0].name}は処方薬だと上乗せ料金の対象(厚生労働省案)`,
+        note: `${fee[0].name}は処方薬だと上乗せ料金の対象`,
         href: '/otc-similar/simulator/',
       });
     }

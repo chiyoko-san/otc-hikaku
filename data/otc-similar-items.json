@@ -1,13 +1,13 @@
 {
- "generated_at": "2026-09-22T23:09:40+09:00",
+ "generated_at": "2026-12-26T18:59:06+09:00",
  "source_files": [
   "tp20260401-01_04.xlsx",
   "tp20260813-01_01.xlsx",
   "tp20260813-01_02.xlsx",
   "tp20260813-01_03.xlsx"
  ],
- "note": "厚労省 薬価基準収載品目リストから、OTC類似薬「特別の料金」対象77成分（案）に該当する品目を当サイトが抽出したもの。最終的な対象品目は告示で確定。",
- "total": 688,
+ "note": "厚労省 薬価基準収載品目リストから、OTC類似薬「特別の料金」対象77成分に該当する品目を当サイトが抽出したもの。厚労省の対象医薬品リスト（1,042品目）とは異なる場合がある。",
+ "total": 695,
  "items": [
   {
    "no": 1,
@@ -7859,6 +7859,97 @@
    "price": 3.1,
    "surcharge": 0.78,
    "kind": "その他",
+   "expiry": ""
+  },
+  {
+   "no": 70,
+   "code": "1190016F1024",
+   "name": "ロゼレム錠8mg",
+   "maker": "武田薬品工業",
+   "ingredient": "ラメルテオン",
+   "spec": "8mg1錠",
+   "route": "内用薬",
+   "price": 36.8,
+   "surcharge": 9.2,
+   "kind": "先発",
+   "expiry": ""
+  },
+  {
+   "no": 70,
+   "code": "1190016F1083",
+   "name": "ラメルテオン錠8mg「日新」",
+   "maker": "日新製薬(山形)",
+   "ingredient": "ラメルテオン",
+   "spec": "8mg1錠",
+   "route": "内用薬",
+   "price": 20.9,
+   "surcharge": 5.22,
+   "kind": "後発",
+   "expiry": ""
+  },
+  {
+   "no": 70,
+   "code": "1190016F1059",
+   "name": "ラメルテオン錠8mg「杏林」",
+   "maker": "キョーリンリメディオ",
+   "ingredient": "ラメルテオン",
+   "spec": "8mg1錠",
+   "route": "内用薬",
+   "price": 20.9,
+   "surcharge": 5.22,
+   "kind": "後発",
+   "expiry": ""
+  },
+  {
+   "no": 70,
+   "code": "1190016F1032",
+   "name": "ラメルテオン錠8mg「武田テバ」",
+   "maker": "T’sファーマ",
+   "ingredient": "ラメルテオン",
+   "spec": "8mg1錠",
+   "route": "内用薬",
+   "price": 20.9,
+   "surcharge": 5.22,
+   "kind": "後発",
+   "expiry": ""
+  },
+  {
+   "no": 70,
+   "code": "1190016F1040",
+   "name": "ラメルテオン錠8mg「JG」",
+   "maker": "日本ジェネリック",
+   "ingredient": "ラメルテオン",
+   "spec": "8mg1錠",
+   "route": "内用薬",
+   "price": 16.4,
+   "surcharge": 4.1,
+   "kind": "後発",
+   "expiry": ""
+  },
+  {
+   "no": 70,
+   "code": "1190016F1067",
+   "name": "ラメルテオン錠8mg「サワイ」",
+   "maker": "沢井製薬",
+   "ingredient": "ラメルテオン",
+   "spec": "8mg1錠",
+   "route": "内用薬",
+   "price": 16.4,
+   "surcharge": 4.1,
+   "kind": "後発",
+   "expiry": ""
+  },
+  {
+   "no": 70,
+   "code": "1190016F1075",
+   "name": "ラメルテオン錠8mg「トーワ」",
+   "maker": "東和薬品",
+   "ingredient": "ラメルテオン",
+   "spec": "8mg1錠",
+   "route": "内用薬",
+   "price": 16.4,
+   "surcharge": 4.1,
+   "kind": "後発",
    "expiry": ""
   },
   {

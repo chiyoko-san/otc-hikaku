@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params | Promise<Pa
   const otc = getOtcMatchesForNo(ing.no, 1);
   return buildMetadata({
     title: `${ing.name}${rx}の上乗せ料金｜対象の処方薬${items.length}品目の薬価と同じ成分の市販薬${otc.count}件`,
-    description: `${ing.name}は2027年3月からのOTC類似薬「上乗せ料金」の対象成分（厚労省案 No.${ing.no}・${ing.use}）。該当する処方薬${items.length}品目の薬価と上乗せ額、同じ成分を含む市販薬${otc.count}件、切替時の注意をまとめました。`,
+    description: `${ing.name}は2027年3月からのOTC類似薬「上乗せ料金」の対象成分（${ing.use}）。該当する処方薬${items.length}品目の薬価と上乗せ額、同じ成分を含む市販薬${otc.count}件、切替時の注意をまとめました。`,
     path: OTC_SIMILAR_PATHS.ingredient(ing.no),
   });
 }
@@ -52,7 +52,7 @@ export default async function OtcSimilarIngredientPage({ params }: { params: Par
   const faqs = [
     {
       q: `${ing.name}は上乗せ料金（OTC類似薬の特別料金）の対象ですか？`,
-      a: `厚生労働省の案（77成分、No.${ing.no}）に含まれており、2027年3月から処方時に薬剤費の4分の1が上乗せされる見込みです。市販薬として購入する場合は対象外です。最終的な対象は国の告示で確定します。`,
+      a: `厚生労働省が公表した対象77成分に含まれており、2027年3月1日から処方時に薬剤費の4分の1が上乗せされます。市販薬として購入する場合は対象外です。`,
     },
     ...(rep
       ? [{
@@ -93,8 +93,8 @@ export default async function OtcSimilarIngredientPage({ params }: { params: Par
       </nav>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="inline-block rounded-md bg-[#b42318] px-2.5 py-1 text-base font-bold text-white">上乗せ対象（案）</span>
-        <span className="inline-block rounded bg-gray-100 px-2 py-0.5 text-base text-gray-700">No.{ing.no}・{ing.use}</span>
+        <span className="inline-block rounded-md bg-[#b42318] px-2.5 py-1 text-base font-bold text-white">上乗せ対象</span>
+        <span className="inline-block rounded bg-gray-100 px-2 py-0.5 text-base text-gray-700">{ing.use}</span>
       </div>
       <h1 className="mt-2 text-3xl font-bold leading-snug md:text-4xl">
         {title}
@@ -102,8 +102,8 @@ export default async function OtcSimilarIngredientPage({ params }: { params: Par
       </h1>
 
       <p className="mt-4">
-        {ing.name}は、2027年3月から始まる「上乗せ料金」の対象成分です（厚生労働省案）。
-        病院で処方薬として受け取ると、いつもの負担に加えて薬代の4分の1を追加で支払う見込みです。
+        {ing.name}は、2027年3月から始まる「上乗せ料金」の対象成分です。
+        病院で処方薬として受け取ると、いつもの負担に加えて薬代の4分の1を追加で支払います。
         該当する処方薬は{items.length}品目（薬価は1単位あたり{yen(minP)}〜{yen(maxP)}）、同じ成分の市販薬は{otc.count}件あります。
       </p>
 
@@ -182,8 +182,8 @@ export default async function OtcSimilarIngredientPage({ params }: { params: Par
       <section className="mt-10 rounded-xl bg-[#fff4d6] p-5 text-base">
         <p className="font-bold">ご注意</p>
         <ul className="mt-2 list-disc space-y-1 pl-6">
-          <li>対象かどうかは{OTC_SIMILAR_META.listStatus}に基づく当サイトの推計で、最終的には国の告示で確定します。</li>
-          <li>こども、がん・難病の方、収入の少ない方、入院中の方、医師が長期使用を必要と判断した方などは上乗せ料金がかからない方向で検討されています。</li>
+          <li>対象の成分は{OTC_SIMILAR_META.listStatus}によります。{OTC_SIMILAR_META.itemNote}</li>
+          <li>お子さん（18歳になる年度の末まで）、がんや指定難病の治療で使う方、入院中の方、検査・手術に伴って使う場合、医師が長期の使用が必要と判断した場合、妊娠中・授乳中の方が特定の薬を使う場合などは、上乗せ料金がかかりません。</li>
           <li>当サイトは市販薬への切替をすすめるものではありません。薬の変更は医師・薬剤師に相談してください。</li>
         </ul>
       </section>
