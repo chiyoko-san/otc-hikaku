@@ -77,7 +77,7 @@ export default function PharmacyKit({
             </h2>
             <p className="mt-3 text-2xl leading-relaxed">
               市販薬と同じ成分の処方薬（ロキソニン、アレグラ、ヒルドイドなど）は、
-              いつもの負担に加えて<strong>薬代の4分の1</strong>を追加でお支払いいただく予定です。
+              いつもの負担に加えて<strong>薬代の4分の1</strong>を追加でお支払いいただきます。
             </p>
 
             <div className="mt-6 flex items-center gap-6 rounded-xl border-4 border-[#1f4d3a] p-5">
@@ -97,7 +97,7 @@ export default function PharmacyKit({
 
             <ul className="mt-6 space-y-2 text-xl">
               <li>・保険が使えなくなるわけではありません</li>
-              <li>・お子さん、がん・難病の方、収入の少ない方、入院中の方、医師が長期使用を必要と判断した方などは対象外の方向で検討されています</li>
+              <li>・お子さん（18歳になる年度の末まで）、がんや指定難病の治療で使う方、入院中の方、検査・手術に伴って使う場合、医師が長期の使用が必要と判断した場合、妊娠中・授乳中の方が特定の薬を使う場合などは、上乗せ料金がかかりません。</li>
               <li>・薬をやめたり変えたりする前に、必ずご相談ください</li>
             </ul>
 
@@ -108,16 +108,16 @@ export default function PharmacyKit({
 
             <p className="mt-6 text-sm leading-relaxed text-gray-600">
               情報提供：クスリノコンパス（広告なし・厚生労働省およびPMDAの公開情報に基づく市販薬比較サイト）。
-              対象品目は厚生労働省の案（77成分・約1,100品目）に基づく推計で、最終的な対象は国の告示で確定します。
+              対象の成分は厚生労働省の公表（77成分・1,042品目）によります。品目ごとの表示は当サイトが薬価基準から照合したものです。
               本紙は市販薬への切替を推奨するものではありません。
             </p>
           </section>
         ) : (
           <section className="mx-auto w-full max-w-[210mm] rounded-xl border-2 border-gray-300 bg-white p-6 text-sm leading-snug print:rounded-none print:border-0 print:p-0">
-            <h2 className="text-2xl font-bold">OTC類似薬「特別の料金」対象77成分 早見表（案）</h2>
+            <h2 className="text-2xl font-bold">OTC類似薬「特別の料金」対象77成分 早見表</h2>
             <p className="mt-1 text-xs text-gray-700">
-              出典：厚生労働省 第209回社会保障審議会医療保険部会 参考資料3（2025年12月25日）。2027年3月実施予定。薬剤費の1/4を定率負担とは別に患者負担。
-              最終的な対象品目は告示で確定。品目ごとの薬価・上乗せ額は {siteUrl}{hubPath} で検索できます。
+              出典：厚生労働省「OTC類似薬の一部保険外療養」（2027年3月1日施行時点の対象成分）。薬剤費の1/4を定率負担とは別に患者負担。
+              品目ごとの薬価・上乗せ額は {siteUrl}{hubPath} で検索できます。
             </p>
             <div className="mt-3 columns-2 gap-4">
               {groups.map((g) => (
@@ -142,7 +142,7 @@ export default function PharmacyKit({
               </div>
             </div>
             <p className="mt-3 text-xs text-gray-600">
-              対象外の方向で検討中：こども、がん・難病など配慮が必要な慢性疾患、低所得者、入院患者、医師が長期使用等を医療上必要と判断した患者。詳細は厚労省の検討会で整理中。
+              上乗せ料金がかからない場合：こども、がん・指定難病の治療、国の公費負担医療、入院中、検査・処置・手術に伴う使用（14日以内）、医師が長期使用を必要と認めた場合、市販薬の効能では対応できない状態、妊婦・授乳婦（特定の薬）。
               情報提供：クスリノコンパス
             </p>
           </section>

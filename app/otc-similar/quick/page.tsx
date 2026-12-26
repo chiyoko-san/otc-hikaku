@@ -238,8 +238,8 @@ export default function OtcSimilarQuickPage() {
       <section className="mt-12 rounded-2xl border-l-4 border-amber-400 bg-amber-50 p-5 text-base">
         <p className="font-bold">ご注意</p>
         <ul className="mt-2 list-disc space-y-2 pl-6">
-          <li>対象かどうかは{OTC_SIMILAR_META.listStatus}に基づく当サイトの推計で、最終的には国の告示で確定します。</li>
-          <li>お子さん、がん・難病の方、収入の少ない方、入院中の方、医師が長期使用を必要と判断した方などは上乗せ料金がかからない方向で検討されています。</li>
+          <li>対象の成分は{OTC_SIMILAR_META.listStatus}によります。{OTC_SIMILAR_META.itemNote}</li>
+          <li>お子さん（18歳になる年度の末まで）、がんや指定難病の治療で使う方、入院中の方、検査・手術に伴って使う場合、医師が長期の使用が必要と判断した場合、妊娠中・授乳中の方が特定の薬を使う場合などは、上乗せ料金がかかりません。</li>
           <li>当サイトは市販薬への切替をすすめるものではありません。薬の変更は医師・薬剤師に相談してください。</li>
         </ul>
       </section>

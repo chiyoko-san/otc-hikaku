@@ -14,8 +14,8 @@ import { generatedSwitchDrugs, type GeneratedRxItem } from './switch-generated';
  * ここには処方薬側の情報と解説のみを持つ。
  *
  * otcSimilarNo: lib/otc-similar-77.ts の通し番号。
- *   number → 特別料金の対象（案）
- *   null   → 77成分の案に含まれない（=対象外。「対象外です」と明示することにも検索価値がある）
+ *   number → 特別料金の対象
+ *   null   → 対象77成分に含まれない（=対象外。「対象外です」と明示することにも検索価値がある）
  */
 export type SwitchDrug = {
   slug: string;
@@ -26,7 +26,7 @@ export type SwitchDrug = {
   doseNote: string;        // 処方薬と市販薬の用量・剤形の違い
   caution: string;         // 切替時の注意
   altNote?: string;        // 同成分の市販薬が見つからない場合の案内
-  otcSimilarNo: number | null; // 特別料金 対象77成分（案）の番号。null=対象外
+  otcSimilarNo: number | null; // 特別料金 対象77成分の番号。null=対象外
   /** ページ本文を最後に見直した日（サイトマップの lastModified に使う）。無ければ薬価データの日付 */
   updated?: string;
   /**
@@ -355,7 +355,7 @@ export const SWITCH_DRUGS: SwitchDrug[] = [
       'ステロイド外用薬は長期・広範囲の使用を避けてください。5〜6日使用しても改善しない場合は受診してください。',
     altNote:
       'リンデロンVGは抗生物質ゲンタマイシンを配合しており、同じ組み合わせの市販薬はありません。ステロイド成分だけ同じ市販薬（リンデロンVsなど）はありますが、化膿を伴う症状には使えません。',
-    // 77成分の案にあるのは「ベタメタゾン吉草酸エステル・フラジオマイシン硫酸塩」（ベトネベートN）で、
+    // 対象77成分にあるのは「ベタメタゾン吉草酸エステル・フラジオマイシン硫酸塩」（ベトネベートN）で、
     // ゲンタマイシン配合のリンデロンVGは含まれない（薬価基準リストで確認済み）
     otcSimilarNo: null,
     updated: '2026-10-19',
@@ -492,7 +492,7 @@ export const SWITCH_DRUGS: SwitchDrug[] = [
   },
 
   // ------------------------------------------------------------------
-  // 2026-09 追加: 特別料金の対象77成分（案）のうち、処方頻度が高く
+  // 2026-09 追加: 特別料金の対象77成分のうち、処方頻度が高く
   // 同成分の市販薬が明確なもの。公開前に doseNote / caution の医薬情報を
   // 添付文書と照合すること（要レビュー）。
   // ------------------------------------------------------------------
@@ -836,12 +836,12 @@ export function getSwitchDrugBySlug(slug: string): SwitchDrug | null {
   return getAllSwitchDrugs().find((d) => d.slug === slug) || null;
 }
 
-/** 特別料金 対象77成分（案）の番号から切替ガイドを引く */
+/** 特別料金 対象77成分の番号から切替ガイドを引く */
 export function getSwitchDrugsByOtcSimilarNo(no: number): SwitchDrug[] {
   return getAllSwitchDrugs().filter((d) => d.otcSimilarNo === no);
 }
 
-/** 切替ガイドに対応する対象成分（案）の情報。null なら対象外 */
+/** 切替ガイドに対応する対象成分の情報。null なら対象外 */
 export function getOtcSimilarForSwitch(entry: SwitchDrug): OtcSimilarIngredient | null {
   return entry.otcSimilarNo == null ? null : getOtcSimilarByNo(entry.otcSimilarNo);
 }

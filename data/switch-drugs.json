@@ -35324,11 +35324,11 @@
    "routes": [
     "内用薬"
    ],
-   "otcSimilarNo": null,
+   "otcSimilarNo": 70,
    "otcRisk": null,
    "otcSingleIds": [],
    "otcComboIds": [],
-   "index": false,
+   "index": true,
    "rank": 179,
    "rxItems": [
     {

@@ -1,23 +1,26 @@
 /**
- * OTC類似薬「特別の料金」対象 77成分（案）
+ * OTC類似薬「特別の料金」（一部保険外療養）対象 77成分
  *
- * 出典（すべて厚生労働省 公開資料）:
- *  - 成分一覧（案）: 第209回社会保障審議会医療保険部会 参考資料3（令和7年12月25日）
- *      https://www.mhlw.go.jp/content/12401000/001621851.pdf
- *  - 制度概要: 同 資料1-3
- *      https://www.mhlw.go.jp/content/12401000/001621875.pdf
+ * 出典（厚生労働省）:
+ *  - OTC類似薬の保険給付の在り方の見直しについて（OTC類似薬の一部保険外療養）
+ *      https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/otc.html
+ *  - 国民向けサイト
+ *      https://www.mhlw.go.jp/iryouhoken_otc/index.html
  *
- * 制度の骨子:
- *  - OTC医薬品と成分・投与経路が同一で、一日最大用量が異ならない医療用医薬品を機械的に選定
- *  - 対象: 77成分・約1,100品目（案）
+ * 制度の骨子（2026-12-26 に上の制度ページで確認）:
+ *  - OTC医薬品と成分・投与経路が同一で、一日最大用量が異ならない医療用医薬品が対象
+ *  - 対象: 77成分・1,042品目（令和9年3月1日施行時点）
  *  - 特別の料金: 対象薬剤の薬剤費の 1/4（通常の定率負担とは別）
- *  - 実施: 令和8年度中（2027年3月予定）
- *  - 配慮: こども、がん・難病など配慮が必要な慢性疾患、低所得者、入院患者、
- *          医師が長期使用等を医療上必要と考える患者 等は対象外とする方向で検討
- *  - 令和9年度以降、対象範囲の拡大と料率の引き上げを検討
+ *  - 実施: 令和9年（2027年）3月1日
+ *  - 対象外: こども（18歳になる年度の末まで）、がん・指定難病等の治療、国の公費負担医療、
+ *            入院中、侵襲を伴う検査・処置・手術に伴う使用（14日以内）、
+ *            医師が長期使用を医療上必要と認めた場合、OTCの効能・効果では対応できない状態、
+ *            妊婦・妊娠の可能性がある者・授乳婦（特定の対象医薬品）
  *
- * 注意: 一覧は「案」。最終的な対象品目は厚労省の告示で確定するため、
- *       確定後は本ファイルを更新すること（listStatus を書き換える）。
+ * 2025年12月の案からの変更: ポリエンホスファチジルコリンを削除、ラメルテオンを追加（成分数は77のまま）。
+ *
+ * `no` は当サイト内の通し番号（URL /otc-similar/ingredient/[no]/ と data/otc-similar-items.json で使う）。
+ * 厚労省資料の番号ではない。URL を変えないため、削除された 70 番にラメルテオンを入れている。
  *
  * `ingredientKeys` は lib/slug の normalizeIngredientName() で正規化した
  * 成分名への部分一致キー。switch-data.ts と同じ流儀。
@@ -50,11 +53,11 @@ export const OTC_SIMILAR_GROUPS: { key: OtcSimilarGroup; label: string; lead: st
   { key: 'laxative', label: '便秘薬', lead: 'マグミット・ラキソベロン・テレミンソフト。' },
   { key: 'mouth_eye', label: '口内炎・のど・目', lead: '口内炎薬、ルゴール液、洗眼薬。' },
   { key: 'antiseptic', label: '殺菌・消毒', lead: 'イソジン・ヒビテン・消毒用エタノールなど。' },
-  { key: 'other', label: 'ビタミン・その他', lead: 'ビタミン剤、痔の薬、頻尿薬など。' },
+  { key: 'other', label: 'ビタミン・その他', lead: 'ビタミン剤、痔の薬、頻尿薬、眠りの薬（ロゼレム）など。' },
 ];
 
 export type OtcSimilarIngredient = {
-  /** 厚労省資料の通し番号 */
+  /** 当サイト内の通し番号（URL用。厚労省資料の番号ではない） */
   no: number;
   /** 厚労省資料の成分表記 */
   name: string;
@@ -72,20 +75,22 @@ export type OtcSimilarIngredient = {
 };
 
 export const OTC_SIMILAR_META = {
-  listStatus: '案（2025年12月25日 厚労省提示）',
+  listStatus: '厚生労働省の公表（2027年3月1日施行時点）',
   ingredientCount: 77,
-  itemCountLabel: '約1,100品目',
+  itemCountLabel: '1,042品目',
+  /** 品目ごとの判定についての注記（当サイトの照合であること） */
+  itemNote: '品目ごとの対象かどうかは、薬価基準から当サイトが照合したものです。厚生労働省の対象医薬品リスト（1,042品目）と異なる場合があります。',
   feeRatioLabel: '薬剤費の4分の1',
-  effectiveLabel: '2027年3月（令和8年度中）',
+  effectiveLabel: '2027年3月1日',
   lawLabel: '改正健康保険法（2026年5月成立）',
   sources: [
     {
-      label: '厚生労働省｜特別料金の対象となる医薬品の成分一覧（案）',
-      url: 'https://www.mhlw.go.jp/content/12401000/001621851.pdf',
+      label: '厚生労働省｜OTC類似薬の保険給付の在り方の見直しについて（OTC類似薬の一部保険外療養）',
+      url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/otc.html',
     },
     {
-      label: '厚生労働省｜OTC類似薬を含む薬剤自己負担の見直しの在り方について',
-      url: 'https://www.mhlw.go.jp/content/12401000/001621875.pdf',
+      label: '厚生労働省｜OTC類似薬の一部保険外療養（国民向けサイト）',
+      url: 'https://www.mhlw.go.jp/iryouhoken_otc/index.html',
     },
   ],
 } as const;
@@ -160,7 +165,7 @@ export const OTC_SIMILAR_77: OtcSimilarIngredient[] = [
   { no: 67, name: 'ホウ砂', use: '眼科用剤', group: 'mouth_eye', ingredientKeys: ['ホウ砂'] },
   { no: 68, name: 'ホウ酸', use: '眼洗浄・消毒薬', group: 'mouth_eye', ingredientKeys: ['ホウ酸'] },
   { no: 69, name: 'ポビドンヨード', use: '殺菌消毒剤', group: 'antiseptic', ingredientKeys: ['ポビドンヨード'], rxExamples: ['イソジン'] },
-  { no: 70, name: 'ポリエンホスファチジルコリン', use: '高脂血症薬', group: 'other', ingredientKeys: ['ポリエンホスファチジルコリン'], rxExamples: ['EPLカプセル（現在は薬価収載なし）'] },
+  { no: 70, name: 'ラメルテオン', use: '睡眠導入剤', group: 'other', ingredientKeys: ['ラメルテオン'], rxExamples: ['ロゼレム'] },
   { no: 71, name: 'マルツエキス', use: '乳幼児用便秘薬', group: 'laxative', ingredientKeys: ['マルツエキス'], rxExamples: ['マルツエキス'] },
   { no: 72, name: 'ミコナゾール硝酸塩', use: '抗真菌薬', group: 'antifungal', ingredientKeys: ['ミコナゾール'], rxExamples: ['フロリード'] },
   { no: 73, name: '無水エタノール', use: '殺菌消毒剤', group: 'antiseptic', ingredientKeys: ['エタノール'] },

@@ -242,8 +242,8 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
     {
       q: `${entry.rxName}は2027年3月からの上乗せ料金（OTC類似薬の特別料金）の対象ですか？`,
       a: isTarget
-        ? `厚生労働省の案では対象です。処方のときに薬代の4分の1が上乗せされる見込みで、${monthly ? `${monthly.item.name}を${feeLine(monthly)}。` : ''}市販薬として買う場合は上乗せはありません。お子さん、がん・難病など配慮が必要な方、低所得の方、入院中の方、医師が長期使用を必要と判断した方などは対象外の方向で検討されています。最終的な対象は国の告示で決まります。`
-        : `厚生労働省の案（77成分）には含まれていないため、現時点では対象外です。ただし令和9年度以降に対象範囲の拡大が検討されており、今後変わる可能性があります。`,
+        ? `対象です。処方のときに薬代の4分の1が上乗せされ、${monthly ? `${monthly.item.name}を${feeLine(monthly)}。` : ''}市販薬として買う場合は上乗せはありません。お子さん（18歳になる年度の末まで）、がんや指定難病の治療で使う方、入院中の方、検査・手術に伴って使う場合、医師が長期の使用が必要と判断した場合、妊娠中・授乳中の方が特定の薬を使う場合などは、上乗せ料金がかかりません。`
+        : `厚生労働省が公表した対象77成分に含まれていないため、対象外です。対象の成分は今後見直されることがあります。`,
     },
     ...(hasText
       ? [
@@ -272,7 +272,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
       ? monthly
         ? `・2027年3月から処方の${entry.rxName}は上乗せ料金の対象。${monthly.qtyLabel}で3割負担なら+約${yen(monthly.e3.diff)}`
         : `・2027年3月から処方の${entry.rxName}は上乗せ料金の対象`
-      : `・2027年3月からの上乗せ料金は対象外（厚労省案）`);
+      : `・2027年3月からの上乗せ料金は対象外`);
   const shareX =
     exact
       ? `${entry.rxName}と同じ成分の市販薬は${count}品。${risk.label}なので${risk.short.replace('ます', 'る')}。` +
@@ -392,7 +392,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
               ) : (
                 <>
                   <AnswerBig>対象外</AnswerBig>
-                  <AnswerNote>厚労省案の77成分に入っていません</AnswerNote>
+                  <AnswerNote>対象の77成分に入っていません</AnswerNote>
                 </>
               )}
             </AnswerTile>
@@ -446,7 +446,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
           <p className="mt-3 text-sm text-gray-600">
             市販薬の一覧はPMDA（医薬品医療機器総合機構）の承認情報、上乗せ額は厚生労働省の薬価基準（{dateLabel}時点）から計算。
             {generated && `処方薬の一覧は${GENERATED_SOURCE_LABEL}から作成。`}
-            対象は厚労省案で、最終的には国の告示で決まります。
+            対象は厚生労働省が公表した77成分にもとづきます。
           </p>
         </section>
 
@@ -564,7 +564,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             </div>
             <p className="mt-2 text-sm text-gray-600">
               処方数量の多い順に{Math.min(10, rxList.length)}品目（全{rxList.length}品目）。薬価は{dateLabel}時点の薬価基準。
-              {entry.rxName}は2027年3月からの上乗せ料金の対象（厚労省案）に入っていないため、薬代に上乗せはありません。
+              {entry.rxName}は2027年3月からの上乗せ料金の対象に入っていないため、薬代に上乗せはありません。
             </p>
           </section>
         )}
@@ -595,9 +595,8 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
           {isTarget && entry.otcSimilarNo != null ? (
             <>
               <p>
-                処方薬の{entry.rxName}は、{OTC_SIMILAR_META.effectiveLabel}から始まる「OTC類似薬の特別の料金」の対象です（厚労省案 No.
-                {entry.otcSimilarNo}
-                {ing ? `・${ing.name}` : ''}）。通常の1〜3割負担とは別に、薬代の4分の1を上乗せで払う見込みです。
+                処方薬の{entry.rxName}は、{OTC_SIMILAR_META.effectiveLabel}から始まる「OTC類似薬の特別の料金」の対象です
+                {ing ? `（対象成分：${ing.name}）` : ''}。通常の1〜3割負担とは別に、薬代の4分の1を上乗せで払います。
               </p>
               {monthly && (
                 <div className="panel mt-4">
@@ -643,7 +642,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             <div className="panel">
               <p>
                 <span className="mr-2 inline-block rounded-md border-2 border-gray-500 px-2.5 py-0.5 text-base font-bold text-gray-800">対象外</span>
-                {entry.rxName}は、{OTC_SIMILAR_META.effectiveLabel}からの上乗せ料金の対象（厚労省案 77成分）に入っていません。
+                {entry.rxName}は、{OTC_SIMILAR_META.effectiveLabel}からの上乗せ料金の対象（77成分）に入っていません。
               </p>
               <p className="mt-2 text-base text-gray-700">令和9年度以降に対象の拡大が検討されているため、今後変わる可能性があります。</p>
               <Link href={OTC_SIMILAR_PATHS.hub} className="mt-2 inline-block font-bold text-brand underline">
@@ -746,7 +745,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
         <section className="mb-8 rounded-xl bg-gray-50 p-4 text-base">
           <p>
             市販薬と同じ成分の処方薬（OTC類似薬）に薬代の4分の1を上乗せする制度は、{OTC_SIMILAR_META.lawLabel}で決まり、
-            対象は厚生労働省の案で{OTC_SIMILAR_META.ingredientCount}成分・{OTC_SIMILAR_META.itemCountLabel}です。
+            対象は厚生労働省の公表で{OTC_SIMILAR_META.ingredientCount}成分・{OTC_SIMILAR_META.itemCountLabel}です。
           </p>
           <p className="mt-2">
             <Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand underline">

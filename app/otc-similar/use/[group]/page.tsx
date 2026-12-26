@@ -85,7 +85,7 @@ export default async function OtcSimilarGroupPage({
       <section className="mt-12 rounded-2xl border-l-4 border-amber-400 bg-amber-50 p-5">
         <p className="font-bold">ご注意</p>
         <ul className="mt-2 list-disc space-y-1 pl-6 text-base">
-          <li>一覧は{OTC_SIMILAR_META.listStatus}です。最終的な対象は国の告示で決まります。</li>
+          <li>対象の成分は{OTC_SIMILAR_META.listStatus}によります。</li>
           <li>上乗せ額は薬価（厚生労働省 {getYakkaDateLabel()}時点）の4分の1として当サイトが計算したものです。実際の負担は上乗せ額＋残りの薬代×負担割合で、診察料・調剤料は別です。</li>
           <li>市販薬への切替をすすめるものではありません。続けて使っている薬は医師・薬剤師に相談してください。</li>
         </ul>

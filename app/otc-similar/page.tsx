@@ -20,7 +20,7 @@ import { Breadcrumb } from '@/components/layout/Breadcrumb';
 export const metadata: Metadata = buildMetadata({
   title: 'OTC類似薬「特別料金」とは｜2027年3月から病院の薬に上乗せ料金、対象77成分の探し方',
   description:
-    'ロキソニン・アレグラ・ヒルドイドなど、2027年3月から処方時に薬代の4分の1が上乗せされるOTC類似薬77成分（厚労省案）。なぜ始まるのか、いくら増えるのか、自分の薬が対象かを薬の名前から調べられます。',
+    'ロキソニン・アレグラ・ヒルドイドなど、2027年3月から処方時に薬代の4分の1が上乗せされるOTC類似薬77成分。なぜ始まるのか、いくら増えるのか、自分の薬が対象かを薬の名前から調べられます。',
   path: OTC_SIMILAR_PATHS.hub,
 });
 
@@ -31,15 +31,15 @@ const FAQS = [
   },
   {
     q: 'いつから始まりますか？',
-    a: `${OTC_SIMILAR_META.effectiveLabel}の予定です。法律（改正健康保険法）は2026年5月に成立し、細かい決まりは厚生労働省で検討が続いています。`,
+    a: `${OTC_SIMILAR_META.effectiveLabel}からです。法律（改正健康保険法）は2026年5月に成立し、対象の薬と、上乗せ料金がかからない場合を厚生労働省が公表しています。`,
   },
   {
     q: '上乗せ料金がかからない人はいますか？',
-    a: 'お子さん、がん・難病などで継続治療が必要な方、収入の少ない方、入院中の方、医師が長く使う必要があると判断した方などは、上乗せ料金を求めない方向で検討されています。該当するかは受診先で確認してください。',
+    a: 'お子さん（18歳になる年度の末まで）、がんや指定難病の治療で使う方、入院中の方、検査・手術に伴って使う場合、医師が長期の使用が必要と判断した場合、妊娠中・授乳中の方が特定の薬を使う場合などは、上乗せ料金がかかりません。該当するかは受診先で確認してください。',
   },
   {
     q: '自分の薬が対象かどうか、どうやって調べますか？',
-    a: 'お薬手帳か薬袋に書いてある薬の名前で、「薬の名前で探す」ページから探せます。一覧は厚生労働省の案で、最終的な対象は国の告示で決まります。',
+    a: 'お薬手帳か薬袋に書いてある薬の名前で、「薬の名前で探す」ページから探せます。一覧は厚生労働省が公表した対象成分にもとづきます。',
   },
   {
     q: '市販薬に替えたほうがいいですか？',
@@ -132,7 +132,7 @@ export default function OtcSimilarHubPage() {
           <li className="panel">
             <p className="font-bold md:text-xl">対象になるのは「市販薬とまったく同じ成分・同じ使い方」の薬だけ</p>
             <p className="mt-3 text-base md:text-lg">
-              厚生労働省の案で{OTC_SIMILAR_META.ingredientCount}成分・{OTC_SIMILAR_META.itemCountLabel}。
+              厚生労働省の公表で{OTC_SIMILAR_META.ingredientCount}成分・{OTC_SIMILAR_META.itemCountLabel}。
               診察そのものや、それ以外の薬の負担は変わりません。
             </p>
           </li>
@@ -278,13 +278,17 @@ export default function OtcSimilarHubPage() {
         )}
 
         <div className="panel mt-10">
-          <h3 className="font-bold md:text-xl">上乗せ料金がかからない人（検討中）</h3>
+          <h3 className="font-bold md:text-xl">上乗せ料金がかからない人・場合</h3>
           <ul className="mt-3 list-disc space-y-2 pl-6 text-base md:text-lg">
-            <li>お子さん</li>
-            <li>がん・難病など、続けて治療が必要な病気のある方</li>
-            <li>収入の少ない方</li>
-            <li>入院中の方</li>
-            <li>医師が「長く使う必要がある」と判断した方</li>
+            <li>お子さん（18歳になる年度の3月末まで）</li>
+            <li>がんの治療や、それに関連する症状で使う場合</li>
+            <li>指定難病などの治療や、それに関連する症状で使う場合</li>
+            <li>国の公費負担医療で使う場合</li>
+            <li>入院中（退院のときに出る薬を含む）</li>
+            <li>検査・処置・手術に伴って使う場合（その後14日以内）</li>
+            <li>医師が「長く使う必要がある」と判断した場合</li>
+            <li>市販薬の効能では対応できない症状に使う場合</li>
+            <li>妊娠中・授乳中の方が、決められた薬を使う場合</li>
           </ul>
           <p className="mt-3 text-sm text-gray-600 md:text-base">自分が当てはまるかは、受診先の窓口や薬局で確認してください。</p>
         </div>
@@ -294,7 +298,7 @@ export default function OtcSimilarHubPage() {
       {notTargets.length > 0 && (
         <section className="mt-12">
           <h2 className="text-xl font-bold md:text-2xl">よく聞かれる「対象外」の薬</h2>
-          <p className="mt-3 text-base md:text-lg">次の薬は、今回の77成分の案には入っていません（上乗せ料金はかかりません）。</p>
+          <p className="mt-3 text-base md:text-lg">次の薬は、対象の77成分には入っていません（上乗せ料金はかかりません）。</p>
           <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {notTargets.map((d) => (
               <li key={d.slug} className="panel">
@@ -316,7 +320,7 @@ export default function OtcSimilarHubPage() {
       <section className="mt-12 rounded-2xl border-l-4 border-amber-400 bg-amber-50 p-5">
         <h2 className="text-xl font-bold">ご注意</h2>
         <ul className="mt-3 list-disc space-y-2 pl-6 text-base md:text-lg">
-          <li>対象の一覧は{OTC_SIMILAR_META.listStatus}です。最終的な対象は国の告示で決まります。</li>
+          <li>対象の成分は{OTC_SIMILAR_META.listStatus}によります。</li>
           <li>当サイトは、処方薬から市販薬への切替をすすめるものではありません。</li>
           <li>続けて使っている薬は、自己判断でやめたり変えたりせず、医師・薬剤師に相談してください。</li>
         </ul>

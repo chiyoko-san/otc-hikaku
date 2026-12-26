@@ -27,7 +27,7 @@
   （部分一致だと「アスコルビン酸」でモビプレップのような配合剤まで拾ってしまう）。
   完全一致で拾えないものは ALIASES（PL配合顆粒＝「非ピリン系感冒剤」など）で補い、
   ROUTES（内用/外用）と NAME_FILTERS（吸入剤・点眼・坐剤の除外など）で投与経路をそろえる。
-  厚労省の「約1,100品目」とは数え方が異なる可能性があるため、サイト上では「当サイトの推計」と明記すること。
+  厚労省の対象医薬品リスト（1,042品目）とは数え方が異なる可能性があるため、サイト上では「当サイトの照合」と明記すること。
 """
 import argparse, json, re, sys, unicodedata
 from datetime import datetime, timezone, timedelta
@@ -191,7 +191,7 @@ def build(xlsx_dir: Path, ts_path: Path) -> dict:
     return {
         "generated_at": datetime.now(JST).isoformat(timespec="seconds"),
         "source_files": used_files,
-        "note": "厚労省 薬価基準収載品目リストから、OTC類似薬「特別の料金」対象77成分（案）に該当する品目を当サイトが抽出したもの。最終的な対象品目は告示で確定。",
+        "note": "厚労省 薬価基準収載品目リストから、OTC類似薬「特別の料金」対象77成分に該当する品目を当サイトが抽出したもの。厚労省の対象医薬品リスト（1,042品目）とは異なる場合がある。",
         "total": len(items),
         "items": items,
     }

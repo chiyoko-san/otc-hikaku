@@ -9,13 +9,13 @@ import { ShareCard } from '@/components/ShareCard';
 
 // 配置先: app/otc-similar/all/page.tsx  →  /otc-similar/all/
 // 「OTC類似薬 一覧」「上乗せ料金 対象 一覧」で探す人のための1枚。
-// 厚労省案の77成分を用途ごとに並べ、代表的な処方薬・1単位あたりの上乗せ額・処方薬の数を出す。
+// 厚労省が公表した対象77成分を用途ごとに並べ、代表的な処方薬・1単位あたりの上乗せ額・処方薬の数を出す。
 // 全成分ページ・全処方薬ページへの入口でもある（トップ → ここ → 成分 → 薬）。
 
 export const metadata: Metadata = buildMetadata({
   title: 'OTC類似薬 対象77成分の一覧｜上乗せ料金（2027年3月〜）の対象薬を用途別に',
   description:
-    '2027年3月から上乗せ料金の対象になるOTC類似薬77成分（厚生労働省案）の一覧。花粉症、湿布・鎮痛、保湿、ステロイド外用、みずむしなど用途別に、代表的な処方薬（ロキソニン・アレグラ・ヒルドイドなど）と1単位あたりの上乗せ額をまとめました。',
+    '2027年3月から上乗せ料金の対象になるOTC類似薬77成分の一覧。花粉症、湿布・鎮痛、保湿、ステロイド外用、みずむしなど用途別に、代表的な処方薬（ロキソニン・アレグラ・ヒルドイドなど）と1単位あたりの上乗せ額をまとめました。',
   path: OTC_SIMILAR_PATHS.all,
 });
 
@@ -54,7 +54,7 @@ export default function OtcSimilarAllPage() {
   ]);
 
   const shareMessage =
-    `【上乗せ料金の対象になる薬（厚労省案）】2027年3月から。${OTC_SIMILAR_META.ingredientCount}成分・処方薬${totalItems}品目\n` +
+    `【上乗せ料金の対象になる薬】2027年3月から。${OTC_SIMILAR_META.ingredientCount}成分・処方薬${totalItems}品目\n` +
     groups
       .slice(0, 5)
       .map((x) => `・${x.g.label}：${x.rows.slice(0, 3).map((r) => r.rep?.name.replace(/「.*」/, '') ?? r.ing.name).join('、')} など`)
@@ -67,10 +67,10 @@ export default function OtcSimilarAllPage() {
 
       <h1 className="mt-2 text-2xl font-bold leading-snug md:text-4xl">
         上乗せ料金の対象になる薬の一覧
-        <span className="mt-2 block text-base font-normal text-gray-600 md:text-xl">OTC類似薬{OTC_SIMILAR_META.ingredientCount}成分（厚生労働省案）・処方薬{totalItems}品目</span>
+        <span className="mt-2 block text-base font-normal text-gray-600 md:text-xl">OTC類似薬{OTC_SIMILAR_META.ingredientCount}成分・処方薬{totalItems}品目</span>
       </h1>
       <p className="mt-4 md:text-xl">
-        <strong>{OTC_SIMILAR_META.effectiveLabel}</strong>から、ここに載っている成分の処方薬には、いつもの負担に加えて薬代の4分の1が上乗せされる予定です。
+        <strong>{OTC_SIMILAR_META.effectiveLabel}</strong>から、ここに載っている成分の処方薬には、いつもの負担に加えて薬代の4分の1が上乗せされます。
         成分名を押すと、その成分の処方薬すべてと金額が見られます。
       </p>
       <p className="mt-3 text-sm text-gray-600 md:text-base">
@@ -138,7 +138,7 @@ export default function OtcSimilarAllPage() {
       <section className="mt-12 rounded-2xl border-l-4 border-amber-400 bg-amber-50 p-5 text-base">
         <p className="font-bold">ご注意</p>
         <ul className="mt-2 list-disc space-y-2 pl-6">
-          <li>一覧は{OTC_SIMILAR_META.listStatus}です。最終的な対象は国の告示で確定します。</li>
+          <li>対象の成分は{OTC_SIMILAR_META.listStatus}によります。</li>
           <li>同じ成分でも、市販薬と使い方（効能・用量）が異なる製剤は対象外になる場合があります。</li>
           <li>当サイトは市販薬への切替をすすめるものではありません。薬の変更は医師・薬剤師に相談してください。</li>
         </ul>

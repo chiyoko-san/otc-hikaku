@@ -259,7 +259,7 @@ export default async function MedicineDetailPage({ params }: Props) {
       ? [
           {
             q: `${med.name}の成分は上乗せ料金(OTC類似薬の特別料金)の対象ですか?`,
-            a: `${feeIngredients.map((i) => i.name).join('、')}は、病院で処方薬として受け取る場合に2027年3月から薬剤費の4分の1が上乗せされる対象成分(厚生労働省案)です。市販薬として購入する場合は対象外です。最終的な対象は国の告示で確定します。`,
+            a: `${feeIngredients.map((i) => i.name).join('、')}は、病院で処方薬として受け取る場合に2027年3月から薬剤費の4分の1が上乗せされる対象成分です。市販薬として購入する場合は対象外です。`,
           },
         ]
       : []),
@@ -440,7 +440,7 @@ export default async function MedicineDetailPage({ params }: Props) {
             </div>
             <p className="text-base leading-relaxed text-gray-800">
               この製品の成分（{feeIngredients.map((i) => i.name).join('、')}）は、
-              病院で処方薬として受け取る場合、2027年3月から薬代の4分の1が上乗せされる予定です（厚生労働省案）。
+              病院で処方薬として受け取る場合、2027年3月から薬代の4分の1が上乗せされます。
               市販薬として買う場合は関係ありません。
             </p>
             {feeExamples.some((e) => e.item) && (

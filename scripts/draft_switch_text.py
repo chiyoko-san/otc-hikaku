@@ -96,9 +96,9 @@ def build_prompt(d, meds) -> str:
     if not single and not combo:
         lines.append("同じ成分の市販薬: ありません（PMDAの承認情報で確認済み）")
     if d.get("otcSimilarNo"):
-        lines.append("2027年3月からの上乗せ料金（OTC類似薬の特別の料金）: 対象（厚労省案）")
+        lines.append("2027年3月からの上乗せ料金（OTC類似薬の特別の料金）: 対象（処方薬にかかる。市販薬にはかからない）")
     else:
-        lines.append("2027年3月からの上乗せ料金: 対象外（厚労省案）")
+        lines.append("2027年3月からの上乗せ料金: 対象外")
     lines.append("""
 次の JSON を返してください（キーは英語、値は日本語）:
 {

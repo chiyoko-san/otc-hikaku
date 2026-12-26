@@ -20,7 +20,7 @@ import { ShareCard } from '@/components/ShareCard';
 export const metadata: Metadata = buildMetadata({
   title: '上乗せ料金が大きい薬ランキング｜2027年3月から1回の処方で最も増える成分20・ジェネリックで減る額20',
   description:
-    '2027年3月からのOTC類似薬「上乗せ料金」を、厚労省の薬価データ688品目で計算。1回の処方で上乗せ額が大きい成分トップ20と、同じ成分の最安品に替えたときに減る額トップ20。点鼻薬・保湿剤・湿布など、どの薬が重いかが一目でわかります。',
+    '2027年3月からのOTC類似薬「上乗せ料金」を、厚労省の薬価データで計算。1回の処方で上乗せ額が大きい成分トップ20と、同じ成分の最安品に替えたときに減る額トップ20。点鼻薬・保湿剤・湿布など、どの薬が重いかが一目でわかります。',
   path: OTC_SIMILAR_PATHS.ranking,
 });
 
@@ -255,7 +255,7 @@ export default function OtcSimilarRankingPage() {
       <section className="mt-12 rounded-2xl border-l-4 border-amber-400 bg-amber-50 p-5 text-base">
         <p className="font-bold">ご注意</p>
         <ul className="mt-2 list-disc space-y-2 pl-6">
-          <li>対象かどうかは{OTC_SIMILAR_META.listStatus}に基づく当サイトの推計で、最終的には国の告示で確定します。</li>
+          <li>対象の成分は{OTC_SIMILAR_META.listStatus}によります。{OTC_SIMILAR_META.itemNote}</li>
           <li>目安量は比べるための仮の量です。実際の処方量・負担割合で金額は変わります。</li>
           <li>当サイトは市販薬への切替や薬の変更をすすめるものではありません。変更は医師・薬剤師に相談してください。</li>
         </ul>
