@@ -4,6 +4,8 @@ name: Switch text drafts (毎週土曜18時・20薬)
 #   本人が Vercel Preview で該当ページを読む → 問題なければマージ（＝公開）。直したい文は PR 上で
 #   data/switch-text.json を編集してからマージ。怪しい薬はその薬の項目を消してからマージ。
 # 本体: scripts/draft_switch_text.py（使う添付文書は web 検索で取得、出典URL必須）
+# 照合: scripts/check_switch_text.py（照合係。書いた係とは別の Claude が添付文書と突き合わせ、
+#       そのまま／直した／見送り を決める。見送りの薬は PR に入れない。結果は PR 本文と data/switch-text-checks.json）
 
 on:
   schedule:
@@ -18,6 +20,12 @@ on:
         description: "特定の薬だけ（カンマ区切りの slug。空欄=未承認の薬から自動で選ぶ）"
         required: false
         default: ""
+      dry_run:
+        description: "試し実行（下書きと照合まで動かして結果を Summary に出す。PR は作らない）"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
 
 permissions:
   contents: write
@@ -49,11 +57,23 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: 照合（照合係が添付文書と突き合わせる）
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if git diff --quiet -- data/switch-text.json; then
+            echo "下書きなし。照合するものがありません。"
+            exit 0
+          fi
+          python scripts/check_switch_text.py | tee check.log
+          cat check_summary.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: PR を作る
+        if: github.event.inputs.dry_run != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- data/switch-text.json; then
+          if git diff --quiet -- data/switch-text.json && git diff --quiet -- data/switch-text-checks.json && [ -z "$(git status --porcelain -- data/switch-text-checks.json)" ]; then
             echo "下書きなし（変更なし）。PRは作りません。"
             exit 0
           fi
@@ -62,15 +82,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add data/switch-text.json
+          git add data/switch-text.json data/switch-text-checks.json
           git commit -m "切替ページの文章 下書き $STAMP"
           git push -u origin "$BRANCH"
           {
-            echo "AIが添付文書を根拠に下書きした「処方薬との違い」です。Vercel Preview で該当ページを読んで、問題なければマージしてください。"
+            echo "下書き係が書いた「処方薬との違い」を、照合係が添付文書と突き合わせた結果です。入っているのは照合に通った薬だけです。マージすると公開されます。"
             echo
-            echo "- 直したい文: このPRで \`data/switch-text.json\` を編集してからマージ"
-            echo "- 公開したくない薬: その薬の項目を消してからマージ（Phase1 のまま残ります）"
+            cat check_summary.md 2>/dev/null || echo "（照合の結果がありません。Actions のログを確認してください）"
             echo
+            echo "### 下書き係の記録"
             cat draft_summary.md 2>/dev/null || true
             echo
             echo "確認用ページ（Preview のドメインに付けて開く）:"
@@ -78,7 +98,7 @@ jobs:
           import json
           t = json.load(open("data/switch-text.json"))
           for slug, e in t["_entries"].items():
-              if not e.get("approved"):
+              if not e.get("approved") and e.get("checked"):
                   print(f"- /switch/{slug}/")
           PY
           } > pr_body.md
