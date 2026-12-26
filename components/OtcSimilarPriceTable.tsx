@@ -80,7 +80,7 @@ export default function OtcSimilarPriceTable({
       {!compact && (
         <p className="mt-2 text-base text-gray-700">
           上乗せ額＝薬価の4分の1。実際の負担は「上乗せ額＋残りの薬代×負担割合」で、診察料・調剤料は別です。
-          薬価は厚生労働省の薬価基準収載品目リスト（{dateLabel}時点）。対象品目は当サイトが薬価基準から照合したもので、厚生労働省の対象医薬品リストと異なる場合があります。
+          薬価は厚生労働省の薬価基準収載品目リスト（{dateLabel}時点）。対象品目は厚生労働省の対象医薬品リストのとおりです。
         </p>
       )}
       {limit && all.length > items.length && !compact && (

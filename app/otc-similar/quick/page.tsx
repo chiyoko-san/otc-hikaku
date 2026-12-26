@@ -43,7 +43,6 @@ const ROWS: RowDef[] = [
   { prefix: 'クラリチン錠10mg', qty: 30, qtyLabel: '1日1錠×30日（30錠）' },
   { prefix: 'タリオン錠10mg', qty: 60, qtyLabel: '1日2錠×30日（60錠）' },
   { prefix: 'ナゾネックス点鼻液50μg112噴霧用', qty: 1, qtyLabel: '1本（112噴霧・約1か月）' },
-  { prefix: 'ザジテン点鼻液0.05%', qty: 1, qtyLabel: '1本（8mL）' },
   { prefix: 'ヒルドイドソフト軟膏0.3%', qty: 50, qtyLabel: '25g×2本（50g）' },
   { prefix: 'ヒルドイドローション0.3%', qty: 50, qtyLabel: '25g×2本（50g）' },
   { prefix: 'ヒルドイドクリーム0.3%', qty: 50, qtyLabel: '25g×2本（50g）' },

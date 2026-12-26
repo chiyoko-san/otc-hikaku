@@ -40,10 +40,11 @@ OUT_FILE = ROOT / "data" / "otc-similar-items.json"
 JST = timezone(timedelta(hours=9))
 
 # 成分番号 → 対象とする投与経路（薬価リストの「区分」）。注射薬は常に除外
+# 2026-12-26 厚労省の対象医薬品リスト・早見表に合わせて修正: 12 エピナスチンは点眼も対象、64 ペミロラストは点眼だけが対象
 ORAL, TOPICAL = "内用薬", "外用薬"
 ROUTES = {
     1: [TOPICAL], 2: [TOPICAL], 3: [ORAL], 4: [TOPICAL], 5: [TOPICAL], 6: [TOPICAL],
-    7: [ORAL], 8: [ORAL], 9: [TOPICAL], 10: [TOPICAL], 11: [TOPICAL], 12: [ORAL],
+    7: [ORAL], 8: [ORAL], 9: [TOPICAL], 10: [TOPICAL], 11: [TOPICAL], 12: [ORAL, TOPICAL],
     13: [ORAL], 14: [TOPICAL], 15: [TOPICAL], 16: [TOPICAL], 17: [TOPICAL], 18: [TOPICAL],
     19: [TOPICAL], 20: [TOPICAL], 21: [TOPICAL], 22: [TOPICAL], 23: [TOPICAL],
     24: [ORAL, TOPICAL], 25: [ORAL], 26: [TOPICAL], 27: [TOPICAL], 28: [TOPICAL], 29: [TOPICAL],
@@ -52,7 +53,7 @@ ROUTES = {
     42: [ORAL], 43: [TOPICAL], 44: [TOPICAL], 45: [TOPICAL], 46: [ORAL], 47: [ORAL],
     48: [TOPICAL], 49: [TOPICAL], 50: [TOPICAL], 51: [ORAL], 52: [ORAL], 53: [TOPICAL],
     54: [TOPICAL], 55: [TOPICAL], 56: [ORAL], 57: [ORAL], 58: [TOPICAL], 59: [TOPICAL],
-    60: [TOPICAL], 61: [TOPICAL], 62: [TOPICAL], 63: [ORAL], 64: [ORAL], 65: [ORAL],
+    60: [TOPICAL], 61: [TOPICAL], 62: [TOPICAL], 63: [ORAL], 64: [TOPICAL], 65: [ORAL],
     66: [TOPICAL], 67: [TOPICAL], 68: [TOPICAL], 69: [TOPICAL], 70: [ORAL], 71: [ORAL],
     72: [TOPICAL], 73: [TOPICAL], 74: [TOPICAL], 75: [TOPICAL], 76: [ORAL, TOPICAL], 77: [ORAL],
 }
@@ -62,8 +63,10 @@ ALIASES = {
     22: ["クロラムフェニコール・フラジオマイシン配合剤"],   # クロマイ-P軟膏
     25: ["非ピリン系感冒剤"],                               # PL配合顆粒・幼児用PL配合顆粒
     27: ["パップ剤"],                                       # MS温シップ・ラクール温シップ
-    28: ["パップ剤"],                                       # MS冷シップ
-    29: ["パップ剤"],                                       # ラクール冷シップ
+    26: ["サリチル酸絆創膏"],                               # スピール膏M（厚労省の対象医薬品リストの表記）
+    28: ["パップ剤"],                                       # MS冷シップ・ラクール冷シップ
+    29: ["サリチル酸メチル・グリチルレチン酸配合剤"],        # スチックゼノールA
+    31: ["亜鉛華"],                                         # 亜鉛華軟膏（成分は酸化亜鉛）
 }
 
 # 品名・規格に対する追加フィルタ（include: 一致必須 / exclude: 一致したら除外）
@@ -73,8 +76,8 @@ NAME_FILTERS = {
     21: {"exclude": r"腟|膣|点眼|点耳"},                          # クロラムフェニコール: 皮膚外用のみ
     24: {"exclude": r"シロップ"},                                 # ケトチフェン: 小児用シロップは除外
     27: {"include": r"温シップ"},
-    28: {"include": r"MS冷シップ"},
-    29: {"include": r"ラクール冷シップ"},
+    28: {"include": r"冷シップ"},                                 # 厚労省の早見表: ラクール冷シップは 28
+    29: {"include": r"スチックゼノール"},                          # 厚労省の早見表: 29 はスチックゼノールA
     33: {"exclude": r"点眼|坐|サポ"},                             # ジクロフェナク: 貼付・塗布のみ
     40: {"exclude": r"点眼|点耳|眼"},                             # デキサメタゾン: 口腔用・皮膚外用
     43: {"include": r"口腔|貼付"},                                # トリアムシノロン: 口内炎用のみ
@@ -203,10 +206,19 @@ def main():
     ap.add_argument("--ts", default=str(TS_FILE))
     ap.add_argument("--out", default=str(OUT_FILE))
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--force", action="store_true", help="公式リストを取り込んだデータでも上書きする")
     a = ap.parse_args()
 
-    data = build(Path(a.xlsx_dir), Path(a.ts))
     out = Path(a.out)
+    # 2026-12-26 以降、サイトのデータは厚労省の対象医薬品リストの取り込み（scripts/import_otc_similar_official.py）が正。
+    # このスクリプトは薬価基準から当サイトが照合する旧方式なので、うっかり上書きしないよう止める。
+    if out.exists() and not a.force:
+        try:
+            if json.loads(out.read_text(encoding="utf-8")).get("source") == "mhlw-official":
+                sys.exit("[build] いまのデータは厚労省の公式リストを取り込んだものです。上書きしません（旧方式で作り直すなら --force）")
+        except json.JSONDecodeError:
+            pass
+    data = build(Path(a.xlsx_dir), Path(a.ts))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"[build] {data['total']} 品目 → {out}")

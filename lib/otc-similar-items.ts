@@ -2,11 +2,12 @@ import raw from '@/data/otc-similar-items.json';
 import { OTC_SIMILAR_77 } from './otc-similar-77';
 
 // 配置先: lib/otc-similar-items.ts
-// data/otc-similar-items.json（scraper/build_otc_similar_items.py が薬価基準リストから生成）を読む。
+// data/otc-similar-items.json を読む。中身は厚生労働省の対象医薬品リストを取り込んだもの
+// （scripts/import_otc_similar_official.py。source が 'mhlw-official'）。
 
 export type OtcSimilarItem = {
   no: number; // 対象77成分の番号
-  code: string; // 薬価基準収載医薬品コード
+  code: string; // 個別医薬品コード（YJコード）
   name: string; // 品名（例: ロキソニン錠60mg）
   maker: string;
   ingredient: string; // 薬価リスト上の成分名
@@ -22,6 +23,8 @@ type Dataset = {
   generated_at: string;
   source_files: string[];
   note: string;
+  source?: string;
+  official?: { url: string; fetched: string; sha256: string; rows: number };
   total: number;
   items: OtcSimilarItem[];
 };

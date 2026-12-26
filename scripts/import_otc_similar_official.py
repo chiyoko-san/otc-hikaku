@@ -239,10 +239,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--xlsx", default="")
+    ap.add_argument("--url", default="", help="--xlsx のときに記録する取得元URL")
     a = ap.parse_args()
 
     if a.xlsx:
-        content, url = Path(a.xlsx).read_bytes(), "（保存済みの Excel）"
+        content, url = Path(a.xlsx).read_bytes(), (a.url or "（保存済みの Excel）")
     else:
         content, url = download()
     official = read_official(content)
@@ -263,8 +264,8 @@ def main() -> int:
             "rows": len(official), "current_total": len(current)}
     changed = bool(added or removed or price) or data.get("source") != "mhlw-official"
     if a.apply and changed:
-        if not a.xlsx:
-            RAW_XLSX.parent.mkdir(parents=True, exist_ok=True)
+        RAW_XLSX.parent.mkdir(parents=True, exist_ok=True)
+        if not RAW_XLSX.exists() or RAW_XLSX.read_bytes() != content:
             RAW_XLSX.write_bytes(content)
         data.update({
             "generated_at": meta["fetched"],
