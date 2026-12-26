@@ -63,6 +63,13 @@
       "users_prev": 418,
       "gsc_week_clicks": 65,
       "gsc_prev_week_clicks": 70
+    },
+    {
+      "date": "2026-12-26",
+      "users": 493,
+      "users_prev": 571,
+      "gsc_week_clicks": 52,
+      "gsc_prev_week_clicks": 65
     }
   ],
   "actions": [
@@ -215,6 +222,18 @@
       "type": "featured",
       "target": "/",
       "detail": "トップの「よく調べられている薬」を12件に更新（新しく3件）"
+    },
+    {
+      "date": "2026-12-26",
+      "type": "title",
+      "target": "/medicines/aderongorudo/",
+      "detail": "タイトル差し替え「アデロンゴールド微粒Ａの効果・成分｜眠くなる？似た薬との違い」→「アデロンゴールド微粒Ａ｜かぜ症状への効果と主な成分」（表示234回・クリック率0.4%）"
+    },
+    {
+      "date": "2026-12-26",
+      "type": "featured",
+      "target": "/",
+      "detail": "トップの「よく調べられている薬」を12件に更新（新しく2件）"
     }
   ],
   "sagasu_skip": []
