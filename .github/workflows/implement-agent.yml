@@ -8,8 +8,9 @@ name: Implement agent (実装係)
 #   - PR は自動では Merge されない
 
 on:
-  push:
-    branches: [agent/implementer]
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main]
   workflow_dispatch:
     inputs:
       task:
