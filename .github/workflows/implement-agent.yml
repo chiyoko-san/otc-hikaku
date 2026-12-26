@@ -8,9 +8,6 @@ name: Implement agent (実装係)
 #   - PR は自動では Merge されない
 
 on:
-  pull_request:
-    types: [opened, synchronize]
-    branches: [main]
   workflow_dispatch:
     inputs:
       task:
@@ -42,9 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      TASK: ${{ github.event.inputs.task || 'セルフテストです。lib/implementer-selftest.ts という新しいファイルを1つだけ作り、中身は「export const IMPLEMENTER_SELFTEST = true;」の1行にしてください。ほかのファイルは変えないでください。impl_summary.md は決まりの形式で書いてください。' }}
+      TASK: ${{ github.event.inputs.task }}
       EXPERIMENT_ID: ${{ github.event.inputs.experiment_id }}
-      DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
+      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
     steps:
       - uses: actions/checkout@v4
 
