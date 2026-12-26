@@ -1,0 +1,16 @@
+name: Official import (probe)
+on:
+  push:
+    branches: [agent/official-import]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet requests beautifulsoup4 lxml openpyxl
+      - run: python scripts/import_otc_similar_official.py
