@@ -5834,16 +5834,7 @@
    ],
    "otcSimilarNo": null,
    "otcRisk": null,
-   "otcSingleIds": [
-    1000065,
-    1000117,
-    1000191,
-    1000192,
-    1000193,
-    1000194,
-    1000204,
-    1000431
-   ],
+   "otcSingleIds": [],
    "otcComboIds": [
     25,
     648970,

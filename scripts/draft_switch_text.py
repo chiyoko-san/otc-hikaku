@@ -77,6 +77,12 @@ def pick(drugs, text, limit, slugs=None):
         want = set(slugs)
         return [d for d in drugs if d["slug"] in want]
     todo = [d for d in drugs if d["slug"] not in text["_entries"]]
+    # 照合係（scripts/check_switch_text.py）が3回続けて見送りにした薬は、自動では書かない（人が見る）
+    try:
+        held = json.loads((ROOT / "data" / "switch-text-checks.json").read_text(encoding="utf-8")).get("_entries", {})
+    except (OSError, json.JSONDecodeError):
+        held = {}
+    todo = [d for d in todo if held.get(d["slug"], {}).get("holds", 0) < 3]
     todo.sort(key=lambda d: (0 if d.get("index") else 1, d.get("rank", 9999)))
     return todo[:limit]
 
