@@ -263,6 +263,9 @@ def norm_ing(s: str) -> str:
 def otc_index(meds: list[dict]) -> list[tuple[dict, list[str]]]:
     out = []
     for m in meds:
+        # 機能性表示食品・医薬部外品は「市販薬」として並べない（ヨーグルトなどが同じ成分の市販薬に出てしまうため）
+        if m.get("itype") not in (None, "", "otc"):
+            continue
         if not m.get("effect"):
             continue
         ings = [norm_ing(nfkc(i)) for i in (m.get("ings") or []) if str(i).strip()]
