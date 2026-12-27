@@ -56,6 +56,27 @@ EMPTY_THRESHOLD = 100          # これ未満のバイト数は空応答とみ�
 MAX_CONSECUTIVE_ERROR = 5      # 通信エラーがこれだけ続いたら中断
 MAX_ATTEMPTS = 2               # この回数を超えたレコードは以後対象外
 
+REPAIRED_SOURCES = ("pmda_refetch", "pmda_mismatch")
+SITE_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "medicines.json")
+
+
+def quarantined_ids():
+    """サイトのデータで隔離（検索に出さない）になっている薬の id を小さい順に返す"""
+    with open(SITE_JSON, encoding="utf-8") as f:
+        meds = json.load(f)
+    if isinstance(meds, dict):
+        meds = meds.get("medicines", [])
+    ids = []
+    for m in meds:
+        try:
+            i = int(m.get("id"))
+        except (TypeError, ValueError):
+            continue
+        if i >= QUARANTINE_MIN_ID and m.get("source") == "pmda":
+            ids.append(i)
+    return sorted(ids)
+
+
 RE_DETAIL = re.compile(r"/ogo/([A-Z]\d{10})_(\d+)_(\d+)\s*$")
 
 SKIP_ING_LABELS = {"添加物", "成分", "分量", "内訳", "成分分量", ""}
@@ -292,20 +313,36 @@ class Supa:
         r.raise_for_status()
         return r.json()
 
+    def fetch_by_ids(self, ids, select):
+        """id の一覧で行を取る（150件ずつ）"""
+        out = []
+        for i in range(0, len(ids), 150):
+            chunk = ids[i:i + 150]
+            r = requests.get(f"{self.url}/rest/v1/medicines", headers=self.h, timeout=60,
+                             params={"select": select, "id": "in.(" + ",".join(str(x) for x in chunk) + ")",
+                                     "order": "id.asc"})
+            r.raise_for_status()
+            out.extend(r.json())
+        return out
+
     def fetch_recheck_targets(self, limit):
-        """成分ずれの疑いがある取り込み分（id 1,000,000 以上・source "pmda"・成分あり）"""
-        params = {
-            "select": "id,name,detail_url,rev,effect,maker,risk,risk_label,ings,source",
-            "id": f"gte.{QUARANTINE_MIN_ID}",
-            "source": "eq.pmda",
-            "detail_url": "not.is.null",
-            "order": "id.asc",
-            "limit": str(limit),
-        }
-        r = requests.get(f"{self.url}/rest/v1/medicines",
-                         headers=self.h, params=params, timeout=60)
-        r.raise_for_status()
-        return [x for x in r.json() if x.get("ings")]
+        """成分ずれの疑いがある取り込み分。
+        2026-12-27 変更: 対象は「サイトが検索に出していない薬」＝ data/medicines.json で
+        id 1,000,000 以上・source "pmda" の薬（lib/indexable.ts の隔離と同じ条件）。
+        以前は Supabase の source が "pmda" の行を探していたが、Supabase 側にその値の行は
+        1件も無く（recheck-count で確認）、対象が 0 件になっていた。
+        直した行は Supabase の source が pmda_refetch / pmda_mismatch になるので、次回は対象から外れる。"""
+        ids = quarantined_ids()
+        out = []
+        for i in range(0, len(ids), 150):
+            rows = self.fetch_by_ids(ids[i:i + 150],
+                                     "id,name,detail_url,rev,effect,maker,risk,risk_label,ings,source")
+            for x in rows:
+                if x.get("detail_url") and x.get("ings") and x.get("source") not in REPAIRED_SOURCES:
+                    out.append(x)
+                    if len(out) >= limit:
+                        return out
+        return out
 
     def count(self, **filters):
         """条件に合う行数だけを数える（読むだけ）"""
@@ -521,6 +558,25 @@ def recheck_count():
     lines = ["## 取り直しの対象の数（読むだけ）", "", "| 条件 | 件数 |", "|---|---|"]
     for label, f in rows:
         n = supa.count(**f)
+        print(f"{label}: {n}")
+        lines.append(f"| {label.strip()} | {n} |")
+
+    # サイトで隔離している薬が、Supabase にどう入っているか
+    ids = quarantined_ids()
+    got = supa.fetch_by_ids(ids, "id,detail_url,ings,source")
+    tally = {}
+    for x in got:
+        k = str(x.get("source"))
+        tally[k] = tally.get(k, 0) + 1
+    extra = [
+        ("サイトで隔離している薬（data/medicines.json）", len(ids)),
+        ("  うち Supabase に同じ id がある", len(got)),
+        ("  うち detail_url あり", sum(1 for x in got if x.get("detail_url"))),
+        ("  うち detail_url あり かつ 成分が空でない かつ 未修理（＝取り直しの対象）",
+         sum(1 for x in got if x.get("detail_url") and x.get("ings")
+             and x.get("source") not in REPAIRED_SOURCES)),
+    ] + [(f"  Supabase の source が {k}", v) for k, v in sorted(tally.items(), key=lambda kv: -kv[1])]
+    for label, n in extra:
         print(f"{label}: {n}")
         lines.append(f"| {label.strip()} | {n} |")
     out = os.environ.get("GITHUB_STEP_SUMMARY")
