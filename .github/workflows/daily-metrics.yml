@@ -17,8 +17,6 @@ on:
         required: false
         default: "false"
         options: ["false", "true"]
-  push:
-    branches: [agent/daily-metrics]
 
 permissions:
   contents: read
@@ -49,7 +47,7 @@ jobs:
           GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "${{ github.event.inputs.dry }}" = "true" ] || [ "${{ github.event_name }}" = "push" ]; then
+          if [ "${{ github.event.inputs.dry }}" = "true" ]; then
             python agent/daily_metrics.py --dry | tee -a "$GITHUB_STEP_SUMMARY"
           else
             python agent/daily_metrics.py | tee -a "$GITHUB_STEP_SUMMARY"
