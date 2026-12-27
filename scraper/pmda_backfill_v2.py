@@ -307,6 +307,15 @@ class Supa:
         r.raise_for_status()
         return [x for x in r.json() if x.get("ings")]
 
+    def count(self, **filters):
+        """条件に合う行数だけを数える（読むだけ）"""
+        r = requests.get(f"{self.url}/rest/v1/medicines",
+                         headers={**self.h, "Prefer": "count=exact", "Range": "0-0"},
+                         params={"select": "id", **filters}, timeout=60)
+        if r.status_code not in (200, 206):
+            return f"読めず（{r.status_code}: {r.text[:120]}）"
+        return int(r.headers.get("Content-Range", "*/0").split("/")[-1] or 0)
+
     def patch(self, row_id, payload):
         r = requests.patch(
             f"{self.url}/rest/v1/medicines?id=eq.{row_id}",
@@ -353,8 +362,13 @@ def main():
     ap.add_argument("--limit", type=int, default=1000, help="--run 時の処理件数")
     ap.add_argument("--recheck", action="store_true",
                     help="成分ずれの疑いがある取り込み分を開き直して確かめる（2026-11）")
+    ap.add_argument("--recheck-count", action="store_true",
+                    help="取り直しの対象が何件あるかを条件ごとに数える（読むだけ）")
     args = ap.parse_args()
 
+    if args.recheck_count:
+        recheck_count()
+        return
     if args.recheck:
         if not args.sample and not args.run:
             sys.exit("--recheck には --sample N か --run を付けてください")
@@ -485,6 +499,35 @@ def main():
 
 
 # ------------------------------------------------------------------ recheck（成分ずれの修理）
+
+def recheck_count():
+    """取り直しの対象が Supabase に何件あるかを、条件ごとに数える（読むだけ・何も書かない）。
+    2026-12-27 追加: recheck-sample が「対象 0 件」になった原因を調べるため。"""
+    supa = Supa()
+    big = f"gte.{QUARANTINE_MIN_ID}"
+    rows = [
+        ("medicines の全件", {}),
+        (f"id {QUARANTINE_MIN_ID:,} 以上", {"id": big}),
+        ("  うち source が pmda", {"id": big, "source": "eq.pmda"}),
+        ("  うち source が pmda かつ detail_url あり", {"id": big, "source": "eq.pmda", "detail_url": "not.is.null"}),
+        ("  うち source が pmda かつ detail_url あり かつ 成分が空でない",
+         {"id": big, "source": "eq.pmda", "detail_url": "not.is.null", "ings": "neq.[]"}),
+        ("  うち source が空（null）", {"id": big, "source": "is.null"}),
+        ("  うち source が pmda_refetch", {"id": big, "source": "eq.pmda_refetch"}),
+        ("  うち source が pmda_mismatch", {"id": big, "source": "eq.pmda_mismatch"}),
+        ("source が pmda（id を問わず）", {"source": "eq.pmda"}),
+        ("detail_url あり（id を問わず）", {"detail_url": "not.is.null"}),
+    ]
+    lines = ["## 取り直しの対象の数（読むだけ）", "", "| 条件 | 件数 |", "|---|---|"]
+    for label, f in rows:
+        n = supa.count(**f)
+        print(f"{label}: {n}")
+        lines.append(f"| {label.strip()} | {n} |")
+    out = os.environ.get("GITHUB_STEP_SUMMARY")
+    if out:
+        with open(out, "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+
 
 def recheck(limit, write):
     supa = Supa()

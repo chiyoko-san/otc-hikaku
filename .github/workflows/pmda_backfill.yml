@@ -21,6 +21,7 @@ on:
           - run
           - recheck-sample
           - recheck-run
+          - recheck-count
       count:
         description: "処理件数（sample・recheck-sample は 20〜30、run・recheck-run は 500〜1000）"
         required: true
@@ -52,6 +53,9 @@ jobs:
           COUNT="${{ github.event.inputs.count }}"
           if [ "$MODE" = "run" ]; then
             python scraper/pmda_backfill_v2.py --run --limit "$COUNT"
+          elif [ "$MODE" = "recheck-count" ]; then
+            # 取り直しの対象が何件あるかを数えるだけ（PMDA にもアクセスしない・何も書かない）
+            python scraper/pmda_backfill_v2.py --recheck-count
           elif [ "$MODE" = "recheck-sample" ]; then
             # 成分ずれの確認だけ（Supabase には書かない）
             python scraper/pmda_backfill_v2.py --recheck --sample "$COUNT"
