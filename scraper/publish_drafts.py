@@ -145,6 +145,31 @@ def fetch_published_titles() -> set[str]:
     return {(r.get("title") or "").strip() for r in rows}
 
 
+THEME_KEY_RE = re.compile(r'_(sw-[a-z0-9-]+-(?:otc|fee))$')
+
+
+def theme_key_of(col_id: str) -> str | None:
+    """コラムIDの末尾にあるテーマのキー（sw-<薬>-otc / sw-<薬>-fee）。無ければ None"""
+    m = THEME_KEY_RE.search(str(col_id or ""))
+    return m.group(1) if m else None
+
+
+def fetch_published_theme_keys() -> set[str]:
+    rows = _request("GET", f"{TABLE}?status=eq.published&select=id")
+    return {k for k in (theme_key_of(r.get("id")) for r in rows) if k}
+
+
+def unpublish(col_id: str) -> int:
+    """公開済みのコラムを下書きに戻す。戻した件数を返す"""
+    payload = json.dumps({
+        "status": "draft",
+        "updated_at": datetime.now(JST).isoformat(),
+    }).encode("utf-8")
+    rows = _request("PATCH", f"{TABLE}?id=eq.{col_id}&status=eq.published", payload,
+                    {"Prefer": "return=representation"})
+    return len(rows)
+
+
 def publish(col_id: str) -> None:
     # 2026-10 変更: date を「生成日」から「公開日」に書き換える。
     # 一覧とサイトマップは date 順なので、これが無いと後から公開した記事が
@@ -173,7 +198,8 @@ def url_alive(u: str) -> bool:
         return False
 
 
-def inspect(col: dict, published_titles: set[str], check_images: bool) -> list[str]:
+def inspect(col: dict, published_titles: set[str], check_images: bool,
+            published_themes: set[str] | None = None) -> list[str]:
     ng: list[str] = []
     body  = col.get("body") or ""
     title = (col.get("title") or "").strip()
@@ -184,6 +210,9 @@ def inspect(col: dict, published_titles: set[str], check_images: bool) -> list[s
         ng.append(f"タイトルが長すぎる（{len(title)}文字 > {MAX_TITLE}）")
     if title and title in published_titles:
         ng.append("同じタイトルの公開済みコラムが既にある")
+    key = theme_key_of(col.get("id"))
+    if key and published_themes and key in published_themes:
+        ng.append(f"同じテーマ（{key}）の公開済みコラムが既にある")
 
     if not (col.get("summary") or "").strip():
         ng.append("サマリーが空")
@@ -268,6 +297,7 @@ def run(do_publish: bool, limit: int, delay_hours: float, check_images: bool) ->
         return 0
 
     published_titles = fetch_published_titles()
+    published_themes = fetch_published_theme_keys()
     ok_list, ng_list, wait_list = [], [], []
 
     for col in drafts:
@@ -275,8 +305,13 @@ def run(do_publish: bool, limit: int, delay_hours: float, check_images: bool) ->
         if age < delay_hours:
             wait_list.append((col, age))
             continue
-        reasons = inspect(col, published_titles, check_images)
+        reasons = inspect(col, published_titles, check_images, published_themes)
         (ng_list if reasons else ok_list).append((col, reasons))
+        if not reasons:
+            # 同じ回に同じテーマの下書きが2本あっても、公開するのは1本だけ
+            k = theme_key_of(col.get("id"))
+            if k:
+                published_themes.add(k)
 
     for col, age in wait_list:
         print(f"[pub] ⏳ 待機 {col['id']}（生成から{age:.1f}時間 / {delay_hours}時間待ち）")
@@ -320,9 +355,19 @@ if __name__ == "__main__":
     p.add_argument("--max",         type=int,   default=DEFAULT_MAX)
     p.add_argument("--delay-hours", type=float, default=DEFAULT_DELAY)
     p.add_argument("--no-check-images", action="store_true")
+    p.add_argument("--unpublish",   default="", help="公開を取り消して下書きに戻すコラムID（カンマ区切り）")
     a = p.parse_args()
 
     try:
+        if a.unpublish.strip():
+            preflight()
+            for cid in [x.strip() for x in a.unpublish.split(",") if x.strip()]:
+                if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
+                    print(f"[pub] ❌ IDの形が不正なので飛ばします: {cid}", file=sys.stderr)
+                    continue
+                n = unpublish(cid)
+                print(f"[pub] {'↩ 下書きに戻した' if n else '— 公開済みに該当なし'} {cid}")
+            sys.exit(0)
         if a.selftest:
             sys.exit(selftest())
         sys.exit(run(a.publish, a.max, a.delay_hours, not a.no_check_images))
