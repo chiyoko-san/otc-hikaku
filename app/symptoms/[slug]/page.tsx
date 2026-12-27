@@ -13,6 +13,7 @@ import { JsonLd } from '@/components/layout/JsonLd';
 import { buildMetadata, buildBreadcrumbJsonLd, SITE_URL } from '@/lib/seo';
 import { symptomIconKey } from '@/lib/icon-map';
 import { Icon } from '@/components/icons/Icon';
+import { getSymptomSummary } from '@/lib/symptom-summary';
 
 // 一覧に無いページもアクセス時に生成する
 export const dynamicParams = true;
@@ -104,9 +105,15 @@ export function generateMetadata({ params }: Props): Metadata {
     });
   }
 
+  // 2026-12-27: タイトル・h1・meta を「○○の市販薬|成分で比べる」型にそろえた
+  const top = getSymptomSummary(sym.name, meds).items;
+  const topText =
+    top.length > 0
+      ? `主な成分は${top.map((t) => t.name).join('・')}など。`
+      : '';
   return buildMetadata({
-    title: `${sym.name}に効く市販薬 ${meds.length}種|成分比較`,
-    description: `${sym.name}の症状に適応のある市販薬(OTC医薬品) ${meds.length}種類を成分・リスク区分別に比較。眠気・副作用情報も掲載。`,
+    title: `${sym.name}の市販薬|成分で比べる`,
+    description: `${sym.name}の症状に適応のある市販薬(OTC医薬品) ${meds.length}種を成分で比べる。${topText}リスク区分・眠気・副作用情報も掲載。`,
     path: `/symptoms/${sym.slug}/`,
   });
 }
@@ -122,6 +129,11 @@ export default async function SymptomDetailPage({ params }: Props) {
 
   const { meds, foods, foodOnly } = splitByType(sym);
   const symIcon = symptomIconKey(sym.name);
+  // 最初の1画面に出す主な成分（承認基準に載っている成分のうち、配合の多い順に最大3つ）
+  const summary = foodOnly
+    ? { items: [], sources: [] }
+    : getSymptomSummary(sym.name, meds);
+  const topIngs = summary.items;
 
   // タグが症状と一致するものを優先。無ければ全公開記事から振り分ける
   const columns = await getPublishedColumns();
@@ -187,7 +199,7 @@ export default async function SymptomDetailPage({ params }: Props) {
             <span>
               {foodOnly
                 ? `${sym.name}が気になる方向けの機能性表示食品`
-                : `${sym.name}に効く市販薬`}
+                : `${sym.name}の市販薬`}
             </span>
           </h1>
           {foodOnly ? (
@@ -198,10 +210,85 @@ export default async function SymptomDetailPage({ params }: Props) {
             </p>
           ) : (
             <p className="text-gray-600">
-              {sym.name}の症状に適応のある市販薬 {meds.length} 種類を掲載しています。成分・リスク区分から選び分けの参考にしてください。
+              {sym.name}の症状に適応のある市販薬 {meds.length} 種類を、成分で比べられます。
             </p>
           )}
         </header>
+
+        {/* 2026-12-27: 最初の1画面は「成分 上位3つ＋次の一歩1つ」だけにする */}
+        {topIngs.length > 0 && (
+          <section className="panel mb-8" aria-labelledby="top-ings">
+            <h2 id="top-ings" className="mb-1 text-xl font-bold">
+              {sym.name}の市販薬に使われる主な成分
+            </h2>
+            <p className="mb-4 text-sm text-gray-600">
+              厚生労働省の承認基準に載っている成分のうち、{sym.name}
+              の市販薬に配合が多い順です。効き目の強さやおすすめの順ではありません。
+            </p>
+            <ol className="space-y-3">
+              {topIngs.map((t, i) => {
+                const inner = (
+                  <>
+                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-brand text-lg font-bold text-white">
+                      {i + 1}
+                    </span>
+                    <span className="flex-1">
+                      <span className="block text-lg font-bold leading-snug">
+                        {t.name}
+                      </span>
+                      <span className="block text-sm text-gray-600">
+                        {meds.length}種のうち {t.count} 品に配合
+                      </span>
+                    </span>
+                    {t.href && <span className="flex-none text-brand">→</span>}
+                  </>
+                );
+                return (
+                  <li key={t.name}>
+                    {t.href ? (
+                      <Link
+                        href={t.href}
+                        className="flex min-h-[56px] items-center gap-3 rounded-lg border border-gray-200 px-4 py-2 hover:border-brand"
+                      >
+                        {inner}
+                      </Link>
+                    ) : (
+                      <div className="flex min-h-[56px] items-center gap-3 rounded-lg border border-gray-200 px-4 py-2">
+                        {inner}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="mt-4 text-xs text-gray-500">
+              出典:{' '}
+              {summary.sources.map((src, i) => (
+                <span key={src.url}>
+                  {i > 0 && '、'}
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {src.label}
+                  </a>
+                </span>
+              ))}
+              。品数は当サイト掲載の市販薬から数えたものです。
+            </p>
+            {/* 次の一歩は1つだけ: この症状の薬の一覧へ */}
+            <a
+              href="#list"
+              className="btn-primary mt-5 flex min-h-[52px] w-full text-lg"
+            >
+              {sym.name}の市販薬 {meds.length}種を成分つきで見る ↓
+            </a>
+          </section>
+        )}
+
+        <div id="list" className="scroll-mt-4" />
 
         {/* リスク区分別 */}
         {(['1', '2', '2.5', '3'] as const).map((rk) => {
