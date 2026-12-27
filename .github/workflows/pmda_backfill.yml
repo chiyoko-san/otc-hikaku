@@ -12,15 +12,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "sample = 読むだけ / run = 書き込み"
+        description: "sample = 読むだけ / run = 書き込み / recheck-sample = 成分ずれ約3,200品を確かめるだけ / recheck-run = 成分ずれの修理を書き込む"
         required: true
         default: sample
         type: choice
         options:
           - sample
           - run
+          - recheck-sample
+          - recheck-run
       count:
-        description: "処理件数（sample は 20 程度、run は 500〜1000）"
+        description: "処理件数（sample・recheck-sample は 20〜30、run・recheck-run は 500〜1000）"
         required: true
         default: "20"
 
@@ -50,6 +52,12 @@ jobs:
           COUNT="${{ github.event.inputs.count }}"
           if [ "$MODE" = "run" ]; then
             python scraper/pmda_backfill_v2.py --run --limit "$COUNT"
+          elif [ "$MODE" = "recheck-sample" ]; then
+            # 成分ずれの確認だけ（Supabase には書かない）
+            python scraper/pmda_backfill_v2.py --recheck --sample "$COUNT"
+          elif [ "$MODE" = "recheck-run" ]; then
+            # 成分ずれの修理を書き込む（名前が合えば上書き、合わなければ成分・効能を空に）
+            python scraper/pmda_backfill_v2.py --recheck --run --limit "$COUNT"
           else
             python scraper/pmda_backfill_v2.py --sample "$COUNT"
           fi
