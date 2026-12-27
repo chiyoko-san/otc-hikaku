@@ -22,6 +22,7 @@ on:
           - recheck-sample
           - recheck-run
           - recheck-count
+          - recheck-names
       count:
         description: "処理件数（sample・recheck-sample は 20〜30、run・recheck-run は 500〜1000）"
         required: true
@@ -53,6 +54,9 @@ jobs:
           COUNT="${{ github.event.inputs.count }}"
           if [ "$MODE" = "run" ]; then
             python scraper/pmda_backfill_v2.py --run --limit "$COUNT"
+          elif [ "$MODE" = "recheck-names" ]; then
+            # サイトと Supabase で同じ id の名前がどう違うかを調べるだけ（何も書かない・PMDA にもアクセスしない）
+            python scraper/pmda_backfill_v2.py --recheck-names
           elif [ "$MODE" = "recheck-count" ]; then
             # 取り直しの対象が何件あるかを数えるだけ（PMDA にもアクセスしない・何も書かない）
             python scraper/pmda_backfill_v2.py --recheck-count
@@ -65,3 +69,11 @@ jobs:
           else
             python scraper/pmda_backfill_v2.py --sample "$COUNT"
           fi
+
+      - name: 名前の調査結果を保存
+        if: github.event.inputs.mode == 'recheck-names'
+        uses: actions/upload-artifact@v4
+        with:
+          name: recheck-names
+          path: /tmp/recheck-names.csv
+          retention-days: 14
