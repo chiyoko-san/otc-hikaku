@@ -23,23 +23,56 @@ export type TopIngredient = {
   count: number;
 };
 
+// 2026-12-27 修正: 主成分だけを数える。
+//   最初の版は excluded だけを除いていたため、実データでは「発熱」「頭痛」の1位が
+//   無水カフェインになった（カフェインは secondary）。また medicines.json の成分表記は
+//   「〜Na」「VB6」などに縮めてあり、ingredientWeights の一覧（「〜ナトリウム」）と
+//   一致せずビタミンが残った。ここでは表記を戻したうえで判定し、略記のビタミンも除く。
+const VITAMIN_LIKE =
+  /^V[A-Z]\d*$|V[A-Z]\d*$|リボフラビン|チアミン|ピリドキシ|ピリドキサール|コバラミン|コバマミド|アスコルビン酸|トコフェロール|パントテン酸|パンテノール|ニコチン酸|レチノール|カルシフェロール|メントール|ハッカ油|オリザノール/;
+
+function isAuxiliary(raw: string, name: string): boolean {
+  const longForm = name
+    .replace(/Na$/, 'ナトリウム')
+    .replace(/Ca$/, 'カルシウム')
+    .replace(/Mg$/, 'マグネシウム')
+    .replace(/K$/, 'カリウム');
+  for (const v of [raw, name, longForm]) {
+    if (getIngredientTier(v) !== 'primary') return true;
+  }
+  return VITAMIN_LIKE.test(name);
+}
+
+/** 上位成分を出す最低の品数。これより少ない症状では「よく入っている」と言えない */
+export const MIN_PRODUCTS_FOR_TOP = 10;
+/** 1位の成分が、その症状の薬のこの割合以上に入っていること（ばらけている症状では出さない） */
+const MIN_TOP_SHARE = 0.08;
+/** 並べる成分は、少なくともこの品数に入っていること */
+const MIN_COUNT = 3;
+
 export function getTopIngredients(meds: Medicine[], n = 3): TopIngredient[] {
   const counts = new Map<string, number>();
   for (const m of meds) {
     // 1つの製品で同じ成分を2回数えない
     const names = new Set<string>();
     for (const raw of m.ings || []) {
-      if (getIngredientTier(raw) === 'excluded') continue;
       const name = normalizeIngredientName(raw);
-      if (name) names.add(name);
+      if (!name || isAuxiliary(raw, name)) continue;
+      names.add(name);
     }
     names.forEach((name) => counts.set(name, (counts.get(name) ?? 0) + 1));
   }
 
   const slugByName = new Map(getAllIngredients().map((i) => [i.name, i.slug]));
 
-  return Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
+  if (meds.length < MIN_PRODUCTS_FOR_TOP) return [];
+  const sorted = Array.from(counts.entries()).sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja')
+  );
+  if (sorted.length === 0 || sorted[0][1] / meds.length < MIN_TOP_SHARE) return [];
+
+  return sorted
+    .filter(([, c]) => c >= MIN_COUNT)
     .slice(0, n)
     .map(([name, count]) => {
       const slug = slugByName.get(name);
