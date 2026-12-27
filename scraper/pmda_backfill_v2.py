@@ -60,6 +60,15 @@ REPAIRED_SOURCES = ("pmda_refetch", "pmda_mismatch")
 SITE_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "medicines.json")
 
 
+def site_ings_by_id():
+    """サイトのデータ（data/medicines.json）の成分を id ごとに返す（確かめるときの見比べ用）"""
+    with open(SITE_JSON, encoding="utf-8") as f:
+        meds = json.load(f)
+    if isinstance(meds, dict):
+        meds = meds.get("medicines", [])
+    return {str(m.get("id")): {"name": m.get("name"), "ings": m.get("ings") or []} for m in meds}
+
+
 def quarantined_ids():
     """サイトのデータで隔離（検索に出さない）になっている薬の id を小さい順に返す"""
     with open(SITE_JSON, encoding="utf-8") as f:
@@ -596,6 +605,9 @@ def recheck(limit, write):
     consecutive_error = 0
     aborted = False
     ex_fixed, ex_cleared, ex_unknown = [], [], []
+    # 確かめるだけのときは、サイトに今出ているデータとも id で見比べる（2026-12-27）
+    site = site_ings_by_id() if not write else {}
+    site_diff = site_name_diff = 0
 
     for i, row in enumerate(rows, 1):
         name = row.get("name") or f"id={row['id']}"
@@ -634,6 +646,15 @@ def recheck(limit, write):
             if parsed["ings"] == row.get("ings"):
                 same += 1
             print(f"[{i}/{len(rows)}] ○ {name} — 名前一致・成分{len(parsed['ings'])}件")
+            if not write:
+                sj = site.get(str(row["id"]), {})
+                if sj.get("ings") != parsed["ings"]:
+                    site_diff += 1
+                if sj.get("name") != row.get("name"):
+                    site_name_diff += 1
+                print(f"      id={row['id']}")
+                print(f"      PMDAのページ: {'、'.join(parsed['ings'])}")
+                print(f"      サイトの今 : 「{sj.get('name')}」{'、'.join(sj.get('ings') or [])}")
             if len(ex_fixed) < 8 and parsed["ings"] != row.get("ings"):
                 ex_fixed.append(f"{name}：{', '.join(row['ings'][:2])} → {', '.join(parsed['ings'][:2])}")
             if write:
@@ -667,6 +688,10 @@ def recheck(limit, write):
         f"- 対象: {len(rows)} 件 ／ リクエスト {fet.requests_made} 回",
         f"- ○ 名前が一致 → ページの内容で上書き: **{fixed}**（うち成分が今と同じ {same}）",
         f"- ≠ 別の製品・ページなし → 成分・効能を空に: **{cleared}**",
+    ] + ([
+        f"- 名前が一致した薬のうち、サイトに今出ている成分が PMDA のページと違う: **{site_diff}**",
+        f"- 名前が一致した薬のうち、サイトと Supabase で同じ id の名前が違う: **{site_name_diff}**",
+    ] if not write else []) + [
         f"- ? 製品名が読めない（何もしない）: {unknown}",
         f"- ! 通信エラー: {errors}",
     ]
