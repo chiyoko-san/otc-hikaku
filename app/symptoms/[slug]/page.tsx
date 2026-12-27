@@ -13,7 +13,7 @@ import { JsonLd } from '@/components/layout/JsonLd';
 import { buildMetadata, buildBreadcrumbJsonLd, SITE_URL } from '@/lib/seo';
 import { symptomIconKey } from '@/lib/icon-map';
 import { Icon } from '@/components/icons/Icon';
-import { getTopIngredients } from '@/lib/symptom-summary';
+import { getSymptomSummary } from '@/lib/symptom-summary';
 
 // 一覧に無いページもアクセス時に生成する
 export const dynamicParams = true;
@@ -106,10 +106,10 @@ export function generateMetadata({ params }: Props): Metadata {
   }
 
   // 2026-12-27: タイトル・h1・meta を「○○の市販薬|成分で比べる」型にそろえた
-  const top = getTopIngredients(meds);
+  const top = getSymptomSummary(sym.name, meds).items;
   const topText =
     top.length > 0
-      ? `よく配合されている成分は${top.map((t) => t.name).join('・')}。`
+      ? `主な成分は${top.map((t) => t.name).join('・')}など。`
       : '';
   return buildMetadata({
     title: `${sym.name}の市販薬|成分で比べる`,
@@ -129,8 +129,11 @@ export default async function SymptomDetailPage({ params }: Props) {
 
   const { meds, foods, foodOnly } = splitByType(sym);
   const symIcon = symptomIconKey(sym.name);
-  // 最初の1画面に出す成分 上位3つ（配合されている製品の数の順）
-  const topIngs = foodOnly ? [] : getTopIngredients(meds);
+  // 最初の1画面に出す主な成分（承認基準に載っている成分のうち、配合の多い順に最大3つ）
+  const summary = foodOnly
+    ? { items: [], sources: [] }
+    : getSymptomSummary(sym.name, meds);
+  const topIngs = summary.items;
 
   // タグが症状と一致するものを優先。無ければ全公開記事から振り分ける
   const columns = await getPublishedColumns();
@@ -216,10 +219,11 @@ export default async function SymptomDetailPage({ params }: Props) {
         {topIngs.length > 0 && (
           <section className="panel mb-8" aria-labelledby="top-ings">
             <h2 id="top-ings" className="mb-1 text-xl font-bold">
-              {sym.name}の市販薬によく入っている成分
+              {sym.name}の市販薬に使われる主な成分
             </h2>
             <p className="mb-4 text-sm text-gray-600">
-              配合されている製品の数が多い順です。効き目の強さやおすすめの順ではありません。
+              厚生労働省の承認基準に載っている成分のうち、{sym.name}
+              の市販薬に配合が多い順です。効き目の強さやおすすめの順ではありません。
             </p>
             <ol className="space-y-3">
               {topIngs.map((t, i) => {
@@ -257,6 +261,23 @@ export default async function SymptomDetailPage({ params }: Props) {
                 );
               })}
             </ol>
+            <p className="mt-4 text-xs text-gray-500">
+              出典:{' '}
+              {summary.sources.map((src, i) => (
+                <span key={src.url}>
+                  {i > 0 && '、'}
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {src.label}
+                  </a>
+                </span>
+              ))}
+              。品数は当サイト掲載の市販薬から数えたものです。
+            </p>
             {/* 次の一歩は1つだけ: この症状の薬の一覧へ */}
             <a
               href="#list"
