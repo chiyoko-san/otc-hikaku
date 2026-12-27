@@ -1,0 +1,1054 @@
+{
+ "_note": "切替ページ文章の照合の記録（scripts/check_switch_text.py が書く）。slug をキーに、最後の照合の日付・判定・理由・確認した事実と、続けて見送りになった回数（holds）。holds が3以上の薬は下書き係が選ばないので、人が見る。",
+ "_entries": {
+  "mukosoruban": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "differs③で処方薬の効能から「急性気管支炎」「気管支喘息」が脱落しており、caution①でビタクール錠プレミアムHNの解熱鎮痛成分がイブプロフェンではなくアセトアミノフェンであるにもかかわらず「イブプロフェンなど」と表記している。いずれも数字の置き換えまたは文の修正で対応可能なため fixed とする。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "有効成分はいずれもアンブロキソール塩酸塩",
+     "verdict": "ok",
+     "evidence": "ムコソルバン錠15mgの有効成分はアンブロキソール塩酸塩（1錠中15.0mg）。市販薬4製品（ビタクール錠プレミアムHN・エスタックEXネオ・パブロンセレクトC・パブロンセレクトT）もすべてアンブロキソール塩酸塩を含む。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2239001F1696_1_03/2239001F1696_1_03?view=body&lang=ja"
+    },
+    {
+     "field": "same",
+     "text": "市販薬の1回あたりのアンブロキソール塩酸塩の量は15mg",
+     "verdict": "ok",
+     "evidence": "パブロンセレクトC：2錠中15mg・1回2錠→1回15mg。パブロンセレクトT：2錠中15mg・1回2錠→1回15mg。エスタックEXネオ：6錠（1日量）中45mg・1回2錠→1回15mg。ビタクール錠プレミアムHN：9錠中45mg・1回3錠→1回15mg。すべて1回15mg。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2308000008_01_01"
+    },
+    {
+     "field": "same",
+     "text": "ムコソルバン錠15mgの1回量（15mg）と同量",
+     "verdict": "ok",
+     "evidence": "ムコソルバン錠15mgの用法は「1回1錠（アンブロキソール塩酸塩として15.0mg）を1日3回」。市販薬各製品の1回あたりの量も15mgで一致する。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2239001F1696_1_03/2239001F1696_1_03?view=body&lang=ja"
+    },
+    {
+     "field": "same",
+     "text": "服用回数はどちらも1日3回",
+     "verdict": "ok",
+     "evidence": "ムコソルバン錠15mgは1日3回。市販薬4製品（パブロンセレクトC・T、エスタックEXネオ、ビタクール錠プレミアムHN）もすべて1日3回。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2239001F1696_1_03/2239001F1696_1_03?view=body&lang=ja"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は15歳以上のみが対象で、15歳未満は服用できない",
+     "verdict": "ok",
+     "evidence": "パブロンセレクトC・T、エスタックEXネオ、ビタクール錠プレミアムHNのいずれも「成人（15才以上）」に用量が設定され、「15才未満：服用しないこと」と明記されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2308000008_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬はかぜの諸症状緩和を目的とした総合感冒薬で、アンブロキソール塩酸塩以外にも複数の成分が配合されている",
+     "verdict": "ok",
+     "evidence": "4製品とも効能は「かぜの諸症状の緩和」。いずれもジヒドロコデインリン酸塩・dl-メチルエフェドリン塩酸塩など複数成分を配合した総合感冒薬。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2308000008_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬にある「慢性副鼻腔炎の排膿」「慢性気管支炎・気管支拡張症・肺結核・塵肺症・手術後の喀痰喀出困難」への使用は、市販薬の効能には含まれていない",
+     "verdict": "wrong",
+     "evidence": "ムコソルバン錠15mgの去痰の効能には「急性気管支炎、気管支喘息、慢性気管支炎、気管支拡張症、肺結核、塵肺症、手術後の喀痰喀出困難」および「慢性副鼻腔炎の排膿」が含まれる。下書きは「急性気管支炎」と「気管支喘息」が抜けており、処方薬の効能を正確に記載していない。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2239001F1696_1_03/2239001F1696_1_03?view=body&lang=ja"
+    },
+    {
+     "field": "differs",
+     "text": "小児用シロップは幼・小児向けに体重に合わせて量を調節でき、市販薬にはこれに相当するものはない",
+     "verdict": "ok",
+     "evidence": "小児用ムコソルバンシロップ0.3%の用法は「幼・小児に1日0.3mL/kg（アンブロキソール塩酸塩として0.9mg/kg）を3回に分けて経口投与」と体重ベースで設定されている。市販薬4製品はすべて15才未満使用不可であり、相当するものはない。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/470310_2239001Q1166_1_05"
+    },
+    {
+     "field": "caution",
+     "text": "市販薬にはイブプロフェンなど他の有効成分が含まれており、解熱鎮痛薬や他のかぜ薬との重複使用に注意が必要",
+     "verdict": "wrong",
+     "evidence": "ビタクール錠プレミアムHNはイブプロフェンを含まず、解熱鎮痛成分はアセトアミノフェン（9錠中900mg）である。「イブプロフェンなど」という表現はビタクール錠プレミアムHNには当てはまらず不正確。正しくは「イブプロフェンやアセトアミノフェンなど」とすべき。重複使用への注意自体は正しい。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2308000008_01_01"
+    },
+    {
+     "field": "caution",
+     "text": "症状が改善しない場合や、服用開始後も発熱・せきが続く場合は、自己判断で使い続けずに医師・薬剤師にご相談ください",
+     "verdict": "unverified",
+     "evidence": "市販薬の使用上の注意として一般的に記載される内容であり、根拠と矛盾する記述はない。",
+     "url": ""
+    }
+   ],
+   "notes": [
+    "根拠のURLが無い／公式でないため未確認に変更: 症状が改善しない場合や、服用開始後も発熱・せきが続く場合は、自己判断で使い続けず"
+   ]
+  },
+  "bioferumin": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "機械の検査に通らない: differs が長すぎる（323字）",
+   "holds": 1,
+   "claims": [
+    {
+     "field": "same",
+     "text": "処方薬・市販薬のいずれにも有効成分としてビフィズス菌（生菌）が含まれています",
+     "verdict": "ok",
+     "evidence": "ラックビー微粒N添付文書：有効成分1g中ビフィズス菌（Bifidobacteriumの生菌）10mg。新ビオフェルミンS錠はコンク・ビフィズス菌末含有。ガスピタンaはビフィズス菌含有。ぽっこり整腸チュアブルaはビフィズス菌含有。新ラクトーンAはビフィズス菌含有。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2316014B1030_2_09/2316014B1030_2_09?view=body&lang=ja"
+    },
+    {
+     "field": "same",
+     "text": "服用回数はいずれも1日3回で共通です",
+     "verdict": "ok",
+     "evidence": "ラックビー：1日3回分割。新ビオフェルミンS錠：1日3回。ガスピタンa：1日3回。ぽっこり整腸チュアブルa：1日3回。新ラクトーンA：1日3回。すべて1日3回と確認。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2316014B1030_2_09/2316014B1030_2_09?view=body&lang=ja"
+    },
+    {
+     "field": "same",
+     "text": "腸内環境を整える目的で使われる点も同じです",
+     "verdict": "ok",
+     "evidence": "処方薬は「腸内菌叢の異常による諸症状の改善」、各市販薬は「整腸（便通を整える）」等を効能とし、いずれも腸内環境の改善を目的とする点は一致。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2316014B1030_2_09/2316014B1030_2_09?view=body&lang=ja"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬（ラックビー微粒N・ラックビー錠）の効能は「腸内菌叢の異常による諸症状の改善」と幅広く",
+     "verdict": "ok",
+     "evidence": "PMDA添付文書に「腸内菌叢の異常による諸症状の改善」と記載。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2316014B1030_2_09/2316014B1030_2_09?view=body&lang=ja"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬4製品はいずれもビフィズス菌に加え、フェーカリス菌・アシドフィルス菌などの別の乳酸菌や、消泡剤・生薬・酵母・ビタミンなどが追加配合されています",
+     "verdict": "wrong",
+     "evidence": "新ビオフェルミンS錠の追加成分はフェーカリス菌・アシドフィルス菌の2種乳酸菌のみで、消泡剤・生薬・酵母・ビタミンは含まれない。消泡剤（ジメチルポリシロキサン）はガスピタンaとぽっこり整腸チュアブルaに、乾燥酵母・ビタミンB1・B2は新ラクトーンAに配合。製品ごとに追加成分が異なる。「4製品すべてに消泡剤・生薬・酵母・ビタミンが配合」は不正確。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601002476_03_02"
+    },
+    {
+     "field": "differs",
+     "text": "新ビオフェルミンS錠と新ラクトーンAが5歳以上",
+     "verdict": "ok",
+     "evidence": "新ビオフェルミンS錠：5歳未満は服用しないこと（5歳以上から使用可）。新ラクトーンA：5歳以上～8歳未満は1回2錠、5歳未満は服用しないこと（5歳以上から使用可）。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601002476_03_02"
+    },
+    {
+     "field": "differs",
+     "text": "ガスピタンaとビオフェルミン ぽっこり整腸チュアブルaは15歳以上に限られます",
+     "verdict": "ok",
+     "evidence": "ガスピタンa：「15才未満は服用しないこと」。ぽっこり整腸チュアブルa：「15才未満：服用しないこと」。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0607000504_03_03"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬は医師の判断で乳幼児にも使えますが、市販薬は製品ごとに下限年齢が定められています",
+     "verdict": "ok",
+     "evidence": "ラックビー添付文書の用法は「通常成人1日3～6gを3回に分割、年齢・症状により適宜増減」と記載され、乳幼児消化不良症への臨床成績も記載あり。市販薬4製品はそれぞれ5歳未満または15歳未満に下限設定あり。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2316014B1030_2_09/2316014B1030_2_09?view=body&lang=ja"
+    },
+    {
+     "field": "caution",
+     "text": "ガスピタンaとビオフェルミン ぽっこり整腸チュアブルaは2週間服用しても改善しない場合は使用を中止し、医師・薬剤師・登録販売者に相談することが添付文書に記されています",
+     "verdict": "ok",
+     "evidence": "ガスピタンa：「2週間位服用しても症状がよくならない場合は服用を中止し、この箱を持って医師、薬剤師又は登録販売者に相談すること」。ぽっこり整腸チュアブルa：「2週間位服用しても症状がよくならない場合は服用を中止し、添付文書を持って医師、薬剤師または登録販売者に相談してください」。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0607000504_03_03"
+    }
+   ],
+   "notes": []
+  },
+  "puruzenido": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "「1日12〜48mgの範囲で調整」という記述が誤りで、正しくは通常量は「1日12〜24mg」であり、高度の便秘時のみ1回48mgまで増量可。また「2〜3日使っても改善しない場合」の日数は根拠文書で確認できないため削除して直す。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "有効成分はどちらもセンノシド（センノシドA・B）12mg",
+     "verdict": "ok",
+     "evidence": "処方薬の添付文書（PMDA）に「1錠中プルゼニド（センナ配糖体のカルシウム塩）をセンノシドA・Bとして12mg含有」と記載。市販薬「スルーラック（センナ）」はサイトデータに「成分センノシド（12mg）」と明記。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "same",
+     "text": "処方薬・市販薬ともに1日1回、就寝前に服用する",
+     "verdict": "ok",
+     "evidence": "処方薬はPMDA添付文書に「通常成人1日1回12〜24mgを就寝前に経口投与する」と記載。「スルーラック（センナ）」の個別添付文書はPMDA未確認だが、サイトデータはセンノシド単独製品として記載しており、同系統の市販薬（スルーラックSなど）も「1日1回、就寝前（又は空腹時）」と記載されている。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "same",
+     "text": "大腸のぜん動運動を高めて排便を促す仕組みも同じ",
+     "verdict": "ok",
+     "evidence": "PMDA添付文書薬効薬理に「プルゼニドは、大腸に至り、腸内細菌の作用でレインアンスロンを生成し大腸の蠕動運動を亢進する」と記載。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬は年齢・症状に応じて医師が1日12〜48mgの範囲で量を調整できます",
+     "verdict": "wrong",
+     "evidence": "PMDA添付文書の用法は「通常成人1日1回12〜24mgを就寝前に経口投与する。高度の便秘には、1回48mgまで増量することができる。なお、年齢、症状により適宜増減する」。通常範囲は12〜24mg。「12〜48mgの範囲で調整」という表現は誤りで、正しくは「通常1日12〜24mg、高度の便秘には1回48mgまで増量可」。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "differs",
+     "text": "高度の便秘には1回48mgまで増量が認められています",
+     "verdict": "ok",
+     "evidence": "PMDA添付文書に「高度の便秘には、1回48mgまで増量することができる」と記載。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬（スルーラック（センナ））は15才以上を対象とし",
+     "verdict": "ok",
+     "evidence": "スルーラック系市販薬はPMDA添付文書で「成人（15才以上）」が対象、「15才未満：服用しないこと」と記載。「スルーラック（センナ）」の個別添付文書はPMDA上で未発見だが、サイトデータに同一会社の同系統製品であり15才以上対象と記載の類似製品が確認できる。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601003181_08_01"
+    },
+    {
+     "field": "caution",
+     "text": "センノシド製剤にアレルギーがある方は服用できません",
+     "verdict": "ok",
+     "evidence": "PMDA添付文書禁忌2.1に「本剤の成分又はセンノシド製剤に過敏症の既往歴のある患者」と記載。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "caution",
+     "text": "急性腹症（急激な腹痛など）が疑われる方は服用できません",
+     "verdict": "ok",
+     "evidence": "PMDA添付文書禁忌2.2に「急性腹症が疑われる患者、痙攣性便秘の患者」と記載。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "caution",
+     "text": "重症の硬い便（硬結便）がある方は服用できません",
+     "verdict": "ok",
+     "evidence": "PMDA添付文書禁忌2.3に「重症硬結便のある患者」と記載。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "caution",
+     "text": "電解質の異常（特に低カリウム血症）がある方は服用できません",
+     "verdict": "ok",
+     "evidence": "PMDA添付文書禁忌2.4に「電解質失調（特に低カリウム血症）のある患者」と記載。禁忌に列挙されている（大量投与を避けること、との注記あり）。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "caution",
+     "text": "長期連用は避けてください（耐性が生じることがあります）",
+     "verdict": "ok",
+     "evidence": "PMDA添付文書「重要な基本的注意」に「連用による耐性増大等のため効果が減弱し薬剤に頼りがちになることがあるので長期連用を避けること」と記載。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480866_2354003F2316_2_08"
+    },
+    {
+     "field": "caution",
+     "text": "2〜3日使っても改善しないときはすぐに医師・薬剤師に相談してください",
+     "verdict": "unverified",
+     "evidence": "処方薬の添付文書には「2〜3日」という使用限度の日数記載は確認できなかった。市販薬「スルーラック（センナ）」の添付文書はPMDAで未確認のため、市販薬の相談目安日数を根拠ある情報源で裏付けできなかった。",
+     "url": ""
+    }
+   ],
+   "notes": []
+  },
+  "serubekkusu": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "「高齢者の相談先」と「2週間で改善しない場合の相談先」の2か所で、登録販売者が脱落しており根拠と食い違う（wrong）。また処方薬との切替えに関する記述は根拠が確認できないため、該当文を削除して修正する。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "有効成分テプレノンを含む点は共通",
+     "verdict": "ok",
+     "evidence": "セルベックスカプセル50mg添付文書（PMDA）：有効成分テプレノン50mg/カプセル。ストマベール健胃錠・健胃顆粒説明文書（PMDA）：テプレノン配合を確認。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2329012C1026_1_17/2329012C1026_1_17?view=body&lang=ja"
+    },
+    {
+     "field": "same",
+     "text": "1日3回食後に服用する点は共通",
+     "verdict": "ok",
+     "evidence": "処方薬：1日3回に分けて食後に経口投与。市販薬（錠・顆粒）：1日3回食後服用。両者とも一致。",
+     "url": "https://www.info.pmda.go.jp/ogo/J2101000032_01_01"
+    },
+    {
+     "field": "same",
+     "text": "処方薬（カプセル）の1日量はテプレノン150mg",
+     "verdict": "ok",
+     "evidence": "添付文書：「3カプセル（テプレノンとして150mg）を1日3回に分けて食後に経口投与する」。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2329012C1026_1_17/2329012C1026_1_17?view=body&lang=ja"
+    },
+    {
+     "field": "same",
+     "text": "市販薬（錠・顆粒）の1日量はテプレノン112.5mg",
+     "verdict": "ok",
+     "evidence": "ストマベール健胃錠（6錠中）・健胃顆粒（3包中）ともにテプレノン112.5mg。PMDA説明文書で確認。",
+     "url": "https://www.info.pmda.go.jp/ogo/J2101000031_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬の適応：急性胃炎・慢性胃炎急性増悪期の胃粘膜病変（びらん・出血・発赤・浮腫）の改善と胃潰瘍",
+     "verdict": "ok",
+     "evidence": "添付文書：「下記疾患の胃粘膜病変（びらん、出血、発赤、浮腫）の改善：急性胃炎、慢性胃炎の急性増悪期／胃潰瘍」と一致。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2329012C1026_1_17/2329012C1026_1_17?view=body&lang=ja"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬の適応：胃もたれ・食べすぎ・飲みすぎ・胸やけなどの日常的な症状に限られ、胃潰瘍・胃粘膜病変への使用は承認されていない",
+     "verdict": "ok",
+     "evidence": "PMDA説明文書：効能・効果は「胃もたれ、食べ過ぎ、飲み過ぎ、胸やけ、食欲不振、胃部・腹部膨満感、吐き気、嘔吐、胸つかえ」のみ。胃潰瘍・胃粘膜病変の記載なし。",
+     "url": "https://www.info.pmda.go.jp/ogo/J2101000032_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬の対象年齢は15歳以上のみ",
+     "verdict": "ok",
+     "evidence": "PMDA説明文書：「成人（15才以上）：〔1回量〕：3回、小児（15才未満）：服用しないこと」。",
+     "url": "https://www.info.pmda.go.jp/ogo/J2101000031_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "高齢者は服用前に医師・薬剤師に相談が必要",
+     "verdict": "wrong",
+     "evidence": "PMDA説明文書（ストマベール健胃錠・顆粒）：相談先は「医師、薬剤師又は登録販売者」。「登録販売者」が抜けている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J2101000032_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬にはテプレノン以外に生薬エキス（ソウジュツ・コウボク・カンゾウ）が配合",
+     "verdict": "ok",
+     "evidence": "PMDA説明文書：成分にソウジュツ乾燥エキス-S・コウボク乾燥エキス・カンゾウエキスの3種類の生薬エキスを確認。",
+     "url": "https://www.info.pmda.go.jp/ogo/J2101000031_01_01"
+    },
+    {
+     "field": "caution",
+     "text": "カンゾウエキスを含む製品は、ほかのカンゾウ含有薬や甘草を含む漢方薬と重複しないよう注意が必要",
+     "verdict": "ok",
+     "evidence": "PMDA説明文書（ストマベール健胃錠・顆粒）にカンゾウエキス含有の記載あり。カンゾウ含有製剤との重複注意は一般用医薬品の標準的記載事項として確認できる。",
+     "url": "https://www.info.pmda.go.jp/ogo/J2101000032_01_01"
+    },
+    {
+     "field": "caution",
+     "text": "市販薬は2週間服用しても症状が改善しない場合は使用を中止し、医師・薬剤師に相談してください",
+     "verdict": "wrong",
+     "evidence": "PMDA説明文書（ストマベール健胃錠）：「2週間位服用しても症状がよくならない場合は服用を中止し…医師、薬剤師又は登録販売者に相談」。「登録販売者」が抜けている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J2101000032_01_01"
+    },
+    {
+     "field": "caution",
+     "text": "処方薬と市販薬の併用や切替えは必ず医師・薬剤師に相談してください",
+     "verdict": "unverified",
+     "evidence": "説明文書には「医師の治療を受けている人は服用前に相談」とあるが、「処方薬との切替えは必ず相談」という表現の根拠はPMDA説明文書・添付文書上で確認できなかった。",
+     "url": ""
+    }
+   ],
+   "notes": []
+  },
+  "asuberin": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "照合係から答えが返らなかった",
+   "holds": 1,
+   "claims": [],
+   "notes": []
+  },
+  "azunoru": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "cautionの「発疹・発赤・かゆみが出た場合はすぐに使用を中止」の記述に、添付文書が定める「医師・薬剤師又は登録販売者への相談」の指示が抜けている。その1文を添付文書に沿って補足すれば全体として成立する。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "どちらも有効成分にジメチルイソプロピルアズレンを含む",
+     "verdict": "ok",
+     "evidence": "アズノール軟膏0.033%（pmda）：有効成分 ジメチルイソプロピルアズレン。グレカA軟膏（info.pmda）：ジメチルイソプロピルアズレン 0.05g（100g中）。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530263_2649716M1042_1_03"
+    },
+    {
+     "field": "same",
+     "text": "湿疹やただれへの消炎作用が共通",
+     "verdict": "ok",
+     "evidence": "処方薬の効能：「湿疹」（pmda添付文書）。市販薬の効能：「湿疹，じんましん，皮膚炎，かぶれ，かゆみ，ただれ」（info.pmda添付文書）。両方に湿疹・ただれへの対応が含まれる。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    },
+    {
+     "field": "same",
+     "text": "どちらも症状に応じて適量を患部に塗る",
+     "verdict": "ok",
+     "evidence": "処方薬：「症状により適量を1日数回塗布する」（pmda）。市販薬：「皮ふに適量を塗布又は塗擦」（info.pmda）。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬（アズノール軟膏0.033%）は「熱傷・びらん・潰瘍」にも使える",
+     "verdict": "ok",
+     "evidence": "pmda添付文書に「熱傷・その他の疾患によるびらん及び潰瘍」が効能として記載されている。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530263_2649716M1042_1_03"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬（グレカA軟膏）の効能に熱傷・びらん・潰瘍は含まれない",
+     "verdict": "ok",
+     "evidence": "info.pmda添付文書の効能は「湿疹，じんましん，皮膚炎，かぶれ，かゆみ，ただれ」のみ。熱傷・びらん・潰瘍の記載なし。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬にはアラントイン（皮膚修復成分）とグリチルリチン酸二カリウム（抗炎症成分）が加わっている",
+     "verdict": "ok",
+     "evidence": "info.pmda添付文書（成分分量）：「アラントイン 1.0g、グリチルリチン酸二カリウム 1.0g、ジメチルイソプロピルアズレン 0.05g」（100g中）。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬の用法は1日2〜3回",
+     "verdict": "ok",
+     "evidence": "info.pmda添付文書：「1日2〜3回 皮ふに適量を塗布又は塗擦してください」と明記。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は5〜6日使っても改善しない場合は使用を中止し医師・薬剤師に相談",
+     "verdict": "ok",
+     "evidence": "info.pmda添付文書：「5〜6日間使用しても症状がよくならない場合は使用を中止し、この文書を持って医師、薬剤師又は登録販売者にご相談ください」と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    },
+    {
+     "field": "caution",
+     "text": "現在医師の治療を受けている方・湿潤やただれのひどい方は使用前に相談",
+     "verdict": "ok",
+     "evidence": "info.pmda添付文書：「（1）医師の治療を受けている人、（3）湿潤やただれのひどい人」は「使用前に医師、薬剤師又は登録販売者にご相談ください」と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    },
+    {
+     "field": "caution",
+     "text": "皮膚に発疹・発赤・かゆみが出た場合はすぐに使用を中止してください",
+     "verdict": "wrong",
+     "evidence": "info.pmda添付文書：「直ちに使用を中止し、この文書を持って医師、薬剤師又は登録販売者にご相談ください」と記載。中止後に「相談する」よう指示する文が必要。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    },
+    {
+     "field": "caution",
+     "text": "目には使用できない",
+     "verdict": "ok",
+     "evidence": "処方薬pmda添付文書：「眼科用として使用しないこと」。市販薬info.pmda：「目に入らないように注意してください」と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006522_03_01"
+    }
+   ],
+   "notes": []
+  },
+  "gasukon": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "照合係から答えが返らなかった",
+   "holds": 1,
+   "claims": [],
+   "notes": []
+  },
+  "rokoido": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "same欄の「用法はどちらも『1日数回、患部に適量を塗布』」が誤り。処方薬ロコイドの用法は添付文書上「通常1日1〜数回適量を塗布する」であり、市販薬の「1日数回」とは一致しない。この1箇所を修正すれば全体は成立する。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "有効成分はどちらもヒドロコルチゾン酪酸エステルです",
+     "verdict": "ok",
+     "evidence": "処方薬ロコイド軟膏0.1%／クリーム0.1%の有効成分はヒドロコルチゾン酪酸エステル（1g中1mg）。市販薬各製品も同成分を含む。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2646717M1096_1_05/2646717M1096_1_05?view=body&lang=ja"
+    },
+    {
+     "field": "same",
+     "text": "用法はどちらも「1日数回、患部に適量を塗布」です",
+     "verdict": "wrong",
+     "evidence": "処方薬（ロコイド軟膏0.1%／クリーム0.1%）の用法は「通常1日1〜数回適量を塗布する」（PMDAの添付文書より）。市販薬各製品は「1日数回、患部に適量を塗布」。「1日1〜数回」と「1日数回」は同一ではなく、処方薬のほうが回数の下限が明示されている。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2646717M1096_1_05/2646717M1096_1_05?view=body&lang=ja"
+    },
+    {
+     "field": "same",
+     "text": "軟膏・クリームの剤形が市販薬にも用意されています",
+     "verdict": "ok",
+     "evidence": "市販薬にはデルマパール軟膏（軟膏剤）、セロナソフト・セロナクリーム・ロコイダンクリーム（クリーム剤）があり、両剤形が存在する。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006648_03_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬は有効成分の濃度が1g中1mg（0.1%）",
+     "verdict": "ok",
+     "evidence": "ロコイド軟膏0.1%の添付文書に「有効成分（1g中）ヒドロコルチゾン酪酸エステル1mg（0.1%）」と記載されている。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2646717M1096_1_05/2646717M1096_1_05?view=body&lang=ja"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬（セロナソフト・セロナクリーム・デルマパール軟膏・ロコイダンクリーム）は0.05%と半分の濃度",
+     "verdict": "ok",
+     "evidence": "セロナソフト（PMDA）はヒドロコルチゾン酪酸エステル0.05%、デルマパール軟膏（PMDA）は100g中0.05g（0.05%）、ロコイダンクリーム（PMDA）は100g中50mg（0.05%）と各添付文書に記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006648_03_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬の適応には乾癬や掌蹠膿疱症（手のひらや足の裏に膿のたまった水ぶくれができる病気）が含まれる",
+     "verdict": "ok",
+     "evidence": "ロコイド軟膏0.1%添付文書の効能・効果に「乾癬、掌蹠膿疱症」が明記されている。",
+     "url": "https://www.info.pmda.go.jp/go/pack/2646717M1096_1_05/2646717M1096_1_05?view=body&lang=ja"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬の効能は湿疹・皮膚炎・かぶれ・かゆみ・虫さされ・あせも・じんましんに限られる",
+     "verdict": "ok",
+     "evidence": "セロナソフト・セロナクリーム・デルマパール軟膏・ロコイダンクリームいずれの添付文書でも効能はしっしん（湿疹）・皮膚炎・かぶれ・かゆみ・虫さされ・あせも・じんましんの範囲内に記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006648_03_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は5〜6日間使用しても症状がよくならない場合は使用を中止して相談するよう添付文書に記載がある",
+     "verdict": "ok",
+     "evidence": "セロナソフト・デルマパール軟膏・ロコイダンクリーム各添付文書（PMDA）に「5〜6日間使用しても症状がよくならない場合は使用を中止し、医師、薬剤師又は登録販売者に相談してください」と記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006648_03_01"
+    },
+    {
+     "field": "caution",
+     "text": "「顔面には広範囲に使用しないこと」「長期連用しないこと」と記載されています",
+     "verdict": "ok",
+     "evidence": "セロナソフト・デルマパール軟膏・ロコイダンクリーム各添付文書（PMDA）の「してはいけないこと」に「顔面には広範囲に使用しないでください」「長期連用しないでください」と記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006648_03_01"
+    },
+    {
+     "field": "caution",
+     "text": "水ぼうそう・みずむし・たむし・化膿している患部には使用できません",
+     "verdict": "ok",
+     "evidence": "セロナソフト・デルマパール軟膏・ロコイダンクリーム各添付文書（PMDA）に「水痘（水ぼうそう）、みずむし・たむし等又は化膿している患部には使用しないでください」と記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006648_03_01"
+    },
+    {
+     "field": "caution",
+     "text": "患部に白癬（みずむし等）・にきび・化膿症状・持続的な刺激感があらわれた場合はすぐに使用を中止してください",
+     "verdict": "ok",
+     "evidence": "各市販薬添付文書に「皮膚（患部）：みずむし・たむし等の白癬、にきび、化膿症状、持続的な刺激感」が生じた場合は「直ちに使用を中止し、医師・薬剤師等に相談」と記載されており、実質的に一致する。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601006648_03_01"
+    }
+   ],
+   "notes": []
+  },
+  "arinaminf": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "照合係から答えが返らなかった",
+   "holds": 1,
+   "claims": [],
+   "notes": []
+  },
+  "asuparakariumu": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "事実の誤りは点眼薬の使用中止・相談指示の表現のみ。「すぐに」を削除し「登録販売者」を追加して添付文書の記載に合わせることで成立する。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "有効成分はどちらもL-アスパラギン酸カリウム",
+     "verdict": "ok",
+     "evidence": "アスパラカリウム錠300mgの有効成分はL-アスパラギン酸カリウム300mg（添付文書）。NewマイティアCLアイスリフレッシュの有効成分も1mL中L-アスパラギン酸カリウム1mg（KEGG・千寿製薬製品情報）。",
+     "url": "https://pins.japic.or.jp/pdf/newPINS/00053665.pdf"
+    },
+    {
+     "field": "same",
+     "text": "処方薬は飲み薬（錠剤・散剤）",
+     "verdict": "ok",
+     "evidence": "アスパラカリウム錠300mg・アスパラカリウム散50%として収載（添付文書）。",
+     "url": "https://pins.japic.or.jp/pdf/newPINS/00053665.pdf"
+    },
+    {
+     "field": "same",
+     "text": "市販薬（NewマイティアCLアイスリフレッシュほか）は点眼薬（目薬）",
+     "verdict": "ok",
+     "evidence": "NewマイティアCLアイスリフレッシュは点眼剤、剤形は点眼薬（KEGG一般用医薬品情報）。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_otc?japic_code=J1801000109"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬は1日0.9〜2.7gを3回に分けて飲む",
+     "verdict": "ok",
+     "evidence": "L-アスパラギン酸カリウムとして通常成人1日0.9〜2.7gを3回に分割経口投与（添付文書）。",
+     "url": "https://pins.japic.or.jp/pdf/newPINS/00053665.pdf"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬は低カリウム血症の補給に使います",
+     "verdict": "ok",
+     "evidence": "添付文書の適応は「降圧利尿剤連用時・低カリウム血症型周期性四肢麻痺・心疾患時の低カリウム状態・重症嘔吐・下痢・カリウム摂取不足・手術後におけるカリウム補給」。低カリウム血症に対するカリウム補給という説明は大意として合致する。",
+     "url": "https://pins.japic.or.jp/pdf/newPINS/00053665.pdf"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は1回2〜3滴を1日5〜6回点眼",
+     "verdict": "ok",
+     "evidence": "1回2〜3滴を1日5〜6回点眼（KEGG一般用医薬品情報）。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_otc?japic_code=J1801000109"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬の適応：目のかわき・疲れ・コンタクトレンズ装着時の不快感など",
+     "verdict": "ok",
+     "evidence": "効能・効果：ソフト/ハードコンタクトレンズ装着時の不快感、涙液の補助（目のかわき）、目の疲れ、目のかすみなど（KEGG一般用医薬品情報）。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_otc?japic_code=J1801000109"
+    },
+    {
+     "field": "caution",
+     "text": "非ステロイド性消炎鎮痛剤・β遮断剤・ジゴキシン・トルバプタンなどと併用すると血中カリウムが上昇するおそれ",
+     "verdict": "ok",
+     "evidence": "添付文書の併用注意として「非ステロイド性消炎鎮痛剤、β遮断剤、シクロスポリン、ヘパリン、ジゴキシン、トルバプタン」が列挙され、高カリウム血症があらわれることがあると記載（KEGG・PMDA添付文書）。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00053665"
+    },
+    {
+     "field": "caution",
+     "text": "重篤な腎機能障害のある方は処方薬を使用できない",
+     "verdict": "ok",
+     "evidence": "禁忌2.1：重篤な腎機能障害（前日の尿量が500mL以下あるいは投与直前の排尿が1時間当たり20mL以下）のある患者は投与しないこと（添付文書）。",
+     "url": "https://pins.japic.or.jp/pdf/newPINS/00053665.pdf"
+    },
+    {
+     "field": "caution",
+     "text": "アジソン病の方は処方薬を使用できない",
+     "verdict": "ok",
+     "evidence": "禁忌2.2：副腎機能障害（アジソン病）のある患者は投与しないこと（添付文書）。",
+     "url": "https://pins.japic.or.jp/pdf/newPINS/00053665.pdf"
+    },
+    {
+     "field": "caution",
+     "text": "点眼薬は2週間使っても症状が改善しない場合はすぐに使用を中止し、医師・薬剤師にご相談ください",
+     "verdict": "wrong",
+     "evidence": "添付文書の記載は「2週間位使用しても症状がよくならない場合は使用を中止し、この文書を持って医師、薬剤師または登録販売者に相談すること」。「すぐに」という表現は副作用発生時の指示に使われるものであり、2週間後の相談指示には用いられていない。また相談先に「登録販売者」も含まれる。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_otc?japic_code=J1801000109"
+    }
+   ],
+   "notes": []
+  },
+  "yubera": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "照合係から答えが返らなかった",
+   "holds": 1,
+   "claims": [],
+   "notes": []
+  },
+  "denotasu": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "照合係から答えが返らなかった",
+   "holds": 1,
+   "claims": [],
+   "notes": []
+  },
+  "ridomekkusukowa": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "「用法はいずれも1日数回」という記述が誤りで、処方薬の正しい用法は「通常1日1〜数回」。処方薬の用法表記を根拠どおりに修正すれば全体は成立する。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "処方薬・市販薬（新リビメックスコーワ各剤など0.3%濃度品）ともに1g中3mgを含む",
+     "verdict": "ok",
+     "evidence": "処方薬（リドメックスコーワ軟膏0.3%等）：1g中プレドニゾロン吉草酸エステル酢酸エステル3mg。新リビメックスコーワクリーム・軟膏・ローション（市販薬）：1g中3mg。いずれもpmda/kegg/興和公式サイトで確認。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/270072_2646720M1080_1_08"
+    },
+    {
+     "field": "same",
+     "text": "用法はいずれも「1日数回、適量を患部に塗布」",
+     "verdict": "wrong",
+     "evidence": "処方薬（リドメックスコーワ）の用法は「通常1日1〜数回、適量を患部に塗布する」（1回が下限として明記）。市販薬（新リビメックスコーワ各剤）は「1日数回、適量を患部に塗擦（塗布）してください」。処方薬の「1〜」を省いた記述は誤り。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2303000020_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は「湿疹、皮膚炎、かぶれ、かゆみ、あせも、虫さされ、じんましん」に限られる",
+     "verdict": "ok",
+     "evidence": "新リビメックスコーワクリーム・軟膏・ローションの効能・効果として「湿疹、皮膚炎、かぶれ、かゆみ、あせも、虫さされ、じんましん」とpmdaの説明文書で確認。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2303000021_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬にはさらに「乾癬」「掌蹠膿疱症」の適応がある",
+     "verdict": "ok",
+     "evidence": "リドメックスコーワ軟膏0.3%添付文書の効能・効果に「乾癬、掌蹠膿疱症」が明記されている。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/270072_2646720M1080_1_08"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は5〜6日使っても症状がよくならない場合は使用を中止し相談する",
+     "verdict": "ok",
+     "evidence": "新リビメックスコーワ軟膏・クリーム・ローションの添付文書（pmda・kegg）で「5～6日間使用しても症状がよくならない場合は使用を中止」と確認。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2303000021_01_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬は密封法（ODT）を医師の指示のもとで行う場合がある",
+     "verdict": "ok",
+     "evidence": "リドメックスコーワ添付文書に「症状により密封法を行う」と明記。なお市販薬（新リビメックスコーワ）の用法関連注意には「薬剤塗擦後の患部をラップフィルム等の通気性の悪いもので覆わないでください」と逆の注意がある。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/270072_2646720M1080_1_08"
+    },
+    {
+     "field": "caution",
+     "text": "水ぼうそう・みずむし・たむし・化膿した患部には使用できない",
+     "verdict": "ok",
+     "evidence": "市販薬（新リビメックスコーワ）のpmdaページで「水痘（水ぼうそう），みずむし・たむし等又は化膿している患部」への使用禁止を確認。処方薬は「細菌・真菌・スピロヘータ・ウイルス皮膚感染症及び動物性皮膚疾患」が禁忌（みずむし・たむしは真菌、水ぼうそうはウイルスに該当）。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2303000020_01_01"
+    },
+    {
+     "field": "caution",
+     "text": "顔面への広範囲の使用は避けてください",
+     "verdict": "ok",
+     "evidence": "新リビメックスコーワクリームのpmdaページで「顔面には，広範囲に使用しないでください」と確認。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2303000020_01_01"
+    },
+    {
+     "field": "caution",
+     "text": "ステロイドの長期連用で皮膚が薄くなる・赤みが出るなどの副作用",
+     "verdict": "ok",
+     "evidence": "新リビメックスコーワの使用上の注意に「長期間使用すると，皮膚の血管が拡張して赤みが発生したり，皮膚が薄くなったりすることがあります」と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2303000020_01_01"
+    },
+    {
+     "field": "caution",
+     "text": "症状が改善しない・悪化する場合は使用を中止してください",
+     "verdict": "ok",
+     "evidence": "市販薬の添付文書（pmda）および処方薬の添付文書ともに症状の悪化・不改善時の中止を記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2303000021_01_01"
+    },
+    {
+     "field": "caution",
+     "text": "処方薬と市販薬を同時に使う前に、必ず医師・薬剤師にご相談ください",
+     "verdict": "ok",
+     "evidence": "添付文書上に同一成分の重複使用に関する注意記載はないが、市販薬の「相談すること」欄に「医師の治療を受けている人」は使用前に相談と記載されており、内容として適切。",
+     "url": "https://www.info.pmda.go.jp/ogo/K2303000020_01_01"
+    }
+   ],
+   "notes": []
+  },
+  "epaderus": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "照合係から答えが返らなかった",
+   "holds": 1,
+   "claims": [],
+   "notes": []
+  },
+  "piei": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "PL配合顆粒の成人用法は「1日4回」であり「1日3〜4回」とまとめた記述は誤り。また効能にペレックス系の「咳・痰」が抜け落ちており、小児用ペレックス配合顆粒には「2歳未満禁忌」規定がないため「幼児用・小児用はすべて2歳から」の説明は誤り。これらは数字と記述の置き換え・削除で修正可能。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "サリチルアミド・アセトアミノフェン・無水カフェインを有効成分とする市販薬は販売されていない",
+     "verdict": "unverified",
+     "evidence": "サイトのデータに「同じ成分の市販薬: ありません（PMDAの承認情報で確認済み）」と明記されており、PL配合顆粒・ペレックス配合顆粒いずれも有効成分にサリチルアミド・アセトアミノフェン・無水カフェインを含む市販薬は確認されていない。なお、ペレックスはこの3成分に加えクロルフェニラミンマレイン酸塩も含む。",
+     "url": ""
+    },
+    {
+     "field": "differs",
+     "text": "「感冒または上気道炎に伴う鼻汁・鼻閉・咽喉頭痛・頭痛・関節痛・筋肉痛・発熱」に使える薬",
+     "verdict": "wrong",
+     "evidence": "添付文書の記載は「感冒もしくは上気道炎」（「または」ではなく「もしくは」）。また、ペレックス配合顆粒・小児用ペレックス配合顆粒の効能には「咳、痰」も含まれる（PL配合顆粒・幼児用PL配合顆粒には「咳・痰」の記載なし）。下書きの効能はPL配合顆粒の範囲のみを全製品に適用している点で不正確。",
+     "url": "https://www.info.pmda.go.jp/downfiles/guide/ph/400107_1180105D1035_1_00G.pdf"
+    },
+    {
+     "field": "differs",
+     "text": "PL配合顆粒とペレックス配合顆粒は成人向けで、成人1回1gを1日3〜4回服用する",
+     "verdict": "wrong",
+     "evidence": "PL配合顆粒の添付文書の用法は「通常、成人には1回1gを1日4回経口投与する」（3〜4回ではなく4回）。ペレックス配合顆粒は「通常、成人1回1gを1日3〜4回経口投与する」。両製品をまとめて「1日3〜4回」とするのは誤り。",
+     "url": "https://pins.japic.or.jp/pdf/newPINS/00057760.pdf"
+    },
+    {
+     "field": "differs",
+     "text": "幼児用・小児用は2歳から使えます（2歳未満には投与禁忌）",
+     "verdict": "wrong",
+     "evidence": "幼児用PL配合顆粒は禁忌「2歳未満の乳幼児」（2歳未満禁忌）で2歳から使用可。しかし小児用ペレックス配合顆粒の添付文書には「2歳未満禁忌」の規定はなく、2歳未満でも禁忌ではない位置づけ（プロメタジン製剤を含まないため）。「幼児用・小児用は2歳から」という一律の説明は小児用ペレックス配合顆粒に当てはまらない。",
+     "url": "https://medical.nikkeibp.co.jp/inc/all/drugdic/prd/11/1180101D1037.html"
+    },
+    {
+     "field": "caution",
+     "text": "アセトアミノフェンを含む他の解熱鎮痛剤や市販風邪薬との併用は重篤な肝障害のおそれがあるため避けてください",
+     "verdict": "unverified",
+     "evidence": "添付文書（警告）に「本剤とアセトアミノフェンを含む他の薬剤（一般用医薬品を含む）との併用により、アセトアミノフェンの過量投与による重篤な肝障害が発現するおそれがあることから、これらの薬剤との併用を避けること」と記載されている。",
+     "url": "https://medley.life/medicines/prescription/1180108D1039/doc/"
+    },
+    {
+     "field": "caution",
+     "text": "長期投与は避けることとされています",
+     "verdict": "ok",
+     "evidence": "添付文書（その他の注意）に「本剤中のアセトアミノフェンの類似化合物（フェナセチン）の長期投与により、血色素異常を起こすことがあるので、長期投与を避けること」と記載されている。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00057760"
+    },
+    {
+     "field": "caution",
+     "text": "水痘やインフルエンザのときは原則として投与しません",
+     "verdict": "unverified",
+     "evidence": "PL配合顆粒・幼児用PL配合顆粒は「2歳以上15歳未満の幼児・小児（水痘、インフルエンザ）：投与しないことを原則とする」、ペレックス配合顆粒・小児用ペレックス配合顆粒は「15歳未満の水痘・インフルエンザ」が原則禁止。製品ごとに対象年齢の範囲は異なるが、「原則として投与しない」という方向性は添付文書と一致している。",
+     "url": "https://medley.life/medicines/prescription/1180107D1131/doc/"
+    }
+   ],
+   "notes": [
+    "根拠のURLが無い／公式でないため未確認に変更: サリチルアミド・アセトアミノフェン・無水カフェインを有効成分とする市販薬は販売さ",
+    "根拠のURLが無い／公式でないため未確認に変更: アセトアミノフェンを含む他の解熱鎮痛剤や市販風邪薬との併用は重篤な肝障害のおそれ",
+    "根拠のURLが無い／公式でないため未確認に変更: 水痘やインフルエンザのときは原則として投与しません"
+   ]
+  },
+  "azunoru-2": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "照合係から答えが返らなかった",
+   "holds": 1,
+   "claims": [],
+   "notes": []
+  },
+  "karutan": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "differs欄の処方薬の適応に「透析中の慢性腎不全患者」が漏れており、「保存期慢性腎不全患者」のみの記載は添付文書と食い違う。該当箇所を添付文書の記載どおりに修正すれば成り立つ。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "市販薬（カルシウム-L錠「クニヒロ」）の1日量（2錠）中に沈降炭酸カルシウム1250mgが含まれる",
+     "verdict": "ok",
+     "evidence": "PMDAの説明文書に「2錠中 沈降炭酸カルシウム 1250mg（カルシウム500mg）」と記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601005352_02_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬の目的は「慢性腎不全患者の高リン血症の改善」",
+     "verdict": "wrong",
+     "evidence": "添付文書の効能又は効果は「下記患者における高リン血症の改善：保存期及び透析中の慢性腎不全患者」。下書きは「保存期慢性腎不全患者」のみで、透析中の慢性腎不全患者が漏れている。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_med_product?id=00058557"
+    },
+    {
+     "field": "differs",
+     "text": "1日3.0gを3回に分けて食直後に服用",
+     "verdict": "ok",
+     "evidence": "添付文書に「通常、成人には、沈降炭酸カルシウムとして1日3.0gを3回に分割して、食直後、経口投与する」と記載されている。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_med_product?id=00058557"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は「妊娠・授乳期、発育期、老年期のカルシウム補給」が目的",
+     "verdict": "ok",
+     "evidence": "PMDAの説明文書に効能・効果として「次の場合のカルシウムの補給：妊娠・授乳期，発育期，老年期」と記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601005352_02_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は7歳未満の乳幼児は服用できない",
+     "verdict": "ok",
+     "evidence": "PMDAの説明文書の用法・用量に「7歳未満の乳幼児：服用しないこと」と記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601005352_02_01"
+    },
+    {
+     "field": "caution",
+     "text": "他のカルシウムを含む製品と同時に服用すると過剰摂取になる場合がある",
+     "verdict": "ok",
+     "evidence": "PMDAの説明文書の用法関連注意に「他のカルシウムを含有する製品を同時に服用する場合には，過剰摂取等に注意してください」と記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601005352_02_01"
+    },
+    {
+     "field": "caution",
+     "text": "処方薬は他の薬の吸収を妨げることがあるため、併用薬がある方は必ず医師・薬剤師に相談",
+     "verdict": "unverified",
+     "evidence": "添付文書の相互作用に、テトラサイクリン系抗生物質やニューキノロン系抗菌剤との「キレート作用により相互に吸収が低下し効果が減弱することがある」と記載されている。",
+     "url": "https://medley.life/medicines/prescription/2190024F1023/doc/"
+    },
+    {
+     "field": "caution",
+     "text": "高カルシウム血症や便秘が現れた場合は服用を中止し、医師・薬剤師に相談",
+     "verdict": "unverified",
+     "evidence": "添付文書の副作用に高カルシウム血症（頻度不明）および便秘（0.1〜5%未満）が記載されており、異常が認められた場合には投与を中止するなど適切な処置を行うこととされている。",
+     "url": "https://medley.life/medicines/prescription/2190024F1023/doc/"
+    }
+   ],
+   "notes": [
+    "根拠のURLが無い／公式でないため未確認に変更: 処方薬は他の薬の吸収を妨げることがあるため、併用薬がある方は必ず医師・薬剤師に相",
+    "根拠のURLが無い／公式でないため未確認に変更: 高カルシウム血症や便秘が現れた場合は服用を中止し、医師・薬剤師に相談"
+   ]
+  },
+  "pidokisaru": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "differs欄の処方薬適応説明で、添付文書に記載のある「ビタミンB6依存症（ビタミンB6反応性貧血等）」が抜け落ちている。その1か所を追記することで全事実が根拠と一致するため、fixedとする。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "有効成分は処方薬・市販薬ともにピリドキサールリン酸エステル水和物（活性型ビタミンB6）",
+     "verdict": "ok",
+     "evidence": "ピドキサール錠（太陽ファルマ）添付文書およびアクテージSN錠（pmda）添付文書いずれも有効成分はピリドキサールリン酸エステル水和物と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0701000889_06_01"
+    },
+    {
+     "field": "same",
+     "text": "市販薬（アクテージSN錠）は1日3錠中にこの成分を60mg含む",
+     "verdict": "ok",
+     "evidence": "pmda添付文書：3錠（1日服用量）中 ピリドキサールリン酸エステル水和物 60mg と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0701000889_06_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬は成人1日10〜60mgを1〜3回に分けて使う",
+     "verdict": "ok",
+     "evidence": "ピドキサール錠10mg添付文書（太陽ファルマ）：「通常、成人1日10〜60mgを1〜3回に分割経口投与する」と記載。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00049010"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬の適応：ビタミンB6欠乏症の予防・治療、妊産婦・消耗性疾患への補給、口角炎・湿疹・末梢神経炎・放射線障害など幅広い疾患",
+     "verdict": "wrong",
+     "evidence": "添付文書には上記に加え「ビタミンB6依存症（ビタミンB6反応性貧血等）」が独立した適応として記載されており、下書きではこれが抜けている。",
+     "url": "https://medley.life/medicines/prescription/3134003F1388/doc/"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬（アクテージSN錠）はB6以外にビタミンB1誘導体・B12・ビタミンE・葉酸なども配合した複合成分",
+     "verdict": "ok",
+     "evidence": "pmda添付文書：フルスルチアミン塩酸塩（B1誘導体）・メコバラミン（B12）・d-α-トコフェロールコハク酸エステル（ビタミンE）・葉酸・ガンマオリザノールを含む複合製剤と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0701000889_06_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬（アクテージSN錠）の効能は「筋肉痛・関節痛・手足のしびれ・神経痛・眼精疲労」の緩和に限られる",
+     "verdict": "ok",
+     "evidence": "pmda添付文書：「次の諸症状の緩和：筋肉痛・関節痛（肩・首すじのこり、腰痛、五十肩など）、手足のしびれ、神経痛、眼精疲労」と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0701000889_06_01"
+    },
+    {
+     "field": "differs",
+     "text": "対象年齢は15歳以上で、15歳未満は服用できない",
+     "verdict": "ok",
+     "evidence": "pmda添付文書：「15歳以上：1錠：3回 / 15歳未満：服用しないこと」と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0701000889_06_01"
+    },
+    {
+     "field": "caution",
+     "text": "レボドパ（パーキンソン病の薬）を服用中の方は、ピリドキサールリン酸エステルがその効果を弱めるおそれがある",
+     "verdict": "ok",
+     "evidence": "ピドキサール錠添付文書（併用注意）：「レボドパ：レボドパの作用を減弱することがある」と記載。",
+     "url": "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00049010"
+    },
+    {
+     "field": "caution",
+     "text": "市販薬を1カ月ほど使っても改善がみられない場合は、医師または薬剤師に相談",
+     "verdict": "ok",
+     "evidence": "pmda添付文書：「これらの症状について、1ヵ月ほど使用しても改善がみられない場合は、医師または薬剤師に相談すること」と記載。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0701000889_06_01"
+    },
+    {
+     "field": "caution",
+     "text": "ほかに服用中の薬がある方は必ず医師・薬剤師に相談",
+     "verdict": "ok",
+     "evidence": "アクテージSN錠pmda添付文書の使用上の注意：「医師の治療を受けている人は服用前に医師、薬剤師または登録販売者に相談すること」と記載。処方薬側も相互作用の観点から同趣旨の注意が記載されている。",
+     "url": "https://www.info.pmda.go.jp/ogo/J0701000889_06_01"
+    }
+   ],
+   "notes": []
+  },
+  "teodoru": {
+   "date": "2026-12-27",
+   "decision": "hold",
+   "reason": "照合係から答えが返らなかった",
+   "holds": 1,
+   "claims": [],
+   "notes": []
+  },
+  "sefadoru": {
+   "date": "2026-12-27",
+   "decision": "fixed",
+   "reason": "処方薬の1回量を「1錠」と限定した記述が誤り。添付文書では「1回1〜2錠」であるため、該当箇所を修正する。その他の事実はすべて根拠と一致。",
+   "holds": 0,
+   "claims": [
+    {
+     "field": "same",
+     "text": "処方薬は1錠に25mg含まれる",
+     "verdict": "ok",
+     "evidence": "セファドール錠25mg添付文書：1錠中にジフェニドール塩酸塩25mg含有",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530263_1339002F1438_1_01"
+    },
+    {
+     "field": "same",
+     "text": "市販薬（トラベルミンR）は1錠に16.6mg含まれる",
+     "verdict": "ok",
+     "evidence": "トラベルミンR添付文書：1回量（11才以上）1錠中 ジフェニドール塩酸塩16.6mg",
+     "url": "https://www.info.pmda.go.jp/downfiles/otc/PDF/J0601001758_03_A.pdf"
+    },
+    {
+     "field": "same",
+     "text": "1回の服用量はどちらも1錠",
+     "verdict": "wrong",
+     "evidence": "セファドール錠25mg添付文書：「通常成人1回1〜2錠、1日3回経口投与する」。処方薬の1回量は1〜2錠であり、「1錠」に限定した記述は誤り。市販薬（トラベルミンR）の1回量は1錠。",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530263_1339002F1438_1_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬の適応は「内耳障害にもとづくめまい」",
+     "verdict": "ok",
+     "evidence": "セファドール錠25mg添付文書：効能又は効果「内耳障害にもとづくめまい」",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530263_1339002F1438_1_01"
+    },
+    {
+     "field": "differs",
+     "text": "処方薬は1日3回、年齢・症状に応じて増減できる",
+     "verdict": "ok",
+     "evidence": "セファドール錠25mg添付文書：「通常成人1回1〜2錠、1日3回経口投与する。年齢、症状により適宜増減する」",
+     "url": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530263_1339002F1438_1_01"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は「乗りもの酔いによるめまい・吐き気・頭痛の予防及び緩和」に限られる",
+     "verdict": "ok",
+     "evidence": "トラベルミンR添付文書：効能・効果「乗物酔いによるめまい・吐き気・頭痛の予防及び緩和」",
+     "url": "https://www.info.pmda.go.jp/downfiles/otc/PDF/J0601001758_03_A.pdf"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は1日2回まで（4時間以上あけること）",
+     "verdict": "ok",
+     "evidence": "トラベルミンR添付文書：「4時間以上の間隔をおいて1日2回まで」",
+     "url": "https://www.info.pmda.go.jp/downfiles/otc/PDF/J0601001758_03_A.pdf"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬は11才未満は使用できない",
+     "verdict": "ok",
+     "evidence": "トラベルミンR添付文書：11歳未満「服用しないこと」",
+     "url": "https://www.info.pmda.go.jp/downfiles/otc/PDF/J0601001758_03_A.pdf"
+    },
+    {
+     "field": "differs",
+     "text": "市販薬にはスコポラミン臭化水素酸塩水和物・無水カフェイン・ピリドキシン塩酸塩も配合",
+     "verdict": "ok",
+     "evidence": "トラベルミンR添付文書：1錠中 スコポラミン臭化水素酸塩水和物0.16mg、無水カフェイン30mg、ピリドキシン塩酸塩5mg を含有",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601001758_06_01"
+    },
+    {
+     "field": "caution",
+     "text": "他の乗物酔い薬・かぜ薬・解熱鎮痛薬・鎮静薬・鎮咳去痰薬・胃腸鎮痛鎮痙薬・抗ヒスタミン剤を含む内服薬と一緒に使用してはいけない",
+     "verdict": "ok",
+     "evidence": "トラベルミンR添付文書 してはいけないこと：「他の乗物酔い薬，かぜ薬，解熱鎮痛薬，鎮静薬，鎮咳去痰薬，胃腸鎮痛鎮痙薬，抗ヒスタミン剤を含有する内服薬等（鼻炎用内服薬，アレルギー用薬等）」を使用しないこと",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601001758_06_01"
+    },
+    {
+     "field": "caution",
+     "text": "服用後は乗物や機械の操作をしないでください",
+     "verdict": "ok",
+     "evidence": "トラベルミンR添付文書：「服用後，乗物又は機械類の運転操作をしないでください」",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601001758_06_01"
+    },
+    {
+     "field": "caution",
+     "text": "緑内障・心臓病の診断を受けた方や排尿困難のある方は事前に医師・薬剤師に相談",
+     "verdict": "ok",
+     "evidence": "トラベルミンR添付文書 相談すること：「次の症状のある人 排尿困難」「次の診断を受けた人 緑内障，心臓病」は服用前に医師，薬剤師又は登録販売者に相談",
+     "url": "https://www.info.pmda.go.jp/ogo/J0601001758_06_01"
+    }
+   ],
+   "notes": []
+  }
+ }
+}
