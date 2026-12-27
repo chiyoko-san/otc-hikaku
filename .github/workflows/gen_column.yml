@@ -2,7 +2,7 @@ name: Auto Generate Column
 
 on:
   schedule:
-    - cron: "0 12 * * *"   # 毎日21:00 JST（UTC 12:00）
+    - cron: "0 12 * * 2,5"   # 火・金 21:00 JST（UTC 12:00）。2026-12-27 毎日から変更（10/24 の決定を反映）
   workflow_dispatch:
     inputs:
       theme:

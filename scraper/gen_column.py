@@ -766,14 +766,16 @@ def used_theme_keys() -> set[str]:
     return used
 
 
-def pick_theme() -> tuple[int, dict]:
-    """未使用のテーマを上から順に選ぶ。全部使い切ったら先頭から再利用（警告付き）"""
+def pick_theme() -> tuple[int | None, dict | None]:
+    """未使用のテーマを上から順に選ぶ。全部使い切ったら (None, None) を返す（生成しない）。
+    2026-12-27 変更: 以前は先頭から再利用していたため、58テーマを使い切った後
+    同じテーマ（アレグラ）のコラムが毎日作られて公開されていた。"""
     used = used_theme_keys()
     for i, t in enumerate(ALL_THEMES):
         if theme_key(i) not in used:
             return i, t
-    print(f"[gen] ⚠️ 全{len(ALL_THEMES)}テーマ使用済み。先頭から再利用します（テーマの追加を検討）", file=sys.stderr)
-    return 0, ALL_THEMES[0]
+    print(f"[gen] 全{len(ALL_THEMES)}テーマ使用済み。新しいコラムは作りません（テーマを足すと再開します）", file=sys.stderr)
+    return None, None
 
 
 def save_to_supabase(col: dict) -> bool:
@@ -861,6 +863,9 @@ def run(dry_run=False, theme_index=None, with_images=False,
         theme = ALL_THEMES[idx]
     else:
         idx, theme = pick_theme()
+        if theme is None:
+            # 作るテーマが無い。失敗ではないので正常終了する（API は呼ばない）
+            return True
 
     col_id = f"auto_{today.strftime('%Y%m%d')}_{slot}_{theme_key(idx)}"
 

@@ -21,6 +21,10 @@ on:
         description: "生成から何時間空けるか"
         required: false
         default: "6"
+      unpublish:
+        description: "公開を取り消して下書きに戻すコラムID（カンマ区切り）。入れると検査・公開はせず、取り消しだけ行う"
+        required: false
+        default: ""
 
 jobs:
   publish:
@@ -67,6 +71,11 @@ jobs:
           fi
           MAX="${{ github.event.inputs.max }}";           MAX="${MAX:-2}"
           DELAY="${{ github.event.inputs.delay_hours }}"; DELAY="${DELAY:-6}"
+          UNPUB="${{ github.event.inputs.unpublish }}"
+          if [ -n "$UNPUB" ]; then
+            python scraper/publish_drafts.py --unpublish "$UNPUB"
+            exit 0
+          fi
           echo "mode=$MODE max=$MAX delay=$DELAY"
           python scraper/publish_drafts.py $MODE --max "$MAX" --delay-hours "$DELAY"
 
