@@ -33,6 +33,8 @@ MED_JSON = DATA_DIR / "medicines.json"
 REPO_ROOT = DATA_DIR.parent
 SWITCH_TS = REPO_ROOT / "lib" / "switch-data.ts"              # 30薬の切替データ（テーマの元）
 ITEMS_JSON = REPO_ROOT / "data" / "otc-similar-items.json"     # 薬価と上乗せ額（数字の元）
+SWITCH_DRUGS_JSON = REPO_ROOT / "data" / "switch-drugs.json"   # 処方薬名×市販薬 300薬（自動生成）
+SWITCH_TEXT_JSON  = REPO_ROOT / "data" / "switch-text.json"    # 照合済みの「同じ／違う」の文章
 JST      = timezone(timedelta(hours=9))
 
 # ══════════════════════════════════════════════════════════
@@ -291,6 +293,43 @@ def load_switch_drugs() -> list[dict]:
     return drugs
 
 
+def load_checked_switch_drugs() -> list[dict]:
+    """data/switch-text.json に文章がある薬（照合を通って公開済みのもの）を、テーマの元として読む。
+    2026-12-27 追加: 手書き30薬の58テーマを使い切ったため。文章が増えるとテーマも自動で増える。
+    事実は公開済みの文章（same / differs / caution）だけを使い、ここで新しい事実は足さない。"""
+    if not SWITCH_DRUGS_JSON.exists() or not SWITCH_TEXT_JSON.exists():
+        return []
+    try:
+        drugs = json.loads(SWITCH_DRUGS_JSON.read_text(encoding="utf-8")).get("drugs", [])
+        texts = json.loads(SWITCH_TEXT_JSON.read_text(encoding="utf-8")).get("_entries", {})
+    except Exception as e:
+        print(f"[gen] 切替データが読めないので追加テーマは作りません: {e}", file=sys.stderr)
+        return []
+    out = []
+    for d in sorted(drugs, key=lambda x: x.get("rank") or 9999):
+        t = texts.get(d.get("slug"))
+        if not t or not (t.get("same") or t.get("differs")):
+            continue
+        risk = d.get("otcRisk")
+        risk = "" if risk in (None, 0) else (str(int(risk)) if float(risk) == int(risk) else str(risk))
+        out.append({
+            "slug": d["slug"],
+            "rx": d.get("rxName", ""),
+            "generic": d.get("genericName", ""),
+            "category": d.get("categoryLabel", ""),
+            "no": d.get("otcSimilarNo"),
+            "caution": (t.get("caution") or "").strip(),
+            "alt_note": "",
+            "same": (t.get("same") or "").strip(),
+            "differs": (t.get("differs") or "").strip(),
+            "risk": risk,
+            "risk_note": "",
+            "monthly": None,
+            "no_otc": not (d.get("otcSingleIds") or d.get("otcComboIds")),
+        })
+    return out
+
+
 _RISK_LABEL = {"1": "第1類医薬品", "2": "第2類医薬品", "2.5": "指定第2類医薬品", "3": "第3類医薬品"}
 
 
@@ -368,9 +407,11 @@ def build_switch_themes() -> list[dict]:
             ] if x)
             links = [f"/switch/{d['slug']}/", f"/otc-similar/ingredient/{d['no']}/", "/otc-similar/simulator/"]
             desc = f"{d['rx']}の上乗せ料金はいくら？2027年3月からの負担額と、同じ成分の市販薬・ジェネリックという選択肢"
+            if d.get("no_otc"):
+                desc = f"{d['rx']}の上乗せ料金はいくら？2027年3月からの負担額と、同じ成分の市販薬が無い場合の選択肢"
         else:
             facts = "\n".join(x for x in [
-                f"{d['rx']}（{d['generic']}）は厚生労働省案の77成分に含まれておらず、2027年3月時点では上乗せ料金の対象外。令和9年度以降に対象の拡大が検討されているため今後変わる可能性がある（断定しない）。",
+                f"{d['rx']}（{d['generic']}）は厚生労働省が公表した対象77成分に含まれておらず、2027年3月1日の開始時点では上乗せ料金の対象外。対象の成分は今後見直されることがある（断定しない）。",
                 f"同じ成分の市販薬: {d['same']}" if d["same"] else "",
                 f"補足: {d['differs']}" if d["differs"] else "",
                 f"補足: {d['alt_note']}" if d["alt_note"] else "",
@@ -397,6 +438,24 @@ def build_switch_themes() -> list[dict]:
     for d in rest:
         if not d["no"]:
             themes.append(theme_b(d))
+
+    # 追加分: 照合済みの文章がある薬（処方数量の多い順）。手書き30薬の後ろに足す
+    seen = {t["key"] for t in themes}
+    more = [d for d in load_checked_switch_drugs() if d["slug"] not in by]
+    extra: list[dict] = []
+    for d in more:
+        if d["no"]:
+            extra.append(theme_b(d))
+    for d in more:
+        if not d["no_otc"]:
+            extra.append(theme_a(d))
+    for d in more:
+        if not d["no"]:
+            extra.append(theme_b(d))
+    for t in extra:
+        if t["key"] not in seen:
+            seen.add(t["key"])
+            themes.append(t)
     return themes
 
 
