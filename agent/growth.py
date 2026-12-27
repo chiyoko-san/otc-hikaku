@@ -693,8 +693,9 @@ def plan(dry: bool) -> int:
     try:
         def ga_tot(a, b):
             rows = ga4_report(s, prop, {"dateRanges": [{"startDate": d(a), "endDate": d(b)}],
-                                        "metrics": [{"name": "totalUsers"}, {"name": "sessions"}, {"name": "engagedSessions"}]})
-            return rows[0] if rows else {"totalUsers": 0, "sessions": 0, "engagedSessions": 0}
+                                        "metrics": [{"name": "totalUsers"}, {"name": "sessions"}, {"name": "engagedSessions"},
+                                                    {"name": "screenPageViews"}]})
+            return rows[0] if rows else {"totalUsers": 0, "sessions": 0, "engagedSessions": 0, "screenPageViews": 0}
 
         def ga_ch(a, b):
             rows = ga4_report(s, prop, {"dateRanges": [{"startDate": d(a), "endDate": d(b)}],
@@ -723,6 +724,9 @@ def plan(dry: bool) -> int:
     # ── 0) ユーザー数の増減
     users_now = ga.get("week", {}).get("totalUsers")
     users_prev = ga.get("prev_week", {}).get("totalUsers")
+    # 閲覧数（PV）。2026-12-27 から記録（月間の閲覧数を後から足し上げられるようにする）
+    views_now = ga.get("week", {}).get("screenPageViews")
+    views_prev = ga.get("prev_week", {}).get("screenPageViews")
     ch_diff = []
     if ga:
         for ch in set(ga.get("channels", {})) | set(ga.get("prev_channels", {})):
@@ -1016,6 +1020,7 @@ def plan(dry: bool) -> int:
     pack = {
         "today": d(TODAY),
         "users_7d": users_now, "users_prev_7d": users_prev,
+        "views_7d": views_now, "views_prev_7d": views_prev,
         "search_clicks_7d": cw, "search_clicks_prev_7d": pw, "search_impr_7d": iw, "search_impr_prev_7d": ipw,
         "channels": ch_diff, "sources": top_sources,
         "groups": groups,
@@ -1064,6 +1069,7 @@ def plan(dry: bool) -> int:
 
     # 書き込み
     history["runs"].append({"date": d(TODAY), "users": users_now, "users_prev": users_prev,
+                            "views": views_now, "views_prev": views_prev,
                             "gsc_week_clicks": cw, "gsc_prev_week_clicks": pw})
     history["runs"] = history["runs"][-60:]
     for a in state["actions"]:
