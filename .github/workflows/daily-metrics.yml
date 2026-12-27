@@ -1,0 +1,54 @@
+name: Daily metrics (毎日の数字係)
+
+# GA4 と Search Console の日ごとの数字を取り、Issue「毎日の数字（自動更新）」の本文を書き換える。
+# 朝の報告係（Claude の定時タスク、毎朝 5:47）がこの Issue を読んで数字を報告する。
+#   本体: agent/daily_metrics.py
+#   - サイトのファイルは書き換えない（コミットしない）
+#   - 定時は 0:10 JST。GitHub の定時は数時間遅れることがあるので、朝の報告より十分前に置いている
+
+on:
+  schedule:
+    - cron: "10 15 * * *"   # 毎日 00:10 JST（UTC 15:10）
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "試し実行（取って表示するだけ。Issue は書き換えない）"
+        type: choice
+        required: false
+        default: "false"
+        options: ["false", "true"]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: daily-metrics
+  cancel-in-progress: false
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install --quiet requests google-auth
+
+      - name: 数字を取る
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event.inputs.dry }}" = "true" ]; then
+            python agent/daily_metrics.py --dry | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python agent/daily_metrics.py | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
