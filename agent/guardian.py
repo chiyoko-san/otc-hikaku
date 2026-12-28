@@ -637,8 +637,10 @@ def render(kind: str) -> tuple[str, int]:
         light = [p for p in a["problems"] if p["level"] != "重大"]
         if heavy:
             rows = "".join(f"\n   - [{p['name']}]({search_link(p['name'])})（id {p['id']}）: " + "／".join(p["diffs"]) + f"（[添付文書]({p['pmda']})）"
-                           for p in heavy[:6])
-            more = f"\n   - ほか {len(heavy) - 6}品（全件は Actions の Artifacts の audit.json）" if len(heavy) > 6 else ""
+                           for p in heavy[:40])
+            # 2026-12-29: 以前は6品だけ載せ、残りは Artifacts の audit.json だった。Artifacts は司令塔から開けず
+            #   直せなかったので、Issue に40品まで載せる
+            more = f"\n   - ほか {len(heavy) - 40}品（全件は Actions の Artifacts の audit.json）" if len(heavy) > 40 else ""
             issues.append((f"【要対応】データ: 調べた {a['checked']}品のうち {len(heavy)}品が、添付文書と製品・成分・区分のどれかで食い違う{rows}{more}",
                            "食い違う薬を `data/medicines-overrides.json` で添付文書の値に直す。添付文書が別の製品のページだった薬は、成分・効能を空にして検索から外す"))
         if light:
