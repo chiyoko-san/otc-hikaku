@@ -1,7 +1,32 @@
 {
   "_note": "medicines.json への手直し。export_medicines.py が書き出すたびに最後に当たる。delete_ids＝削除するid、patch＝{\"id\": {列: 値}} で上書き（穴埋めより優先）、add＝JSONに無い薬を丸ごと追加、treat_zero_as_empty＝0を空欄とみなして埋める列（risk の0は区分未取得のため）",
-  "delete_ids": [52, 85],
-  "patch": {},
+  "delete_ids": [
+    52,
+    85
+  ],
+  "patch": {
+    "532745": {
+      "risk": 2.5
+    },
+    "959819": {
+      "risk": 2.5
+    },
+    "484898": {
+      "risk": 2.5
+    },
+    "523856": {
+      "risk": 2.5
+    },
+    "1000568": {
+      "risk": 2.5
+    },
+    "451587": {
+      "risk": 2.5
+    }
+  },
   "add": [],
-  "treat_zero_as_empty": ["risk"]
+  "treat_zero_as_empty": [
+    "risk"
+  ],
+  "_note_patch_20261229": "2026-12-29: 見張りの週次点検（Issue #279）が添付文書と突き合わせて「区分が違う」とした6品を、添付文書の区分（指定第2類＝2.5）に直す。"
 }
