@@ -64,7 +64,7 @@ export function MedicineCard({
   return (
     <Link
       href={`/medicines/${med.slug}/`}
-      className="card flex h-full items-center gap-4 p-4"
+      className="card flex h-full min-w-0 items-center gap-4 p-4"
     >
       <span className="flex flex-none rounded-xl bg-brand-light p-2 text-brand">
         <Icon name={icon} size={32} />

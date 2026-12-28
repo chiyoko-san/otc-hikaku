@@ -146,6 +146,8 @@ body {
 }
 .prose-column a {
   @apply text-brand underline underline-offset-2 hover:text-brand-dark;
+  /* 長い URL をそのまま書いたリンクが、スマホで画面の外へはみ出さないよう途中で折り返す（2026-12-29・見張り #279） */
+  overflow-wrap: anywhere;
 }
 .prose-column blockquote {
   @apply my-4 border-l-4 border-gray-300 bg-gray-50 px-4 py-2 text-gray-700;

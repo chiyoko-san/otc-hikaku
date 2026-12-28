@@ -8,7 +8,9 @@ import { MedicineCard } from './MedicineCard';
 //   ・最初の12枚だけ見せて、残りは「残り◯品を見る」で開く
 //     （頭痛は890枚が1ページに並んでいた。リンクはHTMLに残るので検索エンジンは辿れる）
 
-const GRID = 'grid gap-3 md:grid-cols-2';
+// 2026-12-29: grid-cols-1 を明示する。無いとスマホの1列が「中身の幅」まで広がり、
+//   長い効能（1行に切り詰める文字）を持つカードが画面の外へはみ出していた（見張り #279）
+const GRID = 'grid grid-cols-1 gap-3 md:grid-cols-2';
 
 export function MedicineGrid({
   meds,
