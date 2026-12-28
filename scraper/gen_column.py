@@ -465,7 +465,36 @@ SWITCH_THEMES = build_switch_themes()
 for _i, _t in enumerate(POLICY_THEMES + GENERAL_THEMES):
     _t.setdefault("key", f"t{_i:02d}")
 
-ALL_THEMES = SWITCH_THEMES if SWITCH_THEMES else POLICY_THEMES + GENERAL_THEMES
+# 2026-12-29 追加（本人の指示）: 人が考えて足すテーマ。data/column-themes.json に置き、週1回見直して足す。
+#   キーは x-<英小文字・数字・ハイフン>。処方薬名のテーマ（SWITCH_THEMES）の後ろに並べるので、
+#   既存の番号（--theme N）は変わらない。選び方は pick_theme を参照。
+EXTRA_THEMES_JSON = REPO_ROOT / "data" / "column-themes.json"
+EXTRA_KEY_RE = re.compile(r"^x-[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def load_extra_themes() -> list[dict]:
+    if not EXTRA_THEMES_JSON.exists():
+        return []
+    try:
+        rows = json.loads(EXTRA_THEMES_JSON.read_text(encoding="utf-8")).get("themes", [])
+    except Exception as e:
+        print(f"[gen] data/column-themes.json を読めません（追加テーマなしで続行）: {e}", file=sys.stderr)
+        return []
+    out, seen = [], set()
+    for r in rows:
+        key = str(r.get("key", ""))
+        if not EXTRA_KEY_RE.match(key) or key in seen or not r.get("tag") or not r.get("desc"):
+            print(f"[gen] 追加テーマを飛ばします（key・tag・desc を確認）: {key or r}", file=sys.stderr)
+            continue
+        seen.add(key)
+        out.append({"key": key, "tag": r["tag"], "desc": r["desc"],
+                    "facts": r.get("facts", ""), "links": list(r.get("links") or [])})
+    return out
+
+
+EXTRA_THEMES = load_extra_themes()
+
+ALL_THEMES = (SWITCH_THEMES if SWITCH_THEMES else POLICY_THEMES + GENERAL_THEMES) + EXTRA_THEMES
 
 
 def theme_key(index: int) -> str:
@@ -819,7 +848,7 @@ def used_theme_keys() -> set[str]:
         return set()
     used = set()
     for row in rows:
-        m = re.search(r'_(t\d{2}|sw-[a-z0-9-]+-(?:otc|fee))$', str(row.get("id", "")))
+        m = re.search(r'_(t\d{2}|sw-[a-z0-9-]+-(?:otc|fee)|x-[a-z0-9-]+)$', str(row.get("id", "")))
         if m:
             used.add(m.group(1))
     return used
@@ -830,9 +859,13 @@ def pick_theme() -> tuple[int | None, dict | None]:
     2026-12-27 変更: 以前は先頭から再利用していたため、58テーマを使い切った後
     同じテーマ（アレグラ）のコラムが毎日作られて公開されていた。"""
     used = used_theme_keys()
-    for i, t in enumerate(ALL_THEMES):
-        if theme_key(i) not in used:
-            return i, t
+    unused = [(i, t) for i, t in enumerate(ALL_THEMES) if theme_key(i) not in used]
+    # 2026-12-29: 火曜は追加テーマ（x-）、それ以外の日は処方薬名のテーマを先に使う。無ければもう一方から選ぶ
+    extra_first = datetime.now(JST).weekday() == 1
+    for want_extra in (extra_first, not extra_first):
+        for i, t in unused:
+            if str(t.get("key", "")).startswith("x-") == want_extra:
+                return i, t
     print(f"[gen] 全{len(ALL_THEMES)}テーマ使用済み。新しいコラムは作りません（テーマを足すと再開します）", file=sys.stderr)
     return None, None
 
