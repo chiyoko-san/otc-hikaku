@@ -410,8 +410,13 @@ def main():
                     help="成分ずれの疑いがある取り込み分を開き直して確かめる（2026-11）")
     ap.add_argument("--recheck-count", action="store_true",
                     help="取り直しの対象が何件あるかを条件ごとに数える（読むだけ）")
+    ap.add_argument("--recheck-names", action="store_true",
+                    help="サイトと Supabase で同じ id の名前がどう違うかを調べる（読むだけ）")
     args = ap.parse_args()
 
+    if args.recheck_names:
+        recheck_names()
+        return
     if args.recheck_count:
         recheck_count()
         return
@@ -588,6 +593,141 @@ def recheck_count():
     for label, n in extra:
         print(f"{label}: {n}")
         lines.append(f"| {label.strip()} | {n} |")
+    out = os.environ.get("GITHUB_STEP_SUMMARY")
+    if out:
+        with open(out, "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+
+
+def recheck_names():
+    """サイト（data/medicines.json）と Supabase で、同じ id の薬の名前がどう違うかを調べる（読むだけ）。
+    2026-12-27 追加: 隔離している薬は「成分は合っているが名前が別の薬」になっていると分かったため。
+    結果は Step Summary と /tmp/recheck-names.csv に出す。何も書かない。PMDA にもアクセスしない。"""
+    import csv
+    from collections import Counter
+
+    def norm(s):
+        return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(s or "")))
+
+    with open(SITE_JSON, encoding="utf-8") as f:
+        meds = json.load(f)
+    if isinstance(meds, dict):
+        meds = meds.get("medicines", [])
+    site = {}
+    for m in meds:
+        try:
+            site[int(m.get("id"))] = m
+        except (TypeError, ValueError):
+            pass
+    q_ids = set(quarantined_ids())
+
+    supa = Supa()
+    rows, start = [], 0
+    while True:
+        r = requests.get(f"{supa.url}/rest/v1/medicines", timeout=60,
+                         headers={**supa.h, "Range-Unit": "items", "Range": f"{start}-{start + 999}"},
+                         params={"select": "id,name,maker,detail_url,source", "order": "id.asc"})
+        r.raise_for_status()
+        part = r.json()
+        rows.extend(part)
+        if len(part) < 1000:
+            break
+        start += 1000
+    sb = {int(x["id"]): x for x in rows}
+
+    site_name_to_ids = {}
+    for i, m in site.items():
+        site_name_to_ids.setdefault(norm(m.get("name")), []).append(i)
+    sb_q_names = {norm(sb[i].get("name")) for i in q_ids if i in sb}
+
+    def compare(ids):
+        same = diff = missing = url_same = 0
+        for i in ids:
+            if i not in sb:
+                missing += 1
+                continue
+            if norm(site[i].get("name")) == norm(sb[i].get("name")):
+                same += 1
+            else:
+                diff += 1
+            if (site[i].get("pmda_url") or "") == (sb[i].get("detail_url") or "") and site[i].get("pmda_url"):
+                url_same += 1
+        return same, diff, missing, url_same
+
+    others = [i for i in site if i not in q_ids]
+    big_others = [i for i in others if i >= QUARANTINE_MIN_ID]
+    small = [i for i in others if i < QUARANTINE_MIN_ID]
+
+    # 隔離している薬の中身
+    dup_live = dup_q_only = nowhere = site_name_in_sb = 0
+    offsets = Counter()
+    out_rows = []
+    for i in sorted(q_ids):
+        if i not in sb:
+            continue
+        sn, bn = norm(site[i].get("name")), norm(sb[i].get("name"))
+        if sn == bn:
+            continue
+        hit = site_name_to_ids.get(bn, [])
+        live = [j for j in hit if j not in q_ids]
+        if live:
+            dup_live += 1
+            where = "隔離していない薬に同じ名前あり"
+        elif hit:
+            dup_q_only += 1
+            where = "隔離している別の薬に同じ名前あり"
+            offsets[min(hit, key=lambda j: abs(j - i)) - i] += 1
+        else:
+            nowhere += 1
+            where = "サイトに同じ名前なし"
+        if sn in sb_q_names:
+            site_name_in_sb += 1
+        out_rows.append([i, site[i].get("name"), sb[i].get("name"), sb[i].get("maker") or "",
+                         where, ",".join(str(j) for j in hit[:5]),
+                         site[i].get("pmda_url") or "", sb[i].get("detail_url") or ""])
+
+    with open("/tmp/recheck-names.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "サイトの名前", "Supabaseの名前", "Supabaseのメーカー", "Supabaseの名前がサイトのどこにあるか",
+                    "その名前のサイトのid", "サイトのpmda_url", "Supabaseのdetail_url"])
+        w.writerows(out_rows)
+
+    q = compare(sorted(q_ids))
+    bo = compare(big_others)
+    sm = compare(small)
+    table = [
+        ("Supabase の全件", len(sb)),
+        ("サイトの全件", len(site)),
+        ("【隔離している薬】", len(q_ids)),
+        ("  名前がサイトと Supabase で同じ", q[0]),
+        ("  名前が違う", q[1]),
+        ("  Supabase に同じ id が無い", q[2]),
+        ("  URL（サイトの pmda_url と Supabase の detail_url）が同じ", q[3]),
+        ("  名前が違う薬のうち、正しい名前（Supabase）が隔離していない薬にもある＝直すとだぶる", dup_live),
+        ("  名前が違う薬のうち、正しい名前が隔離している別の薬にだけある＝隔離の中で入れ替わっている", dup_q_only),
+        ("  名前が違う薬のうち、正しい名前がサイトのどこにも無い", nowhere),
+        ("  名前が違う薬のうち、サイトの今の名前が Supabase の隔離分のどこかにある", site_name_in_sb),
+        ("【隔離していない薬・id 100万以上】", len(big_others)),
+        ("  名前が同じ", bo[0]),
+        ("  名前が違う", bo[1]),
+        ("  Supabase に同じ id が無い", bo[2]),
+        ("【id 100万未満の薬】", len(small)),
+        ("  名前が同じ", sm[0]),
+        ("  名前が違う", sm[1]),
+        ("  Supabase に同じ id が無い", sm[2]),
+    ]
+    lines = ["## 名前のずれの調査（読むだけ）", "", "| 項目 | 件数 |", "|---|---|"]
+    for label, n in table:
+        print(f"{label}: {n}")
+        lines.append(f"| {label.strip()} | {n} |")
+    lines += ["", "### 入れ替わりの幅（正しい名前を持つ薬の id − 自分の id、多い順）", ""]
+    for off, n in offsets.most_common(12):
+        print(f"ずれ {off:+d}: {n} 件")
+        lines.append(f"- {off:+d}: {n} 件")
+    lines += ["", "### 例（先頭20件）", "", "| id | サイトの名前 | Supabase の名前 | 正しい名前がサイトのどこにあるか |", "|---|---|---|---|"]
+    for r0 in out_rows[:20]:
+        print("例:", r0[0], "|", r0[1], "|", r0[2], "|", r0[4], r0[5])
+        lines.append(f"| {r0[0]} | {r0[1]} | {r0[2]} | {r0[4]}（{r0[5]}） |")
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     if out:
         with open(out, "a", encoding="utf-8") as fh:
