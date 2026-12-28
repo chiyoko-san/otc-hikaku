@@ -145,7 +145,7 @@ def fetch_published_titles() -> set[str]:
     return {(r.get("title") or "").strip() for r in rows}
 
 
-THEME_KEY_RE = re.compile(r'_(sw-[a-z0-9-]+-(?:otc|fee))$')
+THEME_KEY_RE = re.compile(r'_(sw-[a-z0-9-]+-(?:otc|fee)|x-[a-z0-9-]+)$')  # x- は追加テーマ（data/column-themes.json）
 
 
 def theme_key_of(col_id: str) -> str | None:
