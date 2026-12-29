@@ -73,25 +73,20 @@ export default function SymptomsIndexPage() {
         {categories.map((c) => (
           <section key={c.id} id={`cat-${c.id}`} className="panel scroll-mt-20" aria-labelledby={`cat-h-${c.id}`}>
             <h2 id={`cat-h-${c.id}`} className="flex items-center gap-3 text-xl font-bold text-brand-ink md:text-[22px]">
-              <span className="flex flex-none rounded-xl bg-brand-light p-2 text-brand">
-                <Icon name={c.icon} size={32} />
+              <span className="flex flex-none rounded-xl bg-brand-light p-1.5 text-brand">
+                <Icon name={c.icon} size={26} />
               </span>
               {c.label}
             </h2>
-            <ul className="mt-3">
+            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {c.symptoms.map((s) => (
-                <li key={s.slug} className="border-t border-gray-200">
+                <li key={s.slug}>
                   <Link
                     href={`/symptoms/${s.slug}/`}
-                    className="flex min-h-[52px] items-center justify-between gap-3 py-2 hover:text-brand"
+                    className="flex min-h-[56px] flex-col justify-center rounded-xl border border-gray-300 bg-white px-3 py-2 hover:border-brand hover:bg-brand-light"
                   >
-                    <span className="text-lg font-bold text-brand">{s.name}</span>
-                    <span className="flex items-center gap-3 text-base text-gray-600">
-                      {s.count.toLocaleString('ja-JP')}品
-                      <span className="text-xl text-brand" aria-hidden="true">
-                        ›
-                      </span>
-                    </span>
+                    <span className="text-lg font-bold leading-tight text-brand">{s.name}</span>
+                    <span className="text-sm text-gray-600">{s.count.toLocaleString('ja-JP')}品</span>
                   </Link>
                 </li>
               ))}
