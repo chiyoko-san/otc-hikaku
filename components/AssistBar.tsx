@@ -69,6 +69,8 @@ export function FontSizeButton() {
 export function NoticeBar() {
   const pathname = usePathname() || '';
   if (pathname.startsWith('/otc-similar')) return null;
+  // トップページでは出さない（2026-12-30 試し版: 検索窓より目立つものを上に置かない。トップには特集の枠がある）
+  if (pathname === '/') return null;
   return (
     <Link
       href="/otc-similar/"

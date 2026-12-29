@@ -20,7 +20,7 @@ export function Footer() {
             <li><Link href="/medicines/index/">薬の一覧（50音順）</Link></li>
             <li><Link href="/symptoms/">症状から選ぶ</Link></li>
             <li><Link href="/ingredients/">成分辞典</Link></li>
-            <li><Link href="/akinator/">症状アキネーター</Link></li>
+            <li><Link href="/akinator/">質問に答えて薬を探す</Link></li>
           </ul>
         </div>
         <div>

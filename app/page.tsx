@@ -1,15 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/icons/Icon';
-import { getAllMedicines, getMedicineBySlug } from '@/lib/medicines';
+import { HomeSearch } from '@/components/home/HomeSearch';
+import { getAllMedicines, getAllSymptoms, getMedicineBySlug } from '@/lib/medicines';
+import { resolveSymptomCategories } from '@/lib/symptom-categories';
+import { OTC_SIMILAR_META } from '@/lib/otc-similar-77';
 import featuredRaw from '@/data/agent/featured.json';
 import { isIndexableMedicine } from '@/lib/indexable';
 import { buildMetadata, buildWebsiteJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/layout/JsonLd';
 
 // 配置先: app/page.tsx（トップページ）
-// 高齢者向けに「用件を選ぶ」から始める。検索フォームは /search/?q= に送る。
-// 2026-10 スマホ向け見直し: 色は緑1色＋赤（上乗せ料金だけ）、囲みは白地に薄線、余白を広く。
+// 2026-12-30 UI・UX改善の試し版: 「薬の名前で検索」をいちばん上に置き、次に症状の分類（絵つき）。
+//   並び順: キャッチコピー → 検索窓 → 症状から探す → 処方薬から／質問に答えて → 上乗せ料金の特集
+//           → よく調べられている薬 → お役立ち情報 → サイトについて（出典）
+//   色は深緑1色と白・淡い緑・グレー。赤は警告と重要なお知らせだけ（上乗せ料金の特集には使わない）。
+//   以前あった入口（条件で探す・成分辞典・薬の一覧・50音順・77成分・被害報告・今日の薬）はすべて残している。
 
 // 1日1回作り直す（「今日の薬」のリンクを日替わりにするため）
 export const revalidate = 86400;
@@ -51,7 +57,7 @@ function EntryCard({ href, title, note, icon }: { href: string; title: string; n
   return (
     <Link
       href={href}
-      className="flex min-h-[72px] items-center gap-4 rounded-2xl border border-gray-200 bg-white px-5 py-4 hover:border-brand"
+      className="flex min-h-[76px] items-center gap-4 rounded-2xl border border-gray-300 bg-white px-5 py-4 hover:border-brand hover:bg-brand-light"
     >
       {icon && (
         <span className="flex flex-none rounded-xl bg-brand-light p-2 text-brand">
@@ -60,7 +66,7 @@ function EntryCard({ href, title, note, icon }: { href: string; title: string; n
       )}
       <span className="block flex-1">
         <span className="block text-lg font-bold text-brand md:text-xl">{title}</span>
-        <span className="mt-1 block text-sm text-gray-600 md:text-base">{note}</span>
+        <span className="mt-1 block text-base text-gray-700">{note}</span>
       </span>
       <span className="shrink-0 text-2xl text-brand" aria-hidden="true">
         ›
@@ -69,144 +75,180 @@ function EntryCard({ href, title, note, icon }: { href: string; title: string; n
   );
 }
 
+function MedicineLinks({ list }: { list: ReturnType<typeof getAllMedicines> }) {
+  return (
+    <ul className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2 md:grid-cols-3">
+      {list.map((m) => (
+        <li key={m.id} className="border-b border-gray-200">
+          <Link href={`/medicines/${m.slug}/`} className="flex min-h-[52px] items-center justify-between gap-3 py-2 hover:text-brand">
+            <span className="min-w-0">
+              <span className="block text-base text-brand-ink md:text-lg">{m.name}</span>
+              <span className="block text-sm text-gray-600">{(m.maker || '').replace(/^[／/]\s*/, '').replace(/\s*HTML$/, '')}</span>
+            </span>
+            <span className="shrink-0 text-gray-400" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const MORE_LINKS: { href: string; title: string; note: string }[] = [
+  { href: '/columns/', title: 'コラム', note: '市販薬の選び方、安全な使い方、上乗せ料金の解説' },
+  { href: '/ingredients/', title: '成分を調べる（成分辞典）', note: '成分の名前から、はたらきと、それを含む市販薬を見る' },
+  { href: '/sagasu/', title: '条件で探す', note: '眠くならない・カフェインなし・子ども用など' },
+  { href: '/medicines/', title: '薬の一覧', note: '分類・リスク区分・眠気の有無で絞り込む' },
+  { href: '/medicines/index/', title: '薬の一覧（50音順）', note: '商品名の頭文字から' },
+  { href: '/damage-reports/', title: '被害報告を見る・報告する', note: '市販薬や健康食品で困ったことがあれば' },
+];
+
 export default function HomePage() {
   const total = getAllMedicines().length;
   const featured = pickFeaturedMedicines();
   const featuredIds = new Set(featured.map((m) => m.id));
   const todays = pickTodaysMedicines().filter((m) => !featuredIds.has(m.id));
+  const categories = resolveSymptomCategories(getAllSymptoms());
 
   return (
     <>
       <JsonLd data={buildWebsiteJsonLd()} />
-      <div className="mx-auto max-w-5xl px-5 py-8 text-lg leading-relaxed text-brand-ink md:px-6 md:py-12">
-        <h1 className="text-2xl font-bold leading-snug md:text-4xl">
-          薬のこと、何を調べますか？
-        </h1>
-        <p className="mt-3 text-base text-gray-600 md:text-lg">
-          市販薬{total.toLocaleString('ja-JP')}品を、国（PMDA・厚生労働省）の公開情報から整理しています。広告はありません。
-        </p>
 
-        {/* 用件を選ぶ */}
-        <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
-          <Link
-            href="/otc-similar/"
-            className="flex items-center justify-between gap-3 rounded-2xl bg-alert px-5 py-5 text-white md:col-span-3"
-          >
-            <span className="block">
-              <span className="inline-block rounded-md bg-white px-2 py-0.5 text-xs font-bold text-alert">2027年3月から</span>
-              <span className="mt-2 block text-xl font-bold leading-snug md:text-2xl">病院の薬の「上乗せ料金」を調べる</span>
-              <span className="mt-1 block text-sm md:text-base">お薬手帳を撮るだけで、対象の薬といくら増えるかがわかります</span>
-            </span>
-            <span className="shrink-0 text-2xl" aria-hidden="true">
-              ›
-            </span>
-          </Link>
-          <EntryCard icon="hatsunetsu" href="/symptoms/" title="症状から市販薬を探す" note="頭痛、胃の痛み、鼻水、かゆみ…。困っている症状から" />
-          <EntryCard icon="capsule" href="/switch/" title="処方薬と同じ成分の市販薬" note="ロキソニン、アレグラ、ヒルドイドなど、病院の薬の名前から" />
-          <EntryCard icon="shitsumon" href="/akinator/" title="質問に答えて薬を探す" note="いくつかの質問に答えると、候補を絞り込みます" />
+      {/* 1〜3. キャッチコピーと検索窓（最初の画面に収める） */}
+      <div className="border-b border-gray-200 bg-brand-light">
+        <div className="mx-auto max-w-5xl px-5 pb-6 pt-6 md:px-6 md:pb-10 md:pt-10">
+          <h1 className="text-[26px] font-bold leading-snug text-brand-ink md:text-4xl">
+            知りたい薬が、
+            <br className="sm:hidden" />
+            すぐに見つかる。
+          </h1>
+          <p className="mt-2 text-base text-gray-700 md:text-lg">
+            市販薬を、成分・症状・リスク区分で比べられる情報サイトです。
+          </p>
+          <div className="mt-4 md:mt-6">
+            <HomeSearch />
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-700 md:text-base">
+            <li>
+              <span className="font-bold text-brand-ink">{total.toLocaleString('ja-JP')}品</span>を掲載
+            </li>
+            <li>
+              出典は<span className="font-bold text-brand-ink">PMDA・厚生労働省</span>の公開情報
+            </li>
+            <li>
+              <span className="font-bold text-brand-ink">広告なし</span>
+            </li>
+          </ul>
         </div>
+      </div>
 
-        {/* 名前で検索 */}
-        <section className="panel mt-12">
-          <h2 className="text-xl font-bold md:text-2xl">薬の名前や成分で探す</h2>
-          <p className="mt-2 text-sm text-gray-600 md:text-base">箱に書いてある商品名でも、成分名でも探せます。</p>
-          <form action="/search/" method="get" className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <label className="flex-1">
-              <span className="sr-only">薬の名前や成分名</span>
-              <input
-                type="search"
-                name="q"
-                inputMode="search"
-                placeholder="例：バファリン、ロキソプロフェン"
-                className="w-full rounded-xl border-2 border-gray-300 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand md:text-xl"
-              />
-            </label>
-            <button
-              type="submit"
-              className="min-h-[56px] rounded-xl bg-brand px-6 text-lg font-bold text-white md:text-xl"
-            >
-              探す
-            </button>
-          </form>
-          <p className="mt-4 text-sm text-gray-600 md:text-base">
-            分類や眠気の有無で細かく絞り込むなら
-            <Link href="/medicines/" className="font-bold text-brand underline underline-offset-4">薬の一覧</Link>へ。
+      <div className="mx-auto max-w-5xl px-5 pb-10 pt-8 text-lg leading-relaxed text-brand-ink md:px-6 md:pb-14 md:pt-10">
+        {/* 4. 症状から探す（絵つきの10分類） */}
+        <section aria-labelledby="home-symptoms">
+          <h2 id="home-symptoms" className="text-[22px] font-bold md:text-2xl">
+            症状から探す
+          </h2>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            {categories.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={c.href}
+                  className="flex h-full min-h-[104px] flex-col items-center justify-center gap-2 rounded-2xl border border-gray-300 bg-white px-2 py-3 text-center hover:border-brand hover:bg-brand-light"
+                >
+                  <Icon name={c.icon} size={44} className="text-brand" />
+                  <span className="text-base font-bold leading-tight text-brand-ink md:text-lg">{c.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-base">
+            <Link href="/symptoms/" className="font-bold text-brand underline underline-offset-4">
+              すべての症状を見る
+            </Link>
           </p>
         </section>
 
-        {/* その他の入口 */}
-        <section className="mt-12">
-          <h2 className="text-xl font-bold md:text-2xl">ほかの調べ方</h2>
-          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <li>
-              <EntryCard href="/sagasu/" title="条件で探す" note="眠くならない・カフェインなし・子ども用など、条件に合う薬の一覧" />
-            </li>
-            <li>
-              <EntryCard href="/ingredients/" title="成分辞典" note="成分の名前から、はたらきと、それを含む市販薬を見る" />
-            </li>
-            <li>
-              <EntryCard href="/medicines/" title="薬の一覧" note="分類・リスク区分・眠気の有無で絞り込む" />
-            </li>
-            <li>
-              <EntryCard href="/columns/" title="コラム" note="市販薬の選び方、安全な使い方、上乗せ料金の解説" />
-            </li>
-            <li>
-              <EntryCard href="/damage-reports/" title="被害報告を見る・報告する" note="市販薬や健康食品で困ったことがあれば" />
-            </li>
-            <li>
-              <EntryCard href="/medicines/index/" title="薬の一覧（50音順）" note="商品名の頭文字から。あ行〜わ行、英字、漢方" />
-            </li>
-            <li>
-              <EntryCard href="/otc-similar/all/" title="上乗せ料金の対象77成分" note="花粉症・湿布・保湿など、用途別に代表的な薬と金額" />
-            </li>
+        {/* 5・6. 処方薬から探す／質問に答えて探す */}
+        <section className="mt-10" aria-labelledby="home-other-ways">
+          <h2 id="home-other-ways" className="text-[22px] font-bold md:text-2xl">
+            ほかの探し方
+          </h2>
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <EntryCard icon="capsule" href="/switch/" title="処方薬から探す" note="ロキソニン、アレグラ、ヒルドイドなど、病院の薬の名前から同じ成分の市販薬を" />
+            <EntryCard icon="shitsumon" href="/akinator/" title="質問に答えて薬を探す" note="いくつかの質問に答えると、候補を絞り込みます" />
+          </div>
+        </section>
+
+        {/* 7. 上乗せ料金の特集（赤は使わない。検索より目立たせない） */}
+        <section className="mt-10 rounded-2xl border border-gray-300 bg-white p-5 md:p-6" aria-labelledby="home-feature">
+          <p className="text-sm font-bold text-gray-600 md:text-base">特集　{OTC_SIMILAR_META.effectiveLabel}から</p>
+          <h2 id="home-feature" className="mt-1 text-xl font-bold leading-snug md:text-2xl">
+            病院の薬の「上乗せ料金」を調べる
+          </h2>
+          <p className="mt-2 text-base text-gray-700">
+            市販薬と同じ成分の処方薬（{OTC_SIMILAR_META.ingredientCount}成分）は、薬代の4分の1を別に払うようになります。お薬手帳を撮るだけで、対象の薬といくら増えるかがわかります。
+          </p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <Link href="/otc-similar/" className="btn-primary min-h-[52px] px-6 text-lg">
+              上乗せ料金を調べる
+            </Link>
+            <Link href="/otc-similar/all/" className="btn-outline min-h-[52px] px-6 text-lg">
+              対象の{OTC_SIMILAR_META.ingredientCount}成分を見る
+            </Link>
+          </div>
+        </section>
+
+        {/* 8. よく調べられている薬（成長エージェントが毎週選ぶ） */}
+        {featured.length > 0 ? (
+          <section className="mt-10" aria-labelledby="home-featured">
+            <h2 id="home-featured" className="text-[22px] font-bold md:text-2xl">
+              よく調べられている薬
+            </h2>
+            <p className="mt-2 text-base text-gray-700">最近、検索で調べられることが多い薬です。</p>
+            <MedicineLinks list={featured} />
+          </section>
+        ) : null}
+
+        {/* 今日の薬（日替わり。検索エンジンがトップから毎日違う薬ページを見つけられるように残す） */}
+        {todays.length > 0 ? (
+          <section className="mt-10" aria-labelledby="home-todays">
+            <h2 id="home-todays" className="text-[22px] font-bold md:text-2xl">
+              今日の薬
+            </h2>
+            <p className="mt-2 text-base text-gray-700">毎日入れ替わります。見かけたことのある薬があれば、成分を見てみてください。</p>
+            <MedicineLinks list={todays} />
+          </section>
+        ) : null}
+
+        {/* 9. お役立ち情報（カードを並べず、線で区切った一覧にする） */}
+        <section className="mt-10" aria-labelledby="home-more">
+          <h2 id="home-more" className="text-[22px] font-bold md:text-2xl">
+            お役立ち情報
+          </h2>
+          <ul className="mt-4 grid grid-cols-1 gap-x-6 md:grid-cols-2">
+            {MORE_LINKS.map((l) => (
+              <li key={l.href} className="border-b border-gray-200">
+                <Link href={l.href} className="flex min-h-[64px] items-center justify-between gap-3 py-3 hover:text-brand">
+                  <span className="block">
+                    <span className="block text-lg font-bold text-brand">{l.title}</span>
+                    <span className="block text-base text-gray-700">{l.note}</span>
+                  </span>
+                  <span className="shrink-0 text-xl text-brand" aria-hidden="true">
+                    ›
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
 
-        {/* よく調べられている薬（成長エージェントが毎週選ぶ） */}
-        {featured.length > 0 ? (
-          <section className="mt-12">
-            <h2 className="text-xl font-bold md:text-2xl">よく調べられている薬</h2>
-            <p className="mt-2 text-sm text-gray-600 md:text-base">最近、検索で調べられることが多い薬です。</p>
-            <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
-              {featured.map((m) => (
-                <li key={m.id}>
-                  <Link href={`/medicines/${m.slug}/`} className="flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-2 hover:border-brand">
-                    <span className="min-w-0">
-                      <span className="block text-base text-brand-ink">{m.name}</span>
-                      <span className="block text-xs text-gray-500">{m.maker}</span>
-                    </span>
-                    <span className="shrink-0 text-gray-400" aria-hidden="true">›</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {/* 今日の薬（日替わり） */}
-        {todays.length > 0 ? (
-          <section className="mt-12">
-            <h2 className="text-xl font-bold md:text-2xl">今日の薬</h2>
-            <p className="mt-2 text-sm text-gray-600 md:text-base">毎日入れ替わります。見かけたことのある薬があれば、成分を見てみてください。</p>
-            <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
-              {todays.map((m) => (
-                <li key={m.id}>
-                  <Link href={`/medicines/${m.slug}/`} className="flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-2 hover:border-brand">
-                    <span className="min-w-0">
-                      <span className="block text-base text-brand-ink">{m.name}</span>
-                      <span className="block text-xs text-gray-500">{m.maker}</span>
-                    </span>
-                    <span className="shrink-0 text-gray-400" aria-hidden="true">›</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {/* 信頼 */}
-        <section className="mt-12 rounded-2xl bg-gray-100 p-5 text-sm text-gray-600 md:text-base">
-          <p>
+        {/* 10. サイトについて・出典 */}
+        <section className="mt-10 rounded-2xl bg-gray-100 p-5 text-base text-gray-700" aria-labelledby="home-about">
+          <h2 id="home-about" className="text-lg font-bold text-brand-ink">
+            このサイトについて
+          </h2>
+          <p className="mt-2">
             当サイトは個人が運営する無料の情報サイトです。広告や企業からの依頼で製品をすすめることはありません。
             情報はPMDA（医薬品医療機器総合機構）と厚生労働省の公開資料をもとに整理しています。
             薬を使う前には添付文書（箱に入っている説明書）を確認し、薬剤師や登録販売者に相談してください。

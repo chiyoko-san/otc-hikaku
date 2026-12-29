@@ -5,14 +5,19 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { FontSizeButton } from '@/components/AssistBar';
 
+// 2026-12-30 UI・UX改善の試し版: 主なメニューを「探し方」の5つに整理。
+// 被害報告は主なメニューと分けて置く（PC は右端の小さめのリンク、スマホはメニューの下の段）。
 const NAV_ITEMS = [
-  { href: '/switch/', label: '処方薬から探す' },
   { href: '/medicines/', label: '薬を探す' },
-  { href: '/symptoms/', label: '症状から選ぶ' },
-  { href: '/ingredients/', label: '成分辞典' },
-  { href: '/columns/', label: 'コラム' },
-  { href: '/damage-reports/submit/', label: '被害報告する' },
-  { href: '/damage-reports/', label: '被害を見る' },
+  { href: '/symptoms/', label: '症状から探す' },
+  { href: '/switch/', label: '処方薬から探す' },
+  { href: '/ingredients/', label: '成分を調べる' },
+  { href: '/columns/', label: 'お役立ち情報' },
+];
+
+const REPORT_ITEMS = [
+  { href: '/damage-reports/', label: '被害報告を見る' },
+  { href: '/damage-reports/submit/', label: '被害を報告する' },
 ];
 
 export function Header() {
@@ -53,11 +58,17 @@ export function Header() {
               <Link
                 key={n.href}
                 href={n.href}
-                className="whitespace-nowrap rounded px-3 py-1.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+                className="whitespace-nowrap rounded px-3 py-2 text-base font-bold text-white transition hover:bg-white/10"
               >
                 {n.label}
               </Link>
             ))}
+            <Link
+              href="/damage-reports/"
+              className="ml-3 whitespace-nowrap border-l border-white/30 pl-4 text-sm text-white/80 underline underline-offset-4 hover:text-white"
+            >
+              被害報告
+            </Link>
           </nav>
 
           {/* 右側: 文字サイズ + (スマホ)メニュー */}
@@ -160,7 +171,7 @@ export function Header() {
                 <li key={n.href}>
                   <Link
                     href={n.href}
-                    className="flex min-h-[52px] items-center justify-between rounded-lg px-4 py-3 text-lg text-brand-ink hover:bg-brand-light"
+                    className="flex min-h-[52px] items-center justify-between rounded-lg px-4 py-3 text-lg font-bold text-brand-ink hover:bg-brand-light"
                     onClick={() => setOpen(false)}
                   >
                     <span>{n.label}</span>
@@ -169,6 +180,24 @@ export function Header() {
                 </li>
               ))}
             </ul>
+
+            <div className="border-t border-gray-200 px-3 py-2">
+              <p className="px-4 pt-2 text-sm font-bold text-gray-600">被害報告</p>
+              <ul>
+                {REPORT_ITEMS.map((n) => (
+                  <li key={n.href}>
+                    <Link
+                      href={n.href}
+                      className="flex min-h-[48px] items-center justify-between rounded-lg px-4 py-2 text-base text-brand-ink hover:bg-brand-light"
+                      onClick={() => setOpen(false)}
+                    >
+                      <span>{n.label}</span>
+                      <span className="text-gray-400">›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <div className="border-t border-gray-200 p-5">
               <Link

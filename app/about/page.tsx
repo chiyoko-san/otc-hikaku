@@ -43,7 +43,7 @@ export default function AboutPage() {
             <li><strong>成分ベースの比較</strong>:「商品名」ではなく「成分」から検索・比較できます。</li>
             <li><strong>リスク区分の明示</strong>:第1類〜第3類の区分と薬剤師相談の要否を明確に表示。</li>
             <li><strong>被害報告の共有</strong>:利用者から寄せられた副作用・トラブル情報を可視化。</li>
-            <li><strong>症状アキネーター</strong>:対話形式で症状に合った成分を見つけられます。</li>
+            <li><strong>質問に答えて薬を探す</strong>:対話形式で症状に合った成分を見つけられます。</li>
           </ul>
         </section>
 
