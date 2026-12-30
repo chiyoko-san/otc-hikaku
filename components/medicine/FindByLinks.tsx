@@ -24,17 +24,17 @@ const LINKS = [
  */
 export function FindByLinks() {
   return (
-    <div className="mx-auto grid grid-cols-1 max-w-3xl gap-3 text-left sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
       {LINKS.map((l) => (
         <Link
           key={l.href}
           href={l.href}
-          className="rounded-lg border border-gray-200 p-4 transition hover:border-brand"
+          className="flex min-h-[56px] flex-col justify-center rounded-xl border border-gray-300 p-4 transition hover:border-brand hover:bg-brand-light"
         >
-          <span className="mb-1 block text-sm font-bold text-brand-dark">
+          <span className="mb-1 block text-lg font-bold text-brand">
             {l.title}
           </span>
-          <span className="block text-xs leading-relaxed text-gray-600">
+          <span className="block text-sm leading-relaxed text-gray-700">
             {l.desc}
           </span>
         </Link>
