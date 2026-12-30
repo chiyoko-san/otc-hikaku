@@ -13,7 +13,8 @@ type IndexItem = {
   r: number; // risk (1/2/2.5/3/0=不明/-1=機能性/-2=医薬部外品)
   d: number; // drowsy 0/1
   g: string[]; // symptom tags
-  i: string[]; // ingredients
+  i: string[]; // ingredients(先頭3つまで)
+  ic?: number; // 成分の総数
 };
 
 type CategoryOption = { id: string; label: string; count: number };
@@ -50,7 +51,7 @@ function riskLabel(r: number): string {
   if (r === 2) return '第2類';
   if (r === 2.5) return '指定第2類';
   if (r === 3) return '第3類';
-  return '不明';
+  return '区分未確認';
 }
 
 function riskBadgeClass(r: number): string {
@@ -64,15 +65,9 @@ function riskBadgeClass(r: number): string {
   return 'risk-none';
 }
 
-function spineClass(r: number): string {
-  if (r === -1) return 'spine-functional';
-  if (r === -2) return 'spine-quasi';
-  if (r === -3) return 'spine-dquasi';
-  if (r === 1) return 'spine-1';
-  if (r === 2) return 'spine-2';
-  if (r === 2.5) return 'spine-2-5';
-  if (r === 3) return 'spine-3';
-  return 'spine-none';
+/** メーカー名の前後に付いた取り込み時のごみ（先頭の「／」、末尾の「HTML」）を表示のときだけ落とす */
+function cleanMaker(m: string): string {
+  return (m || '').replace(/^[／/]\s*/, '').replace(/\s*HTML$/, '').trim();
 }
 
 /** ひらがな→カタカナ・全角英数→半角・小文字化して比較用に正規化 */
@@ -90,8 +85,37 @@ const PAGE_SIZE = 24;
 
 /** 絞り込みパネルで使う共通のセレクト */
 const SELECT_CLASS =
-  'w-full appearance-none rounded-lg border border-gray-300 bg-white px-3 py-2.5 ' +
-  'text-sm text-brand-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand';
+  'w-full min-h-[52px] rounded-xl border border-gray-400 bg-white px-3 py-2 ' +
+  'text-lg text-brand-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30';
+
+/** しぼり込みの見出し(小さい灰色をやめ、本文と同じ大きさで) */
+const LABEL_CLASS = 'mb-2 block text-base font-bold text-brand-ink';
+
+/** 選ぶ／外すのボタン(区分・眠気)。44px以上、選択中は濃い緑＋チェック */
+function toggleClass(on: boolean): string {
+  return (
+    'inline-flex min-h-[48px] items-center gap-1 rounded-xl border px-3 py-2 text-base font-bold transition ' +
+    (on
+      ? 'border-brand-dark bg-brand-dark text-white'
+      : 'border-gray-400 bg-white text-brand-ink hover:border-brand hover:bg-brand-light')
+  );
+}
+
+function Check() {
+  return (
+    <svg aria-hidden="true" className="h-5 w-5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+function Cross({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
 
 /**
  * 一覧ページの絞り込みブラウザ。
@@ -109,12 +133,19 @@ const SELECT_CLASS =
  *   代わりに、パネルを通り過ぎたら高さ約56pxの「条件バー」を固定表示する。
  *   条件はチップで表示し、✕ で個別に外せる。全面的に変えたいときは
  *   「条件を変更」でパネルまでスクロールして戻る。
+ *
+ * 【2026-12-30 UI・UX改善（指示書⑦）】
+ *   ・しぼり込みは全部はじめから見せる(「詳しく絞り込む」の折りたたみをやめた)。字とボタンを大きく。
+ *   ・結果の上に「件数」と「しぼり込み中の条件(✕で外せる)」を常に出す。
+ *   ・結果のカードは 商品名／区分／使いみち／主な成分／メーカー を同じ位置に並べる。
+ *     色は区分のバッジだけ(左の色帯・紫の「眠気あり」・#タグをやめた)。
+ *   ・並び順の「おすすめ順」は「標準」に(特定の薬をすすめているように読めるため)。
  */
 export function MedicineBrowser({
   categories,
   children,
   restrictTo,
-  placeholder = '商品名・成分名で検索',
+  placeholder = '薬の名前・成分名',
   showResultsWithoutQuery = false,
 }: {
   categories: CategoryOption[];
@@ -135,7 +166,6 @@ export function MedicineBrowser({
   const [symptom, setSymptom] = useState('');
   const [sort, setSort] = useState<SortKey>('rec');
   const [visible, setVisible] = useState(PAGE_SIZE);
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [barVisible, setBarVisible] = useState(false);
   const trackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -199,8 +229,6 @@ export function MedicineBrowser({
 
   // 結果一覧を表示するか
   const isFiltering = showResultsWithoutQuery || hasCondition;
-
-  const advancedCount = risks.length + (noDrowsy ? 1 : 0);
 
   // 症状タグの候補(データから頻度順に集計)
   const symptomOptions = useMemo(() => {
@@ -308,7 +336,7 @@ export function MedicineBrowser({
     if (noDrowsy)
       list.push({
         key: 'drowsy',
-        label: '眠気成分なし',
+        label: '眠くなる成分なし',
         remove: () => setNoDrowsy(false),
       });
     return list;
@@ -318,68 +346,47 @@ export function MedicineBrowser({
 
   return (
     <>
-      {/* ===== 検索・フィルタパネル ===== */}
-      {/* 追従させない。展開時に縦へ伸びるため、追従させると結果一覧を覆ってしまう */}
+      {/* ===== 検索・しぼり込みパネル ===== */}
+      {/* 追従させない。縦に長いので、追従させると結果一覧を覆ってしまう */}
       <section
         ref={panelRef}
-        className="scroll-mt-20 rounded-2xl border border-gray-200 bg-white p-5 md:p-7"
+        className="scroll-mt-20 rounded-2xl border border-gray-300 bg-white p-4 sm:p-5 md:p-7"
       >
         {/* キーワード検索 */}
-        <div className="relative">
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={placeholder}
-            aria-label="市販薬を検索"
-            className="w-full rounded-xl border border-gray-300 bg-white py-4 pl-12 pr-4 text-base text-brand-ink placeholder:text-gray-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
-          />
-        </div>
-
-        {/* 分類・悩み/症状 */}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold tracking-wide text-gray-500">
-              分類
-            </span>
-            <select
-              value={cat}
-              onChange={(e) => {
-                setCat(e.target.value);
-                trackEvent('explorer_filter', {
-                  type: 'cat',
-                  value: e.target.value,
-                });
-              }}
-              aria-label="分類で絞り込み"
-              className={SELECT_CLASS}
+        <label className="block">
+          <span className={LABEL_CLASS}>名前・成分で探す</span>
+          <span className="relative block">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 text-brand"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
             >
-              <option value="">すべての分類</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}({c.count})
-                </option>
-              ))}
-            </select>
-          </label>
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={placeholder}
+              aria-label="市販薬を検索"
+              className="h-14 w-full rounded-xl border-2 border-brand bg-white pl-12 pr-4 text-lg text-brand-ink placeholder:text-gray-500 focus:outline-none focus:ring-4 focus:ring-brand/20"
+            />
+          </span>
+          <span className="mt-1.5 block text-sm text-gray-600">
+            例：バファリン、ロキソプロフェン。入力すると、すぐ下に結果が出ます。
+          </span>
+        </label>
 
+        {/* 症状・薬の種類 */}
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold tracking-wide text-gray-500">
-              悩み・症状
-            </span>
+            <span className={LABEL_CLASS}>症状でしぼる</span>
             <select
               value={symptom}
               onChange={(e) => {
@@ -395,159 +402,104 @@ export function MedicineBrowser({
               <option value="">すべての症状</option>
               {symptomOptions.map(([t, n]) => (
                 <option key={t} value={t}>
-                  {t}({n})
+                  {t}（{n.toLocaleString()}品）
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className={LABEL_CLASS}>薬の種類でしぼる</span>
+            <select
+              value={cat}
+              onChange={(e) => {
+                setCat(e.target.value);
+                trackEvent('explorer_filter', {
+                  type: 'cat',
+                  value: e.target.value,
+                });
+              }}
+              aria-label="分類で絞り込み"
+              className={SELECT_CLASS}
+            >
+              <option value="">すべての種類</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}（{c.count.toLocaleString()}品）
                 </option>
               ))}
             </select>
           </label>
         </div>
 
-        {/* 詳しく絞り込む(普段は閉じておく) */}
-        <div className="mt-4 border-t border-gray-100 pt-3">
-          <button
-            type="button"
-            onClick={() => setShowAdvanced((v) => !v)}
-            aria-expanded={showAdvanced}
-            className="flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-brand-dark"
-          >
-            <svg
-              aria-hidden="true"
-              className={`h-4 w-4 transition-transform ${
-                showAdvanced ? 'rotate-90' : ''
-              }`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <path d="m9 6 6 6-6 6" />
-            </svg>
-            詳しく絞り込む
-            {advancedCount > 0 && (
-              <span className="ml-1 rounded-full bg-brand-dark px-2 py-0.5 text-xs font-semibold text-white">
-                {advancedCount}
-              </span>
-            )}
-          </button>
-
-          {showAdvanced && (
-            <div className="mt-4 space-y-4">
-              <div>
-                <span className="mb-2 block text-xs font-semibold tracking-wide text-gray-500">
-                  リスク区分
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {RISK_FILTERS.map((rf) => (
-                    <button
-                      key={rf.value}
-                      type="button"
-                      onClick={() => toggleRisk(rf.value)}
-                      aria-pressed={risks.includes(rf.value)}
-                      className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-                        risks.includes(rf.value)
-                          ? 'border-brand-dark bg-brand-dark text-white'
-                          : 'border-gray-300 bg-white text-gray-600 hover:border-brand hover:text-brand-dark'
-                      }`}
-                    >
-                      {rf.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="mb-2 block text-xs font-semibold tracking-wide text-gray-500">
-                  その他の条件
-                </span>
+        {/* リスク区分(いくつでも選べる) */}
+        <div className="mt-5" role="group" aria-label="リスク区分で絞り込み">
+          <span className={LABEL_CLASS}>
+            リスク区分でしぼる
+            <span className="ml-2 text-sm font-normal text-gray-600">いくつでも選べます</span>
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {RISK_FILTERS.map((rf) => {
+              const on = risks.includes(rf.value);
+              return (
                 <button
+                  key={rf.value}
                   type="button"
-                  onClick={() => {
-                    setNoDrowsy((v) => !v);
-                    trackEvent('explorer_filter', {
-                      type: 'no_drowsy',
-                      value: String(!noDrowsy),
-                    });
-                  }}
-                  aria-pressed={noDrowsy}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-                    noDrowsy
-                      ? 'border-brand-dark bg-brand-dark text-white'
-                      : 'border-gray-300 bg-white text-gray-600 hover:border-brand hover:text-brand-dark'
-                  }`}
+                  onClick={() => toggleRisk(rf.value)}
+                  aria-pressed={on}
+                  className={toggleClass(on)}
                 >
-                  眠気成分なし
+                  {on && <Check />}
+                  {rf.label}
                 </button>
-              </div>
-            </div>
-          )}
+              );
+            })}
+          </div>
         </div>
 
-        {/* 並び替え・条件クリア(条件入力中のみ) */}
-        {hasCondition && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-3">
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              aria-label="並び替え"
-              className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-brand-ink focus:border-brand focus:outline-none"
-            >
-              <option value="rec">おすすめ順</option>
-              <option value="name">名前順</option>
-              <option value="risk-asc">リスクが低い順</option>
-              <option value="risk-desc">リスクが高い順</option>
-            </select>
-            <button
-              type="button"
-              onClick={clearAll}
-              className="ml-auto text-sm font-medium text-gray-500 underline underline-offset-2 hover:text-brand-dark"
-            >
-              条件をクリア
-            </button>
-          </div>
-        )}
+        {/* 眠くなる成分 */}
+        <div className="mt-5">
+          <span className={LABEL_CLASS}>眠くなる成分</span>
+          <button
+            type="button"
+            onClick={() => {
+              setNoDrowsy((v) => !v);
+              trackEvent('explorer_filter', {
+                type: 'no_drowsy',
+                value: String(!noDrowsy),
+              });
+            }}
+            aria-pressed={noDrowsy}
+            className={toggleClass(noDrowsy)}
+          >
+            {noDrowsy && <Check />}
+            入っていない薬だけ
+          </button>
+        </div>
       </section>
 
       {/* パネル通過の検知点。条件バーの出し入れに使う */}
       <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
 
-      <div className="mb-10" />
+      <div className="mb-8" />
 
       {/* ===== 条件バー(スクロール時のみ固定表示) ===== */}
       {/* position:fixed なのでレイアウトを押し下げない = 高さが変わっても表示が跳ねない */}
       {showBar && (
-        <div className="fixed inset-x-0 top-16 z-30 border-b border-gray-200 bg-white/95 shadow-sm backdrop-blur">
-          <div className="container-wide flex items-center gap-3 py-2.5">
-            <span className="hidden flex-shrink-0 text-sm font-bold text-brand-ink sm:inline">
+        <div className="fixed inset-x-0 top-16 z-30 border-b border-gray-300 bg-white/95 shadow-sm backdrop-blur">
+          <div className="container-wide flex items-center gap-3 py-2">
+            <span className="flex-shrink-0 text-base font-bold text-brand-ink">
               {filtered.length.toLocaleString()}
-              <span className="text-xs font-semibold">件</span>
+              <span className="text-sm">件</span>
             </span>
 
             <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
               {conditionChips.map((chip) => (
                 <span
                   key={chip.key}
-                  className="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-brand-light py-1 pl-3 pr-1.5 text-xs font-semibold text-brand-deep"
+                  className="inline-flex flex-shrink-0 items-center rounded-full bg-brand-light px-3 py-1.5 text-sm font-bold text-brand-deep"
                 >
                   {chip.label}
-                  <button
-                    type="button"
-                    onClick={chip.remove}
-                    aria-label={`${chip.label}の条件を外す`}
-                    className="rounded-full p-0.5 text-brand-deep/70 transition hover:bg-white hover:text-brand-deep focus:outline-none focus:ring-1 focus:ring-brand"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    >
-                      <path d="M18 6 6 18M6 6l12 12" />
-                    </svg>
-                  </button>
                 </span>
               ))}
             </div>
@@ -555,20 +507,9 @@ export function MedicineBrowser({
             <button
               type="button"
               onClick={scrollToPanel}
-              className="flex flex-shrink-0 items-center gap-1 rounded-full border border-gray-300 px-3.5 py-1.5 text-xs font-semibold text-gray-600 transition hover:border-brand hover:text-brand-dark"
+              className="flex min-h-[44px] flex-shrink-0 items-center rounded-xl border border-gray-400 bg-white px-3 text-sm font-bold text-brand-ink hover:border-brand"
             >
-              条件を変更
-              <svg
-                aria-hidden="true"
-                className="h-3.5 w-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="m18 15-6-6-6 6" />
-              </svg>
+              条件を変える
             </button>
           </div>
         </div>
@@ -578,105 +519,150 @@ export function MedicineBrowser({
       {isFiltering && (
         <section aria-live="polite">
           {loadError && (
-            <p className="text-sm text-gray-600">
+            <p className="text-base text-gray-700">
               検索データの読み込みに失敗しました。ページを再読み込みしてお試しください。
             </p>
           )}
           {!loadError && !items && (
-            <p className="text-sm text-gray-500">検索データを読み込み中…</p>
+            <p className="text-base text-gray-600">検索データを読み込み中…</p>
           )}
 
           {items && (
             <>
-              {/* 見出しは条件入力中のみ(未入力時は呼び出し側の見出しを使う) */}
+              {/* 件数と、しぼり込み中の条件(条件入力中のみ。未入力時は呼び出し側の見出しを使う) */}
               {hasCondition && (
-                <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h2 className="text-2xl font-extrabold tracking-tight text-brand-ink">
-                    検索結果{' '}
-                    <span className="text-brand-dark">{filtered.length}</span>
-                    <span className="text-base font-bold">件</span>
-                  </h2>
-                  <p className="text-sm text-gray-500">
-                    {[
-                      q.trim() && `「${q.trim()}」`,
-                      catLabel,
-                      symptom,
-                      ...risks.map((r) => riskLabel(r)),
-                      noDrowsy && '眠気成分なし',
-                    ]
-                      .filter(Boolean)
-                      .join(' × ')}
-                  </p>
+                <div className="mb-4 rounded-2xl border border-gray-300 bg-white p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <h2 className="text-xl font-bold text-brand-ink">
+                      検索結果{' '}
+                      <span className="text-3xl font-extrabold text-brand-dark">
+                        {filtered.length.toLocaleString()}
+                      </span>
+                      <span className="ml-0.5 text-lg">件</span>
+                    </h2>
+                    <label className="flex items-center gap-2 text-base text-brand-ink">
+                      <span className="font-bold">並び順</span>
+                      <select
+                        value={sort}
+                        onChange={(e) => setSort(e.target.value as SortKey)}
+                        aria-label="並び替え"
+                        className="min-h-[44px] rounded-xl border border-gray-400 bg-white px-2 text-base text-brand-ink focus:border-brand focus:outline-none"
+                      >
+                        <option value="rec">標準</option>
+                        <option value="name">名前順</option>
+                        <option value="risk-asc">リスク区分が低い順</option>
+                        <option value="risk-desc">リスク区分が高い順</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="mt-3 border-t border-gray-200 pt-3">
+                    <p className="mb-2 text-sm font-bold text-gray-700">
+                      しぼり込み中の条件（✕ で外せます）
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {conditionChips.map((chip) => (
+                        <button
+                          key={chip.key}
+                          type="button"
+                          onClick={chip.remove}
+                          aria-label={`${chip.label}の条件を外す`}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-brand bg-brand-light py-1 pl-4 pr-3 text-base font-bold text-brand-deep hover:bg-white"
+                        >
+                          {chip.label}
+                          <Cross />
+                        </button>
+                      ))}
+                      {conditionChips.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={clearAll}
+                          className="min-h-[44px] px-2 text-base font-bold text-brand underline underline-offset-4"
+                        >
+                          すべて外す
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 
               {filtered.length === 0 && (
-                <div className="card p-8 text-center">
-                  <p className="mb-2 font-bold text-brand-ink">
-                    該当する薬が見つかりませんでした
+                <div className="card-static p-6 text-center">
+                  <p className="mb-2 text-lg font-bold text-brand-ink">
+                    当てはまる薬が見つかりませんでした
                   </p>
-                  <p className="text-sm text-gray-500">
-                    キーワードを短くするか、フィルタを外してお試しください。
+                  <p className="text-base text-gray-700">
+                    名前を短くするか、上の条件を ✕ で外してお試しください。
                   </p>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {filtered.slice(0, visible).map((it) => (
-                  <Link
-                    key={it.s}
-                    href={`/medicines/${it.s}/`}
-                    className={`card block p-4 ${spineClass(it.r)}`}
-                  >
-                    <div className="mb-1.5 flex items-start justify-between gap-2">
-                      <span className="text-base font-bold leading-tight text-brand-ink">
-                        {it.n}
-                      </span>
-                      <span className="flex flex-shrink-0 items-center gap-1">
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {filtered.slice(0, visible).map((it) => {
+                  const maker = cleanMaker(it.m);
+                  const more = (it.ic || 0) - it.i.length;
+                  return (
+                    <li key={it.s} className="min-w-0">
+                      <Link href={`/medicines/${it.s}/`} className="card flex h-full flex-col p-4">
+                        {/* 1段目: 商品名(左)と区分(右上)。どのカードでも同じ位置 */}
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="min-w-0 break-words text-lg font-bold leading-snug text-brand-ink">
+                            {it.n}
+                          </h3>
+                          <span className={`flex-none ${riskBadgeClass(it.r)}`}>{riskLabel(it.r)}</span>
+                        </div>
+
+                        {/* 2段目: 使いみち・主な成分・メーカー。無い項目も行は残して位置をそろえる */}
+                        <dl className="mt-3 space-y-1.5 text-base leading-snug">
+                          <div className="flex gap-2">
+                            <dt className="w-[4.5em] flex-none text-sm leading-6 text-gray-600">使いみち</dt>
+                            <dd className="min-w-0 flex-1 text-gray-900">
+                              {it.g.length > 0 ? it.g.slice(0, 3).join('・') : '製品ページで確認できます'}
+                            </dd>
+                          </div>
+                          <div className="flex gap-2">
+                            <dt className="w-[4.5em] flex-none text-sm leading-6 text-gray-600">主な成分</dt>
+                            <dd className="min-w-0 flex-1 break-words text-gray-900">
+                              {it.i.length > 0
+                                ? it.i.join('、') + (more > 0 ? ` ほか${more}成分` : '')
+                                : '製品ページで確認できます'}
+                            </dd>
+                          </div>
+                          <div className="flex gap-2">
+                            <dt className="w-[4.5em] flex-none text-sm leading-6 text-gray-600">メーカー</dt>
+                            <dd className="min-w-0 flex-1 text-gray-900">{maker || '—'}</dd>
+                          </div>
+                        </dl>
+
+                        {/* 注意: 眠くなる成分(赤は注意にだけ使う) */}
                         {it.d === 1 && (
-                          <span className="whitespace-nowrap rounded bg-purple-100 px-1.5 py-0.5 text-xs font-semibold text-purple-800">
-                            眠気あり
-                          </span>
+                          <p className="mt-3 flex items-center gap-1.5 text-base font-bold text-alert">
+                            <svg aria-hidden="true" className="h-5 w-5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M12 3 2 20h20L12 3z" />
+                              <path d="M12 10v4M12 17.5v.01" />
+                            </svg>
+                            眠くなる成分が入っています
+                          </p>
                         )}
-                        <span className={riskBadgeClass(it.r)}>
-                          {riskLabel(it.r)}
+
+                        <span className="mt-auto pt-3 text-base font-bold text-brand">
+                          成分・注意を見る ›
                         </span>
-                      </span>
-                    </div>
-                    {(it.m || it.sl) && (
-                      <div className="mb-1.5 text-xs text-gray-500">
-                        {it.m}
-                        {it.sl && (
-                          <span className={it.m ? 'ml-2' : ''}>
-                            発売元 {it.sl}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {it.g.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {it.g.slice(0, 4).map((t) => (
-                          <span
-                            key={t}
-                            className="rounded-full bg-brand-light px-2 py-0.5 text-xs font-medium text-brand-deep"
-                          >
-                            #{t}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </Link>
-                ))}
-              </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
 
               {filtered.length > visible && (
                 <div className="mt-6 text-center">
                   <button
                     type="button"
                     onClick={() => setVisible((v) => v + PAGE_SIZE)}
-                    className="btn-primary px-8 py-3"
+                    className="btn-primary min-h-[52px] px-8 py-3 text-lg"
                   >
-                    さらに表示(残り{filtered.length - visible}件)
+                    続きを見る（残り{(filtered.length - visible).toLocaleString()}件）
                   </button>
                 </div>
               )}

@@ -28,6 +28,7 @@ export async function GET() {
     i: (m.ings || [])
       .slice(0, 3)
       .map((x) => x.replace(/[(（][^)）]*[)）]/g, '').trim()),
+    ic: (m.ings || []).length,
   }));
 
   return NextResponse.json(
