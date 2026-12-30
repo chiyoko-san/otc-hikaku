@@ -2,7 +2,12 @@ name: Auto Generate Column
 
 on:
   schedule:
-    - cron: "0 12 * * 2,5"   # 火・金 21:00 JST（UTC 12:00）。2026-12-27 毎日から変更（10/24 の決定を反映）
+    # 火・金 21:00 JST（UTC 12:00）。2026-12-27 毎日から変更（10/24 の決定を反映）
+    # 2026-12-30: 火曜と金曜を別の行に分けた。GitHub の定時は数時間遅れることがあり、
+    #   実行した時刻の曜日で決めると火曜の分が水曜扱いになる（12/29 の分が 12/30 4:39 に動いた）。
+    #   どちらの行で起動したかで、追加テーマ（火）か処方薬名のテーマ（金）かを決める。
+    - cron: "0 12 * * 2"
+    - cron: "0 12 * * 5"
   workflow_dispatch:
     inputs:
       theme:
@@ -38,6 +43,8 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SUPABASE_URL:      ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY:      ${{ secrets.SUPABASE_KEY }}
+          # 火曜の行で起動したときだけ extra（追加テーマを先に使う）。金曜の行は switch。手動は空（実行日の曜日で決める）
+          COLUMN_SLOT: ${{ github.event.schedule == '0 12 * * 2' && 'extra' || (github.event.schedule == '0 12 * * 5' && 'switch' || '') }}
         run: |
           ARGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
