@@ -74,16 +74,17 @@ export function NoticeBar() {
   return (
     <Link
       href="/otc-similar/"
-      className="block bg-alert-light print:hidden"
+      className="block border-b border-brand/15 bg-brand-light print:hidden"
       aria-label="2027年3月から始まる病院の薬の上乗せ料金について調べる"
     >
-      <div className="mx-auto flex min-h-[48px] max-w-5xl items-center justify-between gap-3 px-5 py-2 md:px-6">
-        <p className="text-sm font-bold leading-snug text-alert md:text-base">
-          <span className="mr-2 inline-block rounded bg-alert px-1.5 py-0.5 text-xs text-white">2027年3月</span>
-          病院の薬の一部に「上乗せ料金」が始まります
+      {/* 2026-12-30 UI・UX改善④: 赤は注意にだけ使うので、お知らせの帯は薄い緑に。スマホでも1行に収める */}
+      <div className="mx-auto flex min-h-[44px] max-w-5xl items-center justify-between gap-3 px-5 py-1.5 md:px-6">
+        <p className="min-w-0 text-sm leading-snug text-brand-deep md:text-base">
+          <span className="sm:hidden">2027年3月〜 病院の薬に「上乗せ料金」</span>
+          <span className="hidden sm:inline">2027年3月から、病院の薬の一部に「上乗せ料金」が始まります</span>
         </p>
-        <span className="shrink-0 text-sm font-bold text-alert md:text-base">
-          調べる ›
+        <span className="shrink-0 text-sm font-bold text-brand underline underline-offset-4 md:text-base">
+          くわしく ›
         </span>
       </div>
     </Link>
