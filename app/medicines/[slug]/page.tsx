@@ -305,47 +305,112 @@ export default async function MedicineDetailPage({ params }: Props) {
 
         {/* タイトル */}
         <header className="mb-6">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className={riskClass(med.risk, med.itype)}>
-              {riskLabel(med.risk, med.itype)}
-            </span>
-            <Link
-              href={`/categories/${med.cat}/`}
-              className="pill-muted hover:bg-brand-light hover:text-brand-deep"
-            >
-              {getCategoryLabel(med.cat)}
-            </Link>
-            {isDrowsyMedicine(med) && (
-              <span className="rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">
-                眠気あり・運転不可
-              </span>
-            )}
-          </div>
-          <h1 className="mb-2 text-3xl font-bold leading-tight md:text-4xl">
-            {med.name}
-          </h1>
-          {riskDescription(med.risk, med.itype) && (
-            <p className="mb-2 text-base text-gray-700">
-              {riskLabel(med.risk, med.itype)}とは：{riskDescription(med.risk, med.itype)}
-            </p>
-          )}
+          <h1 className="text-3xl font-bold leading-tight md:text-4xl">{med.name}</h1>
+        </header>
 
-          {/* 製造販売元 / 発売元 */}
-          <dl className="space-y-0.5 text-base">
+        {/* この薬のまとめ（2026-12-30 UI・UX改善⑦）
+            一覧のカードと同じ順（区分 → 使いみち → 主な成分 → メーカー）で、比べるときに見る項目を同じ位置に置く */}
+        <section className="mb-8 rounded-2xl border border-gray-300 bg-white p-4 sm:p-5" aria-labelledby="summary-h">
+          <h2 id="summary-h" className="mb-3 text-lg font-bold text-brand-ink">この薬のまとめ</h2>
+          <dl className="divide-y divide-gray-200 text-base leading-relaxed">
+            <div className="flex gap-3 py-2.5">
+              <dt className="w-[5.5em] flex-none text-gray-600">リスク区分</dt>
+              <dd className="min-w-0 flex-1">
+                <span className={riskClass(med.risk, med.itype)}>{riskLabel(med.risk, med.itype)}</span>
+                {riskDescription(med.risk, med.itype) && (
+                  <span className="mt-1 block text-gray-800">{riskDescription(med.risk, med.itype)}</span>
+                )}
+              </dd>
+            </div>
+            <div className="flex gap-3 py-2.5">
+              <dt className="w-[5.5em] flex-none text-gray-600">使いみち</dt>
+              <dd className="min-w-0 flex-1 text-gray-900">
+                {med.symptoms && med.symptoms.length > 0 ? med.symptoms.join('・') : getCategoryLabel(med.cat)}
+              </dd>
+            </div>
+            {normIngs.length > 0 && (
+              <div className="flex gap-3 py-2.5">
+                <dt className="w-[5.5em] flex-none text-gray-600">主な成分</dt>
+                <dd className="min-w-0 flex-1 break-words text-gray-900">
+                  {normIngs.slice(0, 3).join('、')}
+                  {normIngs.length > 3 && ` ほか${normIngs.length - 3}成分`}
+                </dd>
+              </div>
+            )}
             {med.maker && (
-              <div className="flex flex-wrap gap-x-2">
-                <dt className="text-gray-500">製造販売元</dt>
-                <dd className="text-gray-700">{med.maker}</dd>
+              <div className="flex gap-3 py-2.5">
+                <dt className="w-[5.5em] flex-none text-gray-600">製造販売元</dt>
+                <dd className="min-w-0 flex-1 text-gray-900">{med.maker.replace(/^[／/]\s*/, '').replace(/\s*HTML$/, '')}</dd>
               </div>
             )}
             {sellers.length > 0 && (
-              <div className="flex flex-wrap gap-x-2">
-                <dt className="text-gray-500">発売元</dt>
-                <dd className="text-gray-700">{sellers.join(' / ')}</dd>
+              <div className="flex gap-3 py-2.5">
+                <dt className="w-[5.5em] flex-none text-gray-600">発売元</dt>
+                <dd className="min-w-0 flex-1 text-gray-900">{sellers.join(' / ')}</dd>
               </div>
             )}
+            <div className="flex gap-3 py-2.5">
+              <dt className="w-[5.5em] flex-none text-gray-600">薬の種類</dt>
+              <dd className="min-w-0 flex-1">
+                <Link href={`/categories/${med.cat}/`} className="font-bold text-brand underline underline-offset-4">
+                  {getCategoryLabel(med.cat)}
+                </Link>
+              </dd>
+            </div>
           </dl>
-        </header>
+        </section>
+
+        {/* 使う前に確認すること（注意事項・要注意成分・眠気）。省かず、効能より前の目立つ位置に置く */}
+        {(isDrowsyMedicine(med) || med.note || (med.warnIngs && med.warnIngs.length > 0)) && (
+          <section className="mb-8" aria-labelledby="caution-h">
+            <h2 id="caution-h" className="mb-3 border-l-4 border-alert pl-3 text-xl font-bold">
+              使う前の注意事項
+            </h2>
+            <div className="space-y-3">
+              {isDrowsyMedicine(med) && (
+                <div className="callout-danger">
+                  <div className="callout-title flex items-center gap-1.5">
+                    <svg aria-hidden="true" className="h-5 w-5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 3 2 20h20L12 3z" />
+                      <path d="M12 10v4M12 17.5v.01" />
+                    </svg>
+                    眠くなる成分が入っています
+                  </div>
+                  <p className="text-base">飲んだあとは、車の運転や機械の操作をしないでください。</p>
+                </div>
+              )}
+              {med.note && (
+                <div
+                  className={
+                    med.noteType === 'danger'
+                      ? 'callout-danger'
+                      : med.noteType === 'warn'
+                      ? 'callout-warn'
+                      : 'callout-tip'
+                  }
+                >
+                  <div className="callout-title">
+                    {riskLabel(med.risk, med.itype)} ー {riskDescription(med.risk, med.itype)}
+                  </div>
+                  <p className="text-base">{med.note}</p>
+                </div>
+              )}
+              {med.warnIngs && med.warnIngs.length > 0 && (
+                <div className="callout-warn">
+                  <h3 className="callout-title">要注意成分</h3>
+                  <ul className="list-disc space-y-1 pl-5 text-base">
+                    {med.warnIngs.map((w, i) => (
+                      <li key={i}>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+            <p className="mt-3 text-base text-gray-700">
+              ここに出ているのは要点です。使う前に、製品の添付文書（説明書）も必ずご確認ください。
+            </p>
+          </section>
+        )}
 
         {/* 効能・効果 */}
         {med.effect && (
@@ -374,7 +439,34 @@ export default async function MedicineDetailPage({ params }: Props) {
             <h2 className="mb-3 border-l-4 border-brand pl-3 text-xl font-bold">
               有効成分
             </h2>
-            <div className="card overflow-x-auto">
+            {/* スマホ: 表だと「はたらき」が画面の外に切れるので、成分ごとに縦に並べる */}
+            <ul className="space-y-2 md:hidden">
+              {med.ings.map((ing, i) => {
+                const norm = normalizeIngredientName(ing);
+                const slug = ingSlugMap.get(norm);
+                const amountMatch = ing.match(/[(（]([^)）]+)[)）]/);
+                const desc =
+                  INGREDIENT_DICT[norm] ||
+                  INGREDIENT_DICT[ing.replace(/[(（][^)）]*[)）]/g, '').trim()] ||
+                  '';
+                return (
+                  <li key={i} className="rounded-xl border border-gray-300 bg-white p-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                      {slug ? (
+                        <Link href={`/ingredients/${slug}/`} className="min-w-0 break-words text-lg font-bold text-brand underline underline-offset-4">
+                          {norm}
+                        </Link>
+                      ) : (
+                        <span className="min-w-0 break-words text-lg font-bold text-brand-ink">{norm}</span>
+                      )}
+                      <span className="flex-none text-base text-gray-900">{amountMatch ? amountMatch[1] : '—'}</span>
+                    </div>
+                    {desc && <p className="mt-1 text-base leading-relaxed text-gray-700">{desc}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="card-static hidden overflow-x-auto md:block">
               <table className="w-full min-w-[560px] border-collapse text-base">
                 <thead>
                   <tr className="bg-brand-light/60 text-left text-brand-deep">
@@ -431,7 +523,7 @@ export default async function MedicineDetailPage({ params }: Props) {
         {feeIngredients.length > 0 && (
           <section className="panel mb-8">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="inline-block rounded-md bg-alert px-2.5 py-1 text-sm font-bold text-white">
+              <span className="inline-block rounded-md bg-brand-light px-2.5 py-1 text-sm font-bold text-brand-deep">
                 2027年3月から
               </span>
               <h2 className="text-lg font-bold md:text-xl">
@@ -453,7 +545,7 @@ export default async function MedicineDetailPage({ params }: Props) {
                         <span className="text-gray-700">
                           　薬価{yen(e.item.price)}／{unitLabel(e.item.spec)} →{' '}
                         </span>
-                        <strong className="text-alert">上乗せ +{yen(e.item.surcharge)}／{unitLabel(e.item.spec)}</strong>
+                        <strong>上乗せ +{yen(e.item.surcharge)}／{unitLabel(e.item.spec)}</strong>
                       </li>
                     )
                 )}
@@ -462,7 +554,7 @@ export default async function MedicineDetailPage({ params }: Props) {
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/otc-similar/simulator/"
-                className="inline-flex min-h-[44px] items-center rounded-xl bg-alert px-4 py-2.5 text-base font-bold text-white"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-brand px-4 py-2.5 text-base font-bold text-white"
               >
                 自分の処方薬でいくら増える？
               </Link>
@@ -488,10 +580,10 @@ export default async function MedicineDetailPage({ params }: Props) {
         {/* 処方薬からの切替導線 */}
         {relatedSwitch.length > 0 && (
           <section className="hero-card mb-8">
-            <h2 className="mb-2 text-sm font-bold text-brand-dark">
+            <h2 className="mb-2 text-lg font-bold text-brand-ink">
               処方薬からの切替をお考えの方へ
             </h2>
-            <p className="mb-2 text-sm text-gray-700">
+            <p className="mb-2 text-base text-gray-800">
               この製品は、処方薬
               {relatedSwitch.map((s) => `「${s.rxName}」`).join('')}
               と同じ系統の有効成分を含みます。処方薬との用量・剤形の違いはこちら:
@@ -501,7 +593,7 @@ export default async function MedicineDetailPage({ params }: Props) {
                 <li key={s.slug}>
                   <Link
                     href={`/switch/${s.slug}/`}
-                    className="text-sm font-semibold text-brand hover:underline"
+                    className="inline-flex min-h-[44px] items-center text-base font-bold text-brand underline underline-offset-4"
                   >
                     → {s.rxName}と同じ成分の市販薬を見る
                   </Link>
@@ -536,45 +628,6 @@ export default async function MedicineDetailPage({ params }: Props) {
                   </span>
                 );
               })}
-            </div>
-          </section>
-        )}
-
-        {/* 注意事項 */}
-        {med.note && (
-          <section className="mb-8">
-            <h2 className="mb-3 border-l-4 border-brand pl-3 text-xl font-bold">
-              注意事項
-            </h2>
-            <div
-              className={
-                med.noteType === 'danger'
-                  ? 'callout-danger'
-                  : med.noteType === 'warn'
-                  ? 'callout-warn'
-                  : 'callout-tip'
-              }
-            >
-              <div className="callout-title">
-                {riskLabel(med.risk, med.itype)} ー {riskDescription(med.risk, med.itype)}
-              </div>
-              <p className="text-base">{med.note}</p>
-            </div>
-          </section>
-        )}
-
-        {/* 要注意成分 */}
-        {med.warnIngs && med.warnIngs.length > 0 && (
-          <section className="mb-8">
-            <h2 className="mb-3 border-l-4 border-brand pl-3 text-xl font-bold">
-              要注意成分
-            </h2>
-            <div className="callout-warn">
-              <ul className="list-disc space-y-1 pl-5 text-base">
-                {med.warnIngs.map((w, i) => (
-                  <li key={i}>{w}</li>
-                ))}
-              </ul>
             </div>
           </section>
         )}
