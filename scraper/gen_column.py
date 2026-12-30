@@ -861,7 +861,13 @@ def pick_theme() -> tuple[int | None, dict | None]:
     used = used_theme_keys()
     unused = [(i, t) for i, t in enumerate(ALL_THEMES) if theme_key(i) not in used]
     # 2026-12-29: 火曜は追加テーマ（x-）、それ以外の日は処方薬名のテーマを先に使う。無ければもう一方から選ぶ
-    extra_first = datetime.now(JST).weekday() == 1
+    # 2026-12-30: 定時の起動では、どの定時（火か金か）で起動したかをワークフローが COLUMN_SLOT で渡す。
+    #   GitHub の定時が遅れて日付をまたいでも、火曜の分は追加テーマを選ぶ。手動の起動（空）は実行日の曜日で決める
+    slot = os.environ.get("COLUMN_SLOT", "").strip()
+    if slot in ("extra", "switch"):
+        extra_first = slot == "extra"
+    else:
+        extra_first = datetime.now(JST).weekday() == 1
     for want_extra in (extra_first, not extra_first):
         for i, t in unused:
             if str(t.get("key", "")).startswith("x-") == want_extra:
