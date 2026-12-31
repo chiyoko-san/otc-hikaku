@@ -75,5 +75,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: recheck-names
-          path: /tmp/recheck-names.csv
+          path: |
+            /tmp/recheck-names.csv
+            /tmp/recheck-names-live.csv
           retention-days: 14
