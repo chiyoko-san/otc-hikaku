@@ -1,11 +1,16 @@
-name: SNS agent（毎日12時・X と Threads に自動投稿）
+name: SNS agent（毎日3本・X と Threads に自動投稿）
 
-# SNS 投稿エージェント。毎日1本、その日の型（文字だけ／図解／4コマ漫画）で投稿を作り、検査に通ったものだけ投稿する。
-#   月=文字 火=図解 水=4コマ 木=文字 金=図解 土=4コマ 日=文字
-#   - 使ってよい事実は data/sns/policy.json・lib/switch-data.ts・data/otc-similar-items.json・data/sns/evergreen.json だけ
+# SNS 投稿エージェント。毎日3本、検査に通ったものだけ投稿する。
+#   朝 morning: 上乗せ料金・制度の話（型は曜日で回す。月=文字 火=図解 水=4コマ 木=文字 金=図解 土=4コマ 日=文字）
+#   昼 noon   : 薬の豆知識（処方薬と市販薬の同じ点・違う点、市販薬の基礎知識。文字だけ）
+#   夜 night  : 文献紹介（PubMed の論文を1本。別の Claude が抄録と照合してから出す。出典のリンクを1つ付ける）
+#   X の料金: リンクなし 0.015ドル／本、リンクあり 0.20ドル／本。リンクを付けるのは夜の1本だけ（月 約7ドル）
+#   GitHub の定時は数時間遅れることがある。どの定時で起動したか（下の3行）で朝・昼・夜を決めるので、遅れても中身は入れ替わらない
+#   - 朝・昼に使ってよい事実は data/sns/policy.json・lib/switch-data.ts・data/otc-similar-items.json・data/sns/evergreen.json だけ
+#   - 夜に使ってよい事実は、その論文の抄録だけ（探す成分は data/sns/lit-topics.json）
 #   - 検査（数字・薬の名前・言い回し・長さ）に通らなければ、その日は投稿せず、ラベル sns-agent の Issue で知らせる
 #   - 鍵が入っていない SNS は飛ばす（X だけ、Threads だけでも動く）
-# 本体: agent/sns.py（文章と検査・投稿）、agent/sns_render.py（画像）
+# 本体: agent/sns.py（文章と検査・投稿）、agent/sns_lit.py（文献紹介）、agent/sns_render.py（画像）
 # 手動実行: mode=dryrun は作るだけ（投稿しない。文章は Summary、画像は Artifacts「sns-agent」で見られる）
 #
 # 入れる Secrets（Settings → Secrets and variables → Actions）:
@@ -16,7 +21,9 @@ name: SNS agent（毎日12時・X と Threads に自動投稿）
 
 on:
   schedule:
-    - cron: "7 3 * * *"   # 毎日 12:07 JST（UTC 03:07）
+    - cron: "7 22 * * *"  # 朝 07:07 JST（UTC 前日 22:07）
+    - cron: "7 3 * * *"   # 昼 12:07 JST（UTC 03:07）
+    - cron: "7 10 * * *"  # 夜 19:07 JST（UTC 10:07）
   workflow_dispatch:
     inputs:
       mode:
@@ -27,8 +34,17 @@ on:
         options:
           - dryrun
           - run
+      slot:
+        description: "時間帯（morning=朝・制度 / noon=昼・豆知識 / night=夜・文献紹介）"
+        type: choice
+        required: true
+        default: night
+        options:
+          - morning
+          - noon
+          - night
       format:
-        description: "型（auto=曜日どおり）"
+        description: "型（朝だけ。auto=曜日どおり）"
         type: choice
         required: true
         default: auto
@@ -53,6 +69,8 @@ jobs:
     env:
       MODE: ${{ github.event.inputs.mode || 'run' }}
       FORMAT: ${{ github.event.inputs.format || 'auto' }}
+      # どの定時で起動したかで決める（手動のときは選んだもの）
+      SLOT: ${{ github.event.inputs.slot || (github.event.schedule == '7 22 * * *' && 'morning') || (github.event.schedule == '7 10 * * *' && 'night') || 'noon' }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
       SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE_KEY }}
@@ -76,7 +94,8 @@ jobs:
         run: |
           ARGS=""
           if [ "$FORMAT" != "auto" ]; then ARGS="--format $FORMAT"; fi
-          if python agent/sns.py plan $ARGS; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+          echo "時間帯: $SLOT"
+          if python agent/sns.py plan --slot "$SLOT" $ARGS; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: 投稿する
         id: post
@@ -117,7 +136,7 @@ jobs:
           OPEN=$(gh issue list --label sns-agent --state open --json number --jq '.[0].number')
           if [ "${{ steps.plan.outputs.ok }}" = "true" ] && [ "${{ steps.post.outputs.ok }}" = "true" ]; then
             if [ -n "$OPEN" ]; then
-              gh issue comment "$OPEN" --body "直りました。$(date -u -d '+9 hours' '+%Y-%m-%d') の投稿は成功しました。"
+              gh issue comment "$OPEN" --body "直りました。$(date -u -d '+9 hours' '+%Y-%m-%d') の投稿（$SLOT）は成功しました。"
               gh issue close "$OPEN"
             fi
             exit 0
@@ -127,7 +146,7 @@ jobs:
           if [ -n "$OPEN" ]; then
             gh issue comment "$OPEN" --body-file sns_issue.md
           else
-            gh issue create --title "SNS の自動投稿がうまくいきませんでした（$(date -u -d '+9 hours' '+%m/%d')）" --label sns-agent --body-file sns_issue.md
+            gh issue create --title "SNS の自動投稿がうまくいきませんでした（$(date -u -d '+9 hours' '+%m/%d') $SLOT）" --label sns-agent --body-file sns_issue.md
           fi
 
       - name: 記録を残す
