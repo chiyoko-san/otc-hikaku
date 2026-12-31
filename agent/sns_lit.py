@@ -247,10 +247,13 @@ WRITER_PROMPT = """次の論文を紹介する投稿を1本作ってください
 </abstract>
 
 決まり:
-- x: X の本文。全角{x_chars}字以内（きびしく数える。超えたら使えない）。書き出しは「【論文紹介】」。何を調べたか → わかったこと → 限界 の順に、3文まで。リンクとハッシュタグは書かない（こちらで出典のリンクを付ける）
+- x: X の本文。全角{x_chars}字以内（きびしく数える。超えたら使えない。これまで長すぎて使えない案が多いので、短めに書く）。
+  書き出しは「【論文紹介】」。2文で書く: ①何を・誰で調べて、どうだったか（数字は1つだけ） ②限界を1つ。
+  X では用語の言い換えを入れない（やさしい言葉を選ぶ）。リンクとハッシュタグは書かない（こちらで出典のリンクを付ける）
+  形の例（中身は例）:「【論文紹介】○○を△△の大人240人で調べたランダム化比較試験。□□が少ないという結果でした。ただし期間は8週間と短めです。」
 - threads: Threads の本文。200〜300字（{th_limit}字を超えたら使えない）。書き出しは「【論文紹介】」。Xより少していねいに。調べた人数や期間が抄録にあれば入れる。リンクは書かない。ハッシュタグは書かない
 - 統計の記号や値（信頼区間、CI、p値、OR、RR、HR、WMD、SMD など）は書かない。書く数字は、人数・割合・期間・量など、読む人に意味がわかるものだけ
-- 病名や専門用語は、初めて出るところで短く言い換える（例:「慢性閉塞性肺疾患（たばこなどで息がしにくくなる肺の病気）」）
+- Threads では、病名や専門用語を、初めて出るところで短く言い換える（例:「慢性閉塞性肺疾患（たばこなどで息がしにくくなる肺の病気）」）
 - 「この研究は薬の使い方の案内ではない」という注意書きと、雑誌の名前・出典は、こちらで付けるので書かない
 - 長さは自分で数え直してから出す。X が長くなりそうなら、数字を1つにしぼり、言い換えの説明を短くする
 - 絵文字は使わない。「！」は使わない
@@ -385,9 +388,11 @@ def plan_lit(S, history: list[dict], names: set[str]) -> dict:
         for attempt in range(1, TRY_WRITES + 1):
             prompt = WRITER_PROMPT.format(ingredient=paper["ingredient"], kind=paper["kind"], year=paper["year"],
                                           journal=paper["journal"], title=paper["title"], abstract=paper["abstract"],
-                                          x_chars=x_body_limit(S) // 2 - 12, th_limit=LIT_THREADS_LIMIT, retry=retry)
-            post = parse_json(claude(WRITER_SYSTEM, prompt, MODEL), "post")
+                                          x_chars=x_body_limit(S) // 2 - 30, th_limit=LIT_THREADS_LIMIT, retry=retry)
+            raw = claude(WRITER_SYSTEM, prompt, MODEL)
+            post = parse_json(raw, "post")
             if post is None:
+                log("JSON を読めなかった返事の先頭:", repr((raw or "")[:300]))
                 errors = ["Claude から投稿の JSON が返ってこなかった"]
             else:
                 errors = validate_lit(post, paper, S, names)
