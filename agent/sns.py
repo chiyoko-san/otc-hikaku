@@ -406,7 +406,7 @@ def summary_md(plan: dict) -> str:
         L += ["**今日は投稿しません。** 検査に通りませんでした:", ""] + [f"- {e}" for e in plan["errors"]] + [""]
     if plan.get("x"):
         L += [f"話題: `{plan.get('topic')}` ／ 取り入れた流行り: {plan.get('trend', '')}", "",
-              f"### X（{x_length(plan['x']) + (24 if plan.get('x_full') else 0)}/{X_LIMIT}）", "", "```", plan.get("x_full") or plan["x"], "```", "",
+              f"### X（{x_length(plan.get('x_full') or plan['x']) - (max(0, len(plan.get('link', '')) - 23) if plan.get('x_full') else 0)}/{X_LIMIT}）", "", "```", plan.get("x_full") or plan["x"], "```", "",
               f"### Threads（{len(plan['threads_full'])}字）", "", "```", plan["threads_full"], "```", ""]
     if plan.get("paper"):
         pp = plan["paper"]

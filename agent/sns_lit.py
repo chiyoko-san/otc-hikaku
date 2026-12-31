@@ -52,6 +52,11 @@ X_URL_LEN = 23              # X はリンクを長さに関係なく 23 と数�
 SEARCH_YEARS = 3
 TRY_INGREDIENTS = 5         # 論文が見つからない成分は飛ばして次へ（最大この数まで）
 TRY_PAPERS = 2              # 検査に通らなかったら別の論文をもう1本だけ試す
+TRY_WRITES = 3              # 1本の論文につき書き直しは2回まで
+# どの文献紹介にも、こちらで必ず付ける一文（モデルには書かせない）。研究の対象が市販薬の使いみちと違うこともあるため
+X_TAIL = "※研究の紹介で、薬の使い方の案内ではありません"
+THREADS_TAIL = "※1つの研究の紹介です。薬の使い方の案内ではありません。市販薬は、添付文書と薬剤師・登録販売者の説明をご確認ください。"
+LIT_THREADS_LIMIT = 340     # Threads は全部で500字まで。付ける一文・出典・リンクの分を残す
 
 # 文献紹介だけの禁止表現（sns.py の BANNED に足す）。行動をすすめる言い回しを落とす
 LIT_BANNED = [
@@ -242,8 +247,11 @@ WRITER_PROMPT = """次の論文を紹介する投稿を1本作ってください
 </abstract>
 
 決まり:
-- x: X の本文。全角{x_chars}字以内。書き出しは「【論文紹介】」。何を調べたか → わかったこと → 限界 の順。リンクとハッシュタグは書かない（こちらで出典のリンクを付ける）
-- threads: Threads の本文。250〜400字。書き出しは「【論文紹介】」。Xより少していねいに。調べた人数や期間が抄録にあれば入れる。リンクは書かない。ハッシュタグは最大1つ
+- x: X の本文。全角{x_chars}字以内（きびしく数える。超えたら使えない）。書き出しは「【論文紹介】」。何を調べたか → わかったこと → 限界 の順に、3文まで。リンクとハッシュタグは書かない（こちらで出典のリンクを付ける）
+- threads: Threads の本文。200〜300字（{th_limit}字を超えたら使えない）。書き出しは「【論文紹介】」。Xより少していねいに。調べた人数や期間が抄録にあれば入れる。リンクは書かない。ハッシュタグは書かない
+- 統計の記号や値（信頼区間、CI、p値、OR、RR、HR、WMD、SMD など）は書かない。書く数字は、人数・割合・期間・量など、読む人に意味がわかるものだけ
+- 病名や専門用語は、初めて出るところで短く言い換える（例:「慢性閉塞性肺疾患（たばこなどで息がしにくくなる肺の病気）」）
+- 「この研究は薬の使い方の案内ではない」という注意書きは、こちらで付けるので書かない
 - 絵文字は使わない。「！」は使わない
 - claims: 投稿に書いた事実を、1つずつ短い日本語の文で全部並べる（3〜8個。数字・対象・結果・限界・研究の種類）
 {retry}
@@ -291,21 +299,26 @@ CHECK_PROMPT = """抄録（英語）:
 
 # ───────────────────────── 機械の検査 ─────────────────────────
 
+def x_body_limit(S) -> int:
+    """X の本文に使える長さ（X の数え方）。リンクと、こちらで付ける一文の分を引く"""
+    return S.X_LIMIT - X_URL_LEN - 2 - S.x_length(X_TAIL) - 1
+
+
 def validate_lit(post: dict, paper: dict, S, names: set[str]) -> list[str]:
     """S は agent/sns.py（数え方・禁止表現を共通にするため、モジュールごと受け取る）"""
     ng: list[str] = []
     x, th = str(post.get("x", "")).strip(), str(post.get("threads", "")).strip()
     if not x or not th:
         return ["x と threads の両方が必要"]
-    limit = S.X_LIMIT - X_URL_LEN - 2
+    limit = x_body_limit(S)
     if S.x_length(x) > limit:
         ng.append(f"x が長い（X の数え方で {S.x_length(x)}、上限 {limit}。全角なら約{limit // 2}字）")
-    if len(th) > S.THREADS_LIMIT:
-        ng.append(f"threads が長い（{len(th)}字、上限 {S.THREADS_LIMIT}字）")
+    if len(th) > LIT_THREADS_LIMIT:
+        ng.append(f"threads が長い（{len(th)}字、上限 {LIT_THREADS_LIMIT}字。200〜300字で書く）")
     if len(th) < 150:
-        ng.append(f"threads が短い（{len(th)}字。250〜400字）")
-    if "#" in x or th.count("#") > 1:
-        ng.append("ハッシュタグ（X は無し、Threads は1つまで）")
+        ng.append(f"threads が短い（{len(th)}字。200〜300字）")
+    if "#" in x or "#" in th:
+        ng.append("ハッシュタグは書かない")
     claims = post.get("claims")
     if not isinstance(claims, list) or len(claims) < 3:
         ng.append("claims は3つ以上")
@@ -324,6 +337,9 @@ def validate_lit(post: dict, paper: dict, S, names: set[str]) -> list[str]:
         bad = sorted(S.numbers_in(s) - allowed)
         if bad:
             ng.append(f"{where}: 抄録に無い数字 {', '.join(bad)}（抄録の数字をそのままの形で使う）")
+        m = re.search(r"信頼区間|\bCI\b|[pP]\s*[=<＜]|\b(OR|RR|HR|WMD|SMD|MD)\b\s*[=＝:]|有意水準", S.nfkc(s))
+        if m:
+            ng.append(f"{where}: 統計の記号や値「{m.group(0)}」は書かない")
         if re.search(r"[万億千]人|数[十百千万]", s):
             ng.append(f"{where}: 人数は抄録の数字のまま書く（「万」「数百」などに直さない）")
         if paper["kind"] not in s:
@@ -361,10 +377,10 @@ def plan_lit(S, history: list[dict], names: set[str]) -> dict:
     last: dict = {}
     for paper in papers:
         post, errors, retry = None, [], ""
-        for attempt in (1, 2):
+        for attempt in range(1, TRY_WRITES + 1):
             prompt = WRITER_PROMPT.format(ingredient=paper["ingredient"], kind=paper["kind"], year=paper["year"],
                                           journal=paper["journal"], title=paper["title"], abstract=paper["abstract"],
-                                          x_chars=(S.X_LIMIT - X_URL_LEN - 2) // 2 - 8, retry=retry)
+                                          x_chars=x_body_limit(S) // 2 - 10, th_limit=LIT_THREADS_LIMIT, retry=retry)
             post = parse_json(claude(WRITER_SYSTEM, prompt, MODEL), "post")
             if post is None:
                 errors = ["Claude から投稿の JSON が返ってこなかった"]
@@ -386,8 +402,8 @@ def plan_lit(S, history: list[dict], names: set[str]) -> dict:
                 "paper": {k: paper[k] for k in ("pmid", "title", "journal", "year", "kind", "url")}, "errors": errors}
         if post:
             x, th = str(post.get("x", "")).strip(), str(post.get("threads", "")).strip()
-            last.update({"x": x, "x_full": f"{x}\n{paper['url']}", "threads": th, "link": paper["url"],
-                         "threads_full": f"{th}\n\n{src}\n{paper['url']}",
+            last.update({"x": x, "x_full": f"{x}\n{X_TAIL}\n{paper['url']}", "threads": th, "link": paper["url"],
+                         "threads_full": f"{th}\n\n{THREADS_TAIL}\n\n{src}\n{paper['url']}",
                          "check": [f"{c.get('verdict')}: {str(c.get('text', ''))[:80]}" for c in ((post.get('_check') or {}).get('claims') or []) if isinstance(c, dict)]})
         if not errors:
             return last
@@ -438,7 +454,7 @@ def selftest() -> int:
     expect("抄録が短いものは使わない", usable({**arts[0], "abstract": "short"}) is not None)
     p = {**arts[0], "ingredient": "イブプロフェン", "kind": kind_ja(arts[0]), "url": PUBMED_PAGE.format(pmid=arts[0]["pmid"])}
     expect("研究の種類が日本語になる", p["kind"] == "ランダム化比較試験")
-    good = {"x": "【論文紹介】イブプロフェンを緊張型頭痛の大人240人で調べたランダム化比較試験。2時間後に痛みが消えた人は37%、偽薬では22%という結果でした。ただし期間は8週間と短く、著者はより大きな試験が必要としています。",
+    good = {"x": "【論文紹介】イブプロフェンを緊張型頭痛の大人240人で調べたランダム化比較試験。2時間後に痛みが消えた人は37%、偽薬では22%でした。ただし期間は8週間と短めです。",
             "threads": "【論文紹介】イブプロフェンと緊張型頭痛についての、ランダム化比較試験です。" + "大人240人を、イブプロフェン400mgを使う組と偽薬の組に分けて、8週間くらべました。" * 2
                        + "2時間後に痛みが消えた人は、イブプロフェンで37%、偽薬で22%と報告されています。ただし、人数は多くなく期間も短いため、著者はより大きく長い試験が必要としています。",
             "claims": ["大人240人が対象", "37%と22%", "ランダム化比較試験"]}
@@ -447,11 +463,13 @@ def selftest() -> int:
     for label, patch in [
         ("抄録に無い数字を落とす", {"x": good["x"].replace("37%", "40%")}),
         ("「万」への言い換えを落とす", {"x": good["x"].replace("240人", "数百人")}),
-        ("すすめる言い回しを落とす", {"x": good["x"].replace("という結果でした。", "という結果でした。頭痛のときは使いましょう。")}),
+        ("すすめる言い回しを落とす", {"x": good["x"].replace("22%でした。", "22%でした。使いましょう。")}),
+        ("統計の記号を落とす", {"threads": good["threads"].replace("と報告されています", "と報告されています（95% CI: 3 to 8）")}),
+        ("ハッシュタグを落とす", {"threads": good["threads"] + " #頭痛"}),
         ("断定を落とす", {"threads": good["threads"].replace("と報告されています", "と証明されました")}),
         ("リンクを落とす", {"x": good["x"] + " https://example.com"}),
         ("商品名を落とす", {"threads": good["threads"].replace("イブプロフェンと", "バファリンAなどのイブプロフェンと")}),
-        ("限界が無いものを落とす", {"x": "【論文紹介】イブプロフェンを緊張型頭痛の大人240人で調べたランダム化比較試験。2時間後に痛みが消えた人は37%、偽薬では22%という結果でした。"}),
+        ("限界が無いものを落とす", {"x": "【論文紹介】イブプロフェンを緊張型頭痛の大人240人で調べたランダム化比較試験。2時間後に痛みが消えた人は37%、偽薬では22%でした。"}),
         ("研究の種類が無いものを落とす", {"x": good["x"].replace("ランダム化比較試験", "研究")}),
         ("長すぎる X を落とす", {"x": good["x"] + "ただし" * 30}),
         ("書き出しが違うものを落とす", {"x": good["x"].replace("【論文紹介】", "")}),
@@ -462,7 +480,10 @@ def selftest() -> int:
     expect("照合に unclear が1つあれば不合格", judge({**okc, "claims": okc["claims"][:2] + [{"text": "c", "verdict": "unclear"}]}) != [])
     expect("overall が ng なら不合格", judge({**okc, "overall": "ng", "reason": "言い過ぎ"}) != [])
     expect("照合の答えが読めなければ不合格", judge(None) != [] and judge({"claims": []}) != [])
-    expect("X の全文（本文＋リンク）が上限に収まる", S.x_length(good["x"]) + 1 + X_URL_LEN <= S.X_LIMIT)
+    expect("X の全文（本文＋注意の一文＋リンク）が上限に収まる",
+           S.x_length(good["x"]) + 1 + S.x_length(X_TAIL) + 1 + X_URL_LEN <= S.X_LIMIT)
+    full_th = "あ" * LIT_THREADS_LIMIT + "\n\n" + THREADS_TAIL + "\n\n出典: J Test Med（2026年）PMID 12345678\n" + PUBMED_PAGE.format(pmid="12345678")
+    expect(f"Threads の全文が500字に収まる（最長で{len(full_th)}字）", len(full_th) <= 500)
     print("\n結果:", "全部 OK" if ok else "NG あり")
     return 0 if ok else 1
 
