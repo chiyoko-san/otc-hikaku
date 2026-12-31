@@ -20,8 +20,6 @@ name: SNS agent（毎日3本・X と Threads に自動投稿）
 #             無い場合、Threads の鍵は60日で切れるので、切れたら Issue で知らせる）
 
 on:
-  push:
-    branches: [sns/three-posts-lit]
   schedule:
     - cron: "7 22 * * *"  # 朝 07:07 JST（UTC 前日 22:07）
     - cron: "7 3 * * *"   # 昼 12:07 JST（UTC 03:07）
@@ -69,10 +67,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      MODE: ${{ github.event.inputs.mode || (github.event_name == 'push' && 'dryrun') || 'run' }}
+      MODE: ${{ github.event.inputs.mode || 'run' }}
       FORMAT: ${{ github.event.inputs.format || 'auto' }}
       # どの定時で起動したかで決める（手動のときは選んだもの）
-      SLOT: ${{ github.event.inputs.slot || (github.event_name == 'push' && 'night') || (github.event.schedule == '7 22 * * *' && 'morning') || (github.event.schedule == '7 10 * * *' && 'night') || 'noon' }}
+      SLOT: ${{ github.event.inputs.slot || (github.event.schedule == '7 22 * * *' && 'morning') || (github.event.schedule == '7 10 * * *' && 'night') || 'noon' }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
       SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE_KEY }}
