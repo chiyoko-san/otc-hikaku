@@ -602,7 +602,9 @@ def recheck_count():
 def recheck_names():
     """サイト（data/medicines.json）と Supabase で、同じ id の薬の名前がどう違うかを調べる（読むだけ）。
     2026-12-27 追加: 隔離している薬は「成分は合っているが名前が別の薬」になっていると分かったため。
-    結果は Step Summary と /tmp/recheck-names.csv に出す。何も書かない。PMDA にもアクセスしない。"""
+    結果は Step Summary と /tmp/recheck-names.csv に出す。何も書かない。PMDA にもアクセスしない。
+    2026-12-31 追加: 隔離していない薬（検索に出ている薬）で名前が違うものは、全件をログと Step Summary、
+    /tmp/recheck-names-live.csv に出す。"""
     import csv
     from collections import Counter
 
@@ -728,6 +730,49 @@ def recheck_names():
     for r0 in out_rows[:20]:
         print("例:", r0[0], "|", r0[1], "|", r0[2], "|", r0[4], r0[5])
         lines.append(f"| {r0[0]} | {r0[1]} | {r0[2]} | {r0[4]}（{r0[5]}） |")
+    # 隔離していない薬（id 100万以上）で名前が違うものは、検索に出ている薬なので全件を出す（2026-12-31）。
+    # 表記の違いだけか、別の薬かを人が読んで確かめるため。ログ（標準出力）にも出す（司令塔は Artifacts を開けない）。
+    def loose(s):
+        # 記号・かっこ・長音や中黒のゆれを除き、カタカナ・英字の大小をそろえた形
+        t = unicodedata.normalize("NFKC", str(s or "")).lower()
+        t = "".join(chr(ord(c) + 0x60) if "\u3041" <= c <= "\u3096" else c for c in t)
+        return re.sub(r"[^0-9a-z\u30a1-\u30fa\u4e00-\u9fff]", "", t)
+
+    live_rows = []
+    for i in sorted(big_others):
+        if i not in sb:
+            continue
+        sn, bn = norm(site[i].get("name")), norm(sb[i].get("name"))
+        if sn == bn:
+            continue
+        ls, lb = loose(sn), loose(bn)
+        if ls == lb:
+            kind = "記号・表記の違いだけ"
+        elif ls and lb and (ls in lb or lb in ls):
+            kind = "片方がもう片方を含む"
+        else:
+            kind = "別の名前"
+        live_rows.append([i, site[i].get("name"), sb[i].get("name"), site[i].get("maker") or "",
+                          sb[i].get("maker") or "", kind,
+                          site[i].get("pmda_url") or "", sb[i].get("detail_url") or ""])
+    kinds = Counter(r0[5] for r0 in live_rows)
+    lines += ["", f"### 隔離していない薬（id 100万以上）で名前が違う {len(live_rows)} 品（全件）", ""]
+    print(f"\n隔離していない薬（id 100万以上）で名前が違う: {len(live_rows)} 品")
+    for k, n in kinds.most_common():
+        print(f"  {k}: {n} 品")
+        lines.append(f"- {k}: {n} 品")
+    lines += ["", "| id | サイトの名前 | Supabase の名前 | サイトのメーカー | Supabase のメーカー | 違いの種類 | URL が同じか |",
+              "|---|---|---|---|---|---|---|"]
+    for r0 in live_rows:
+        url_same = "同じ" if r0[6] and r0[6] == r0[7] else "違う"
+        print("検索に出ている薬:", r0[0], "|", r0[1], "|", r0[2], "|", r0[3], "|", r0[4], "|", r0[5], "| URL", url_same)
+        lines.append(f"| {r0[0]} | {r0[1]} | {r0[2]} | {r0[3]} | {r0[4]} | {r0[5]} | {url_same} |")
+    with open("/tmp/recheck-names-live.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "サイトの名前", "Supabaseの名前", "サイトのメーカー", "Supabaseのメーカー", "違いの種類",
+                    "サイトのpmda_url", "Supabaseのdetail_url"])
+        w.writerows(live_rows)
+
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     if out:
         with open(out, "a", encoding="utf-8") as fh:
