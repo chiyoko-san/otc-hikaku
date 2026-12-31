@@ -15,12 +15,16 @@ Supabase の medicines テーブル → data/medicines.json の空欄を埋め�
   - JSON に無い薬（id）は追加しない。件数と例だけ報告する
   - 列名は大文字小文字と _ - の違いを無視して対応づける（risk_class と riskClass は同じ列）
   - 型が違う値（JSON は配列なのに Supabase は文字列、など）は埋めずに報告する
+  - 同じ id でも名前が違う薬は、穴埋めも修理もしない（2026-12-31）。サイトと Supabase で同じ id に
+    別の薬が入っている行があり（検索に出ている薬で 110品、隔離している薬で 3,216品）、id だけで
+    突き合わせると別の薬の値が入るため。件数と例を報告する
 """
 import argparse
 import json
 import os
 import re
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -57,6 +61,20 @@ def is_empty(v) -> bool:
     if isinstance(v, (list, dict)):
         return len(v) == 0
     return False
+
+
+def norm_name(v) -> str:
+    """名前の見比べ用: 全角半角をそろえ、空白を除く（pmda_backfill_v2.py の recheck_names と同じ）"""
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(v or "")))
+
+
+def same_medicine(m: dict, r: dict) -> bool:
+    """同じ id の JSON の薬と Supabase の行が、同じ薬か（名前で見る）。
+    どちらかに名前が無いときは、これまでどおり同じ薬として扱う"""
+    a, b = norm_name(m.get("name")), norm_name(r.get("name"))
+    if not a or not b:
+        return True
+    return a == b
 
 
 def norm_key(k: str) -> str:
@@ -195,10 +213,15 @@ def fill_from_supabase(meds: list[dict], sb_rows: list[dict], zero_empty: set[st
     ing_keys = ingredient_keys(json_keys)
     ing_empty_before = {k: sum(1 for m in meds if is_empty(m.get(k))) for k in ing_keys}
 
+    name_diff: list[tuple] = []
     for m in meds:
         sid = str(m.get(ID_KEY))
         r = sb_by_id.get(sid)
         if not r:
+            continue
+        if not same_medicine(m, r):
+            # 同じ id に別の薬が入っている。別の薬の値で埋めない
+            name_diff.append((sid, m.get("name"), r.get("name")))
             continue
         for jk, sk in keymap.items():
             cur = m.get(jk)
@@ -231,6 +254,7 @@ def fill_from_supabase(meds: list[dict], sb_rows: list[dict], zero_empty: set[st
         "matched_ids": len(json_ids & set(sb_by_id)),
         "ing_keys": ing_keys, "ing_before": ing_empty_before, "ing_after": ing_empty_after,
         "only_sb": only_sb,
+        "name_diff": name_diff,
     }
 
 
@@ -285,11 +309,17 @@ def repair_from_supabase(meds: list[dict], sb_rows: list[dict]) -> dict:
     """成分ずれを直した薬（source が pmda_refetch / pmda_mismatch）を Supabase の値で上書きする"""
     sb_by_id = {str(r.get(ID_KEY)): r for r in sb_rows if r.get("source") in REPAIR_SOURCES}
     rules = _load_enrich_rules() if sb_by_id else {}
-    res = {"refetch": 0, "mismatch": 0, "examples": []}
+    res = {"refetch": 0, "mismatch": 0, "examples": [], "name_diff": 0, "name_diff_examples": []}
     for m in meds:
         r = sb_by_id.get(str(m.get(ID_KEY)))
         if not r or m.get("source") == r.get("source"):
             continue  # 修理の対象外か、すでに反映済み
+        if not same_medicine(m, r):
+            # 同じ id に別の薬が入っている。上書きすると名前だけ古いまま中身が別の薬になるので、修理しない
+            res["name_diff"] += 1
+            if len(res["name_diff_examples"]) < 5:
+                res["name_diff_examples"].append(f"id {m.get(ID_KEY)}: JSON「{m.get('name', '')}」／Supabase「{r.get('name', '')}」")
+            continue
         before = list(m.get("ings") or [])[:2]
         for k in REPAIR_FIELDS:
             if k in r:
@@ -327,6 +357,11 @@ def apply_overrides(meds: list[dict], ov: dict) -> tuple[int, int, int]:
 def report_fill(res: dict, meds: list[dict]) -> None:
     out(f"- JSON の薬: {len(meds):,} 件 ／ Supabase と id が一致: {res['matched_ids']:,} 件")
     out(f"- 空欄が1つ以上埋まった薬: **{res['touched']:,} 件**")
+    nd = res.get("name_diff") or []
+    out(f"- 同じ id でも名前が違うので、穴埋めを見送った薬: **{len(nd):,} 件**")
+    if nd:
+        ex = [f"id {sid}: JSON「{a}」／Supabase「{b}」" for sid, a, b in nd[:5]]
+        out(f"  - 例: {' ／ '.join(ex)}")
     for k in res["ing_keys"]:
         b, a = res["ing_before"][k], res["ing_after"][k]
         out(f"- 成分の列 `{k}` が空の薬: {b:,} → **{a:,}** 件（{b - a:,} 件埋まる）")
@@ -377,6 +412,11 @@ def main() -> None:
             out("### 成分ずれの修理（pmda_backfill_v2.py --recheck の結果）")
             out(f"- 正しい成分で上書き: **{rep['refetch']:,} 件** ／ 別の製品だったので空に: **{rep['mismatch']:,} 件**")
             for e in rep["examples"]:
+                out(f"  - {e}")
+            out("")
+        if rep["name_diff"]:
+            out(f"- 同じ id でも名前が違うので、修理を見送った薬: **{rep['name_diff']:,} 件**")
+            for e in rep["name_diff_examples"]:
                 out(f"  - {e}")
             out("")
         res = fill_from_supabase(meds, sb, zero_empty)
