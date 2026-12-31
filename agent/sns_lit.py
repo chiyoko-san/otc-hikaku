@@ -54,7 +54,7 @@ TRY_INGREDIENTS = 5         # 論文が見つからない成分は飛ばして�
 TRY_PAPERS = 2              # 検査に通らなかったら別の論文をもう1本だけ試す
 TRY_WRITES = 3              # 1本の論文につき書き直しは2回まで
 # どの文献紹介にも、こちらで必ず付ける一文（モデルには書かせない）。研究の対象が市販薬の使いみちと違うこともあるため
-X_TAIL = "※研究の紹介で、薬の使い方の案内ではありません"
+X_TAIL = "※研究結果の紹介です"
 THREADS_TAIL = "※1つの研究の紹介です。薬の使い方の案内ではありません。市販薬は、添付文書と薬剤師・登録販売者の説明をご確認ください。"
 LIT_THREADS_LIMIT = 340     # Threads は全部で500字まで。付ける一文・出典・リンクの分を残す
 
@@ -251,7 +251,8 @@ WRITER_PROMPT = """次の論文を紹介する投稿を1本作ってください
 - threads: Threads の本文。200〜300字（{th_limit}字を超えたら使えない）。書き出しは「【論文紹介】」。Xより少していねいに。調べた人数や期間が抄録にあれば入れる。リンクは書かない。ハッシュタグは書かない
 - 統計の記号や値（信頼区間、CI、p値、OR、RR、HR、WMD、SMD など）は書かない。書く数字は、人数・割合・期間・量など、読む人に意味がわかるものだけ
 - 病名や専門用語は、初めて出るところで短く言い換える（例:「慢性閉塞性肺疾患（たばこなどで息がしにくくなる肺の病気）」）
-- 「この研究は薬の使い方の案内ではない」という注意書きは、こちらで付けるので書かない
+- 「この研究は薬の使い方の案内ではない」という注意書きと、雑誌の名前・出典は、こちらで付けるので書かない
+- 長さは自分で数え直してから出す。X が長くなりそうなら、数字を1つにしぼり、言い換えの説明を短くする
 - 絵文字は使わない。「！」は使わない
 - claims: 投稿に書いた事実を、1つずつ短い日本語の文で全部並べる（3〜8個。数字・対象・結果・限界・研究の種類）
 {retry}
@@ -267,7 +268,8 @@ CHECK_SYSTEM = """あなたは「照合係」です。別の担当者が書い�
 CHECK_PROMPT = """抄録（英語）:
 <abstract>
 題名: {title}
-研究の種類: {kind} ／ 発表年: {year}年
+研究の種類: {kind} ／ 発表年: {year}年 ／ 雑誌: {journal}
+（研究の種類・発表年・雑誌は PubMed の登録情報。紹介文がこれと同じことを書いていれば ok）
 {abstract}
 </abstract>
 
@@ -324,7 +326,10 @@ def validate_lit(post: dict, paper: dict, S, names: set[str]) -> list[str]:
         ng.append("claims は3つ以上")
 
     src = S.nfkc(paper["title"] + "\n" + paper["abstract"])
-    allowed = S.numbers_in(src) | {paper["year"], "1", "2", "3"}
+    # 抄録が数字を英語の言葉で書いていることがある（four trials など）。その数字も「抄録にある数字」として扱う
+    words = {w: str(n) for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
+    spelled = {words[w] for w in re.findall(r"[a-z]+", src.lower()) if w in words}
+    allowed = S.numbers_in(src) | spelled | {paper["year"], "1", "2", "3"}
     for where, s in (("X の本文", x), ("Threads の本文", th)):
         if not s.startswith("【論文紹介】"):
             ng.append(f"{where}: 書き出しは「【論文紹介】」")
@@ -380,7 +385,7 @@ def plan_lit(S, history: list[dict], names: set[str]) -> dict:
         for attempt in range(1, TRY_WRITES + 1):
             prompt = WRITER_PROMPT.format(ingredient=paper["ingredient"], kind=paper["kind"], year=paper["year"],
                                           journal=paper["journal"], title=paper["title"], abstract=paper["abstract"],
-                                          x_chars=x_body_limit(S) // 2 - 10, th_limit=LIT_THREADS_LIMIT, retry=retry)
+                                          x_chars=x_body_limit(S) // 2 - 12, th_limit=LIT_THREADS_LIMIT, retry=retry)
             post = parse_json(claude(WRITER_SYSTEM, prompt, MODEL), "post")
             if post is None:
                 errors = ["Claude から投稿の JSON が返ってこなかった"]
@@ -388,8 +393,8 @@ def plan_lit(S, history: list[dict], names: set[str]) -> dict:
                 errors = validate_lit(post, paper, S, names)
                 if not errors:      # 機械の検査に通ったものだけ照合係へ回す
                     chk = parse_json(claude(CHECK_SYSTEM, CHECK_PROMPT.format(
-                        title=paper["title"], kind=paper["kind"], year=paper["year"], abstract=paper["abstract"],
-                        x=post["x"], threads=post["threads"]), CHECK_MODEL, 3000), "check")
+                        title=paper["title"], kind=paper["kind"], year=paper["year"], journal=paper["journal"],
+                        abstract=paper["abstract"], x=post["x"], threads=post["threads"]), CHECK_MODEL, 3000), "check")
                     errors = judge(chk)
                     post["_check"] = chk
             if not errors:
@@ -462,6 +467,7 @@ def selftest() -> int:
     expect("良い案は機械の検査に通る", validate_lit(good, p, S, names) == [])
     for label, patch in [
         ("抄録に無い数字を落とす", {"x": good["x"].replace("37%", "40%")}),
+        ("抄録に無い数字（言葉でも無い）を落とす", {"x": good["x"].replace("8週間", "9週間")}),
         ("「万」への言い換えを落とす", {"x": good["x"].replace("240人", "数百人")}),
         ("すすめる言い回しを落とす", {"x": good["x"].replace("22%でした。", "22%でした。使いましょう。")}),
         ("統計の記号を落とす", {"threads": good["threads"].replace("と報告されています", "と報告されています（95% CI: 3 to 8）")}),
