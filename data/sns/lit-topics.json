@@ -1,0 +1,153 @@
+{
+  "_note": "夜の「文献紹介」（agent/sns_lit.py）が PubMed で探す成分。市販薬に入っている成分だけを置く。ja は投稿に出す名前、en は検索に使う英語名。足すときは1行ずつ。",
+  "items": [
+    {
+      "ja": "アセトアミノフェン",
+      "en": "acetaminophen"
+    },
+    {
+      "ja": "イブプロフェン",
+      "en": "ibuprofen"
+    },
+    {
+      "ja": "ロキソプロフェン",
+      "en": "loxoprofen"
+    },
+    {
+      "ja": "アスピリン",
+      "en": "aspirin"
+    },
+    {
+      "ja": "カフェイン",
+      "en": "caffeine"
+    },
+    {
+      "ja": "フェキソフェナジン",
+      "en": "fexofenadine"
+    },
+    {
+      "ja": "ロラタジン",
+      "en": "loratadine"
+    },
+    {
+      "ja": "セチリジン",
+      "en": "cetirizine"
+    },
+    {
+      "ja": "エピナスチン",
+      "en": "epinastine"
+    },
+    {
+      "ja": "ジフェンヒドラミン",
+      "en": "diphenhydramine"
+    },
+    {
+      "ja": "クロルフェニラミン",
+      "en": "chlorpheniramine"
+    },
+    {
+      "ja": "デキストロメトルファン",
+      "en": "dextromethorphan"
+    },
+    {
+      "ja": "カルボシステイン",
+      "en": "carbocisteine"
+    },
+    {
+      "ja": "アンブロキソール",
+      "en": "ambroxol"
+    },
+    {
+      "ja": "ファモチジン",
+      "en": "famotidine"
+    },
+    {
+      "ja": "ロペラミド",
+      "en": "loperamide"
+    },
+    {
+      "ja": "酸化マグネシウム",
+      "en": "magnesium oxide"
+    },
+    {
+      "ja": "センノシド",
+      "en": "sennosides"
+    },
+    {
+      "ja": "ビサコジル",
+      "en": "bisacodyl"
+    },
+    {
+      "ja": "ミノキシジル",
+      "en": "minoxidil"
+    },
+    {
+      "ja": "テルビナフィン",
+      "en": "terbinafine"
+    },
+    {
+      "ja": "ジクロフェナク",
+      "en": "diclofenac"
+    },
+    {
+      "ja": "フェルビナク",
+      "en": "felbinac"
+    },
+    {
+      "ja": "インドメタシン",
+      "en": "indomethacin"
+    },
+    {
+      "ja": "ヒドロコルチゾン",
+      "en": "hydrocortisone"
+    },
+    {
+      "ja": "ニコチン（禁煙補助）",
+      "en": "nicotine replacement therapy"
+    },
+    {
+      "ja": "トラネキサム酸",
+      "en": "tranexamic acid"
+    },
+    {
+      "ja": "ビタミンB12（メコバラミン）",
+      "en": "mecobalamin"
+    },
+    {
+      "ja": "ビタミンD",
+      "en": "vitamin D supplementation"
+    },
+    {
+      "ja": "葛根湯",
+      "en": "kakkonto"
+    },
+    {
+      "ja": "プソイドエフェドリン",
+      "en": "pseudoephedrine"
+    },
+    {
+      "ja": "オキシメタゾリン",
+      "en": "oxymetazoline"
+    },
+    {
+      "ja": "ケトチフェン",
+      "en": "ketotifen"
+    },
+    {
+      "ja": "クロモグリク酸",
+      "en": "cromolyn sodium"
+    },
+    {
+      "ja": "ポビドンヨード",
+      "en": "povidone-iodine"
+    },
+    {
+      "ja": "アシクロビル",
+      "en": "acyclovir topical"
+    },
+    {
+      "ja": "ビフィズス菌・乳酸菌（整腸）",
+      "en": "probiotics"
+    }
+  ]
+}

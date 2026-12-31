@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """
-sns.py — SNS 投稿エージェント（毎日1本、X と Threads に自動で投稿する）
+sns.py — SNS 投稿エージェント（毎日3本、X と Threads に自動で投稿する）
+
+1日3本（2026-12-31 から。それまでは昼の1本だけ）:
+  朝 morning  上乗せ料金・制度の話。型は曜日で回す（文字だけ／図解／4コマ漫画）。X にリンクは付けない
+  昼 noon     処方薬と市販薬の「同じ点・違う点」と、市販薬の基礎知識。文字だけ。X にリンクは付けない
+  夜 night    文献紹介（agent/sns_lit.py）。PubMed の論文を1本、抄録と照合してから出す。出典のリンクを1つ付ける
+              （X はリンク入りの投稿が1本 0.20 ドル、リンクなしは 0.015 ドル。リンクを付けるのは夜の1本だけ）
 
 何をするか:
-  1) plan  今日の投稿を1本作る
-       - 型は曜日で回す: 月=文字だけ / 火=図解 / 水=4コマ漫画 / 木=文字だけ / 金=図解 / 土=4コマ漫画 / 日=文字だけ
+  1) plan  その時間帯（--slot）の投稿を1本作る。以下は朝・昼の作り方（夜は agent/sns_lit.py）
+       - 型は曜日で回す（朝だけ。昼は文字だけ）: 月=文字だけ / 火=図解 / 水=4コマ漫画 / 木=文字だけ / 金=図解 / 土=4コマ漫画 / 日=文字だけ
        - Claude が web 検索で「今の季節の悩み・話題」「いま伸びている投稿の型（書き出し・構成）」を調べ、
          下の「使ってよい事実」だけを材料に、X 用と Threads 用の文章、図解・漫画の台本を書く
        - 検査に通ったものだけを残す（通らなければ1回だけ書き直させ、それでもだめならその日は投稿しない）
@@ -30,7 +36,7 @@ sns.py — SNS 投稿エージェント（毎日1本、X と Threads に自動�
   THREADS_ACCESS_TOKEN                                Threads に投稿する場合（無ければ Threads は飛ばす）
 
 使い方:
-  python agent/sns.py plan [--format text|card|manga]
+  python agent/sns.py plan [--slot morning|noon|night] [--format text|card|manga]
   python agent/sns.py post
   python agent/sns.py refresh-threads --out FILE      Threads の鍵の期限を延ばす（新しい鍵を FILE に書く）
 """
@@ -65,6 +71,8 @@ JST = dt.timezone(dt.timedelta(hours=9))
 NOW = dt.datetime.now(JST)
 TODAY = NOW.date()
 
+SLOTS = ("morning", "noon", "night")
+SLOT_JA = {"morning": "朝・制度の話", "noon": "昼・薬の豆知識", "night": "夜・文献紹介"}
 FORMAT_BY_WEEKDAY = ["text", "card", "manga", "text", "card", "manga", "text"]   # 月〜日
 FORMAT_JA = {"text": "文字だけ", "card": "図解カード", "manga": "4コマ漫画"}
 WEEKDAY_JA = "月火水木金土日"
@@ -160,22 +168,29 @@ def known_names() -> set[str]:
     return {n for n in names if len(n) >= 3}
 
 
-def build_pack(fmt: str, history: list[dict]) -> dict:
-    """今日の材料: 制度の事実 ＋ 話題の候補（処方薬4つ・基礎知識2つ・制度そのもの）"""
+def build_pack(fmt: str, history: list[dict], slot: str = "morning") -> dict:
+    """今日の材料: 制度の事実 ＋ 話題の候補。
+    朝 = 上乗せ料金の対象の処方薬4つ ＋ 制度そのもの ／ 昼 = 処方薬3つ（同じ点・違う点）＋ 基礎知識3つ"""
     policy = load_policy()
     recent = [h.get("topic") for h in history[-24:]]
     rnd = random.Random(TODAY.isoformat())
     sw = switch_candidates(policy)
     fresh = [c for c in sw if c["key"] not in recent] or sw
-    picks = rnd.sample(fresh, min(4, len(fresh)))
+    rnd = random.Random(f"{TODAY.isoformat()}-{slot}")
+    if slot == "morning":
+        fee = [c for c in fresh if "上乗せ料金: 対象の成分" in c["text"]] or [c for c in sw if "上乗せ料金: 対象の成分" in c["text"]] or fresh
+        picks = rnd.sample(fee, min(4, len(fee)))
+    else:
+        picks = rnd.sample(fresh, min(3, len(fresh)))
     try:
         ev_all = json.loads((ROOT / "data" / "sns" / "evergreen.json").read_text(encoding="utf-8")).get("items", [])
     except (OSError, json.JSONDecodeError):
         ev_all = []
     ev = [{"key": f"ev-{e['id']}", "link": e.get("link", "/"), "text": e["facts"]} for e in ev_all]
     ev_fresh = [e for e in ev if e["key"] not in recent] or ev
-    picks += rnd.sample(ev_fresh, min(2, len(ev_fresh)))
-    if "policy" not in recent[-4:]:
+    if slot != "morning":
+        picks += rnd.sample(ev_fresh, min(3, len(ev_fresh)))
+    if slot == "morning" and "policy" not in recent[-6:]:
         picks.append({"key": "policy", "link": "/otc-similar/", "text": "上乗せ料金の制度そのもの（下の「制度の事実」を使う）"})
 
     start = dt.date.fromisoformat(policy["start_date"])
@@ -187,7 +202,9 @@ def build_pack(fmt: str, history: list[dict]) -> dict:
         head.append(f"上乗せ料金は{start.year}年{start.month}月{start.day}日に始まっている。")
     policy_txt = "\n".join(f"- {f}" for f in policy["facts"])
     topics_txt = "\n\n".join(f"【話題 {c['key']}】\n{c['text']}" for c in picks)
-    text = f"{' '.join(head)}\n\n■ 制度の事実（どの話題でも使ってよい）\n{policy_txt}\n\n■ 今日の話題の候補（この中から1つだけ選ぶ）\n{topics_txt}"
+    angle = ("今回は「朝の投稿」。上乗せ料金（制度・金額の目安）の話を中心にする。" if slot == "morning" else
+             "今回は「昼の投稿」。薬の豆知識（処方薬と市販薬の同じ点・違う点、市販薬の基礎知識）を中心にし、上乗せ料金の金額の話はしない。")
+    text = f"{' '.join(head)} {angle}\n\n■ 制度の事実（どの話題でも使ってよい）\n{policy_txt}\n\n■ 今日の話題の候補（この中から1つだけ選ぶ）\n{topics_txt}"
     return {"text": text, "topics": {c["key"]: c for c in picks}, "source_note": policy["source_note"], "format": fmt}
 
 
@@ -384,13 +401,17 @@ def validate(post: dict, pack: dict, names: set[str]) -> list[str]:
 # ───────────────────────── plan ─────────────────────────
 
 def summary_md(plan: dict) -> str:
-    L = [f"## SNS 投稿 {plan['date']}（{FORMAT_JA[plan['format']]}）", ""]
+    L = [f"## SNS 投稿 {plan['date']} {SLOT_JA.get(plan.get('slot', 'morning'), '')}（{FORMAT_JA[plan['format']]}）", ""]
     if plan.get("errors"):
         L += ["**今日は投稿しません。** 検査に通りませんでした:", ""] + [f"- {e}" for e in plan["errors"]] + [""]
     if plan.get("x"):
         L += [f"話題: `{plan.get('topic')}` ／ 取り入れた流行り: {plan.get('trend', '')}", "",
-              f"### X（{x_length(plan['x'])}/{X_LIMIT}）", "", "```", plan["x"], "```", "",
+              f"### X（{x_length(plan['x']) + (24 if plan.get('x_full') else 0)}/{X_LIMIT}）", "", "```", plan.get("x_full") or plan["x"], "```", "",
               f"### Threads（{len(plan['threads_full'])}字）", "", "```", plan["threads_full"], "```", ""]
+    if plan.get("paper"):
+        pp = plan["paper"]
+        L += [f"論文: {pp['title']}（{pp['journal']}、{pp['year']}年、{pp['kind']}）", "", f"出典: {pp['url']}", "",
+              "照合係の結果:", ""] + [f"- {c}" for c in plan.get("check", [])] + [""]
     if plan.get("image"):
         L += [f"画像: `{plan['image']}`（この実行の Artifacts「sns-agent」に入っています）", "", f"画像の説明: {plan.get('alt', '')}", ""]
     for r in plan.get("results", []):
@@ -398,14 +419,23 @@ def summary_md(plan: dict) -> str:
     return "\n".join(L) + "\n"
 
 
-def plan(fmt_arg: str | None) -> int:
+def plan(fmt_arg: str | None, slot: str = "morning") -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    fmt = fmt_arg or FORMAT_BY_WEEKDAY[TODAY.weekday()]
+    fmt = "text" if slot != "morning" else (fmt_arg or FORMAT_BY_WEEKDAY[TODAY.weekday()])
     history = store.get_json(HISTORY_KEY, {"posts": []}).get("posts", [])
-    pack = build_pack(fmt, history)
     names = known_names()
+    result = {"date": TODAY.isoformat(), "slot": slot, "format": fmt, "errors": []}
+
+    if slot == "night":     # 文献紹介は別の作り方（PubMed で探す → 書く → 照合 → 検査）
+        import sns_lit
+        result.update(sns_lit.plan_lit(sys.modules[__name__], history, names))
+        PLAN.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+        (OUT_DIR / "summary.md").write_text(summary_md(result), encoding="utf-8")
+        print(summary_md(result))
+        return 1 if result["errors"] else 0
+
+    pack = build_pack(fmt, history, slot)
     icons = "、".join(sorted(sns_render.ICONS))
-    result = {"date": TODAY.isoformat(), "format": fmt, "errors": []}
 
     post, errors, retry = None, [], ""
     for attempt in (1, 2):
@@ -436,7 +466,7 @@ def plan(fmt_arg: str | None) -> int:
             data = post[fmt]
             if fmt == "card" and data.get("icon") not in sns_render.ICONS:
                 data["icon"] = ""
-            img = OUT_DIR / f"{TODAY.isoformat()}-{fmt}.png"
+            img = OUT_DIR / f"{TODAY.isoformat()}-{slot}-{fmt}.png"
             # 画像の下に入れる出典。金額の話でない日（基礎知識）は「目安」の注記を付けない
             note = "出典: 厚生労働省・PMDAの公開資料をもとに作成" if post["topic"].startswith("ev-") else pack["source_note"]
             try:
@@ -514,19 +544,23 @@ def post() -> int:
         log("検査に通っていないので投稿しません")
         return 1
     hist = store.get_json(HISTORY_KEY, {"posts": []})
-    entry = next((h for h in hist["posts"] if h.get("date") == p["date"]), None)
+    slot = p.get("slot", "morning")
+    # 同じ日・同じ時間帯は1本だけ。3本に増やす前の記録（slot なし）は昼の12時の投稿なので「昼」として扱う
+    entry = next((h for h in hist["posts"] if h.get("date") == p["date"] and h.get("slot", "noon") == slot), None)
     if entry is None:
-        entry = {"date": p["date"], "format": p["format"], "topic": p["topic"], "trend": p.get("trend", ""),
+        entry = {"date": p["date"], "slot": slot, "format": p["format"], "topic": p["topic"], "trend": p.get("trend", ""),
                  "x": p["x"], "threads": p["threads"]}
+        if p.get("ingredient"):
+            entry["ingredient"] = p["ingredient"]
         hist["posts"].append(entry)
     image = (ROOT / p["image"]).read_bytes() if p.get("image") else None
     results, failed = [], False
 
     if entry.get("x_id"):
-        results.append("X: 今日はもう投稿済み（二重投稿しない）")
+        results.append("X: この時間帯はもう投稿済み（二重投稿しない）")
     elif all(os.environ.get(k) for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET")):
         try:
-            entry["x_id"] = post_x(entry["x"] if entry.get("x") else p["x"], image, p.get("alt", ""))
+            entry["x_id"] = post_x(p.get("x_full") or (entry["x"] if entry.get("x") else p["x"]), image, p.get("alt", ""))
             results.append(f"X: 投稿しました https://x.com/i/status/{entry['x_id']}")
         except Exception as e:  # noqa: BLE001
             failed = True
@@ -535,12 +569,12 @@ def post() -> int:
         results.append("X: 鍵（X_API_KEY など4つ）が未設定なので飛ばしました")
 
     if entry.get("threads_id"):
-        results.append("Threads: 今日はもう投稿済み（二重投稿しない）")
+        results.append("Threads: この時間帯はもう投稿済み（二重投稿しない）")
     elif os.environ.get("THREADS_ACCESS_TOKEN"):
         try:
             url = None
             if image:
-                url = entry.get("image_url") or store.put_image(f"{p['date']}-{p['format']}.png", image)
+                url = entry.get("image_url") or store.put_image(f"{p['date']}-{slot}-{p['format']}.png", image)
                 if not url:
                     raise RuntimeError("画像の置き場（Supabase Storage の sns-images）に上げられなかった")
                 entry["image_url"] = url
@@ -587,11 +621,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("plan"); p.add_argument("--format", choices=["text", "card", "manga"], default=None)
+    p.add_argument("--slot", choices=list(SLOTS), default=os.environ.get("SLOT") or "morning")
     sub.add_parser("post")
     p = sub.add_parser("refresh-threads"); p.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.cmd == "plan":
-        return plan(a.format)
+        return plan(a.format, a.slot)
     if a.cmd == "post":
         return post()
     return refresh_threads(a.out)
