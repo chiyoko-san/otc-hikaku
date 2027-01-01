@@ -4,14 +4,14 @@
 
 /* tailwind.config.ts の brand と同じ値。片方だけ変えないこと */
 :root {
-  --brand: #1f4d3a;
-  --brand-dark: #163a2c;
-  --brand-deep: #1f4d3a;
-  --brand-light: #e8f3ec;
-  --ink: #132A26;
+  --brand: #0b5cab;
+  --brand-dark: #084a8c;
+  --brand-deep: #0b5cab;
+  --brand-light: #e8f1fb;
+  --ink: #14263d;
   --muted: #5C6678;
   --line: #E5E7EB;
-  --bg: #F4F6F5;
+  --bg: #F4F6F9;
 }
 
 html {

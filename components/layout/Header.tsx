@@ -53,7 +53,7 @@ export function Header() {
             href="/"
             className={W ? 'flex-shrink-0 text-xl font-bold tracking-tight text-brand-ink' : 'flex-shrink-0 text-xl font-bold tracking-tight text-white'}
           >
-            クスリノ<em className={W ? 'not-italic text-[#0e7c6b]' : 'not-italic text-brand-bright'}>コンパス</em>
+            クスリノ<em className={W ? 'not-italic text-[#0a78c8]' : 'not-italic text-brand-bright'}>コンパス</em>
           </Link>
 
           {/* PC: 横並びナビ */}

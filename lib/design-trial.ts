@@ -6,6 +6,7 @@
 //   bands:       区切りごとに「白」と「薄い緑」の地を交互に敷く（他社6ページの型）
 //   art:         絵を入れる（最初の画面のイラスト、症状の色つきの丸）。他社に画像0枚のページは無い
 //   compact:     トップを短くする（「今日の薬」をたたむ）。薬を探す他社サイトは画面3枚分未満
+// 試し版D（青ベース）: 値はCと同じ。色は tailwind.config.ts と app/globals.css で青に変えている。
 export const TRIAL = {
   whiteHeader: true,
   bands: true,

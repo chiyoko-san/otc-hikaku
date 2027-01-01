@@ -46,8 +46,8 @@ export default function NameFinder({ names }: { names: OtcSimilarName[] }) {
               className={
                 'min-h-[56px] min-w-[56px] rounded-lg border-2 px-3 text-2xl font-bold ' +
                 (active
-                  ? 'border-[#1f4d3a] bg-[#1f4d3a] text-white'
-                  : 'border-gray-400 bg-white text-gray-900 hover:bg-[#e8f3ec]')
+                  ? 'border-[#0b5cab] bg-[#0b5cab] text-white'
+                  : 'border-gray-400 bg-white text-gray-900 hover:bg-[#e8f1fb]')
               }
             >
               {k}
@@ -68,19 +68,19 @@ export default function NameFinder({ names }: { names: OtcSimilarName[] }) {
             setKana(null);
           }}
           placeholder="例：ロキソニン、ヒルドイド"
-          className="w-full rounded-lg border-2 border-gray-500 px-4 py-3 text-xl leading-relaxed focus:border-[#1f4d3a] focus:outline-none focus:ring-2 focus:ring-[#1f4d3a]"
+          className="w-full rounded-lg border-2 border-gray-500 px-4 py-3 text-xl leading-relaxed focus:border-[#0b5cab] focus:outline-none focus:ring-2 focus:ring-[#0b5cab]"
         />
       </label>
 
       {results && (
-        <div className="mt-6 rounded-xl border-2 border-[#1f4d3a] bg-[#f3f9f5] p-4" aria-live="polite">
+        <div className="mt-6 rounded-xl border-2 border-[#0b5cab] bg-[#f3f9f5] p-4" aria-live="polite">
           {results.length === 0 ? (
             <div>
               <p className="text-lg leading-relaxed">この名前の薬は一覧にありません。</p>
               <p className="mt-2 text-base text-gray-700">
                 名前が違う同じ成分の薬（ジェネリック）は、成分名から探せます。
               </p>
-              <Link href={USE} className="mt-3 inline-block min-h-[48px] rounded-lg border-2 border-[#1f4d3a] bg-white px-4 py-2.5 text-lg font-bold text-[#1f4d3a]">
+              <Link href={USE} className="mt-3 inline-block min-h-[48px] rounded-lg border-2 border-[#0b5cab] bg-white px-4 py-2.5 text-lg font-bold text-[#0b5cab]">
                 用途から探す
               </Link>
             </div>
@@ -100,7 +100,7 @@ export default function NameFinder({ names }: { names: OtcSimilarName[] }) {
                     {n.no != null && n.group && (
                       <Link
                         href={`${USE}${n.group}/#ing-${n.no}`}
-                        className="inline-block min-h-[48px] rounded-lg bg-[#1f4d3a] px-4 py-2.5 text-lg font-bold text-white"
+                        className="inline-block min-h-[48px] rounded-lg bg-[#0b5cab] px-4 py-2.5 text-lg font-bold text-white"
                       >
                         同じ成分の市販薬を見る
                       </Link>
@@ -108,7 +108,7 @@ export default function NameFinder({ names }: { names: OtcSimilarName[] }) {
                     {n.guideSlug && (
                       <Link
                         href={`/switch/${n.guideSlug}/`}
-                        className="inline-block min-h-[48px] rounded-lg border-2 border-[#1f4d3a] bg-white px-4 py-2.5 text-lg font-bold text-[#1f4d3a]"
+                        className="inline-block min-h-[48px] rounded-lg border-2 border-[#0b5cab] bg-white px-4 py-2.5 text-lg font-bold text-[#0b5cab]"
                       >
                         市販薬に替えるときの注意
                       </Link>
