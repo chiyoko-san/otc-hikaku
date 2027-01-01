@@ -215,6 +215,7 @@ def fill_from_supabase(meds: list[dict], sb_rows: list[dict], zero_empty: set[st
     ing_empty_before = {k: sum(1 for m in meds if is_empty(m.get(k))) for k in ing_keys}
 
     name_diff: list[tuple] = []
+    renamed_held = 0
     for m in meds:
         sid = str(m.get(ID_KEY))
         r = sb_by_id.get(sid)
@@ -223,6 +224,11 @@ def fill_from_supabase(meds: list[dict], sb_rows: list[dict], zero_empty: set[st
         if not same_medicine(m, r):
             # 同じ id に別の薬が入っている。別の薬の値で埋めない
             name_diff.append((sid, m.get("name"), r.get("name")))
+            continue
+        if m.get("_renamed_from") is not None and m.get("source") == "pmda":
+            # rename-apply で名前をそろえた隔離中の薬。隔離を外すまでは穴埋めしない
+            # （症状が埋まると、確かめる前に症状ページへ出てしまう）
+            renamed_held += 1
             continue
         for jk, sk in keymap.items():
             cur = m.get(jk)
@@ -256,6 +262,7 @@ def fill_from_supabase(meds: list[dict], sb_rows: list[dict], zero_empty: set[st
         "ing_keys": ing_keys, "ing_before": ing_empty_before, "ing_after": ing_empty_after,
         "only_sb": only_sb,
         "name_diff": name_diff,
+        "renamed_held": renamed_held,
     }
 
 
@@ -358,6 +365,8 @@ def apply_overrides(meds: list[dict], ov: dict) -> tuple[int, int, int]:
 def report_fill(res: dict, meds: list[dict]) -> None:
     out(f"- JSON の薬: {len(meds):,} 件 ／ Supabase と id が一致: {res['matched_ids']:,} 件")
     out(f"- 空欄が1つ以上埋まった薬: **{res['touched']:,} 件**")
+    if res.get("renamed_held"):
+        out(f"- 名前をそろえた隔離中の薬（隔離を外すまで穴埋めしない）: **{res['renamed_held']:,} 件**")
     nd = res.get("name_diff") or []
     out(f"- 同じ id でも名前が違うので、穴埋めを見送った薬: **{len(nd):,} 件**")
     if nd:
