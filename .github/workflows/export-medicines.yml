@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "overrides-only＝手直しだけ ／ preview＝何件埋まるか見るだけ ／ apply＝書き込む ／ rename-preview＝隔離中の薬の名前の置き換えを下見（読むだけ）"
+        description: "overrides-only＝手直しだけ ／ preview＝何件埋まるか見るだけ ／ apply＝書き込む ／ rename-preview＝隔離中の薬の名前の置き換えを下見（読むだけ） ／ rename-apply＝置き換える（main では動かない。ブランチで実行して PR にする）"
         type: choice
         options:
           - overrides-only
           - preview
           - apply
           - rename-preview
+          - rename-apply
         default: overrides-only
   schedule:
     - cron: "0 20 * * 6"   # 毎週日曜 05:00 JST（apply）
@@ -29,20 +30,33 @@ jobs:
     env:
       MODE: ${{ github.event.inputs.mode || 'apply' }}
     steps:
+      - name: rename-apply は main では動かさない
+        if: env.MODE == 'rename-apply' && github.ref == 'refs/heads/main'
+        run: |
+          echo "❌ rename-apply は約3,000件を書き換えるので、main に直接は入れません。ブランチを選んで実行し、PR にしてください。" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      - name: ページの住所を確かめる道具を用意（rename-apply のときだけ）
+        if: env.MODE == 'rename-apply'
+        run: |
+          npx -y -p typescript@5 tsc lib/slug.ts --outDir /tmp/slugjs --module commonjs --target es2019 --skipLibCheck --esModuleInterop
+          ls -la /tmp/slugjs/slug.js
+
       - name: Export
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SLUG_JS_DIR: /tmp/slugjs
         run: python scripts/export_medicines.py --mode "$MODE"
 
       - name: Commit
-        if: env.MODE == 'apply' || env.MODE == 'overrides-only'
+        if: env.MODE == 'apply' || env.MODE == 'overrides-only' || env.MODE == 'rename-apply'
         run: |
           if git diff --quiet -- data/medicines.json; then
             echo "変更なし"
