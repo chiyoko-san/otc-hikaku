@@ -953,7 +953,7 @@ export default async function MedicineDetailPage({ params }: Props) {
             (isDrowsyMedicine(med) ? '\n眠気あり・服用後の運転はできません' : '')
           }
           url={`${SITE_URL}/medicines/${med.slug}/`}
-          xText={`${med.name}の成分と注意点を調べた。${(med.ings || []).slice(0, 3).join('、')}${(med.ings || []).length > 3 ? ' など' : ''}。市販薬7,500品を成分で比べられる。`}
+          xText={`${med.name}の成分と注意点を調べた。${(med.ings || []).slice(0, 3).join('、')}${(med.ings || []).length > 3 ? ' など' : ''}。市販薬${getAllMedicines().length.toLocaleString('ja-JP')}品を成分で比べられる。`}
           hashtags={['市販薬', 'クスリノコンパス']}
         />
 

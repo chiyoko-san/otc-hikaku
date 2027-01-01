@@ -1,6 +1,9 @@
 import Link from 'next/link';
+import { getAllMedicines } from '@/lib/medicines';
 
 export function Footer() {
+  // 掲載数はトップページと同じ数え方にそろえる（数字を手で書かない）
+  const total = getAllMedicines().length;
   return (
     <footer className="bg-brand-ink text-white">
       <div className="container-wide grid grid-cols-1 gap-8 py-10 md:grid-cols-4">
@@ -9,7 +12,7 @@ export function Footer() {
             クスリノ<em className="not-italic text-brand-bright">コンパス</em>
           </div>
           <p className="text-sm text-white/80">
-            市販薬7,500品を成分・効能・リスク区分から無料で比較。広告・案件なし。
+            市販薬{total.toLocaleString('ja-JP')}品を成分・効能・リスク区分から無料で比較。広告・案件なし。
           </p>
         </div>
         <div>
