@@ -44,7 +44,7 @@ export default function OtcSimilarPriceTable({
             {items.map((i) => (
               <tr key={i.code} className="border-t-2 border-gray-200 align-top">
                 <td className="px-3 py-2">
-                  <Link href={`/otc-similar/item/${i.code}/`} className="font-bold text-[#1f4d3a] underline">
+                  <Link href={`/otc-similar/item/${i.code}/`} className="font-bold text-[#0b5cab] underline">
                     {i.name}
                   </Link>
                   <div className="text-base text-gray-600">
@@ -67,7 +67,7 @@ export default function OtcSimilarPriceTable({
                 <td className="whitespace-nowrap px-3 py-2">
                   <Link
                     href={`/otc-similar/simulator/?item=${i.code}`}
-                    className="inline-block min-h-[44px] rounded-lg border-2 border-[#1f4d3a] bg-white px-3 py-2 text-base font-bold text-[#1f4d3a]"
+                    className="inline-block min-h-[44px] rounded-lg border-2 border-[#0b5cab] bg-white px-3 py-2 text-base font-bold text-[#0b5cab]"
                   >
                     自分の量で
                   </Link>

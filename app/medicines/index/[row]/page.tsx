@@ -89,7 +89,7 @@ export default function MedicineIndexRowPage({ params }: Props) {
       ))}
 
       <p className="mt-10 text-base text-gray-600">
-        <Link href="/medicines/index/" className="font-bold text-brand underline underline-offset-4">ほかの行を見る</Link>
+        <Link href="/medicines/index/" className="font-bold text-brand-ink underline underline-offset-4">ほかの行を見る</Link>
       </p>
     </div>
   );

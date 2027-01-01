@@ -72,7 +72,7 @@ export default function OtcSimilarFinder({
       {/* ① 薬の名前で探す */}
       <section id="find-by-name" className="scroll-mt-24">
         <h2 className="text-2xl font-bold leading-snug md:text-3xl">
-          <span className="mr-2 inline-block rounded-full bg-[#1f4d3a] px-3 py-0.5 text-lg text-white align-middle">1</span>
+          <span className="mr-2 inline-block rounded-full bg-[#0b5cab] px-3 py-0.5 text-lg text-white align-middle">1</span>
           あなたの薬は対象？ 名前で探す
         </h2>
         <p className="mt-2 text-lg leading-relaxed">
@@ -90,7 +90,7 @@ export default function OtcSimilarFinder({
               setKana(null);
             }}
             placeholder="例：ロキソニン、ヒルドイド"
-            className="w-full rounded-lg border-2 border-gray-500 px-4 py-3 text-xl leading-relaxed focus:border-[#1f4d3a] focus:outline-none focus:ring-2 focus:ring-[#1f4d3a]"
+            className="w-full rounded-lg border-2 border-gray-500 px-4 py-3 text-xl leading-relaxed focus:border-[#0b5cab] focus:outline-none focus:ring-2 focus:ring-[#0b5cab]"
           />
         </label>
 
@@ -109,8 +109,8 @@ export default function OtcSimilarFinder({
                 className={
                   'min-h-[52px] min-w-[52px] rounded-lg border-2 px-3 text-xl font-bold ' +
                   (active
-                    ? 'border-[#1f4d3a] bg-[#1f4d3a] text-white'
-                    : 'border-gray-400 bg-white text-gray-900 hover:bg-[#e8f3ec]')
+                    ? 'border-[#0b5cab] bg-[#0b5cab] text-white'
+                    : 'border-gray-400 bg-white text-gray-900 hover:bg-[#e8f1fb]')
                 }
               >
                 {k}
@@ -120,7 +120,7 @@ export default function OtcSimilarFinder({
         </div>
 
         {showingIndex && (
-          <div className="mt-5 rounded-lg border-2 border-[#1f4d3a] bg-[#f3f9f5] p-4">
+          <div className="mt-5 rounded-lg border-2 border-[#0b5cab] bg-[#f3f9f5] p-4">
             {filteredNames.length === 0 ? (
               <p className="text-lg leading-relaxed">
                 この名前の薬は一覧にありません。成分名でも探せます。下の「用途で探す」もお試しください。
@@ -137,7 +137,7 @@ export default function OtcSimilarFinder({
                       {n.no != null && (
                         <a
                           href={`#ing-${n.no}`}
-                          className="inline-block min-h-[48px] rounded-lg bg-[#1f4d3a] px-4 py-2.5 text-lg font-bold text-white"
+                          className="inline-block min-h-[48px] rounded-lg bg-[#0b5cab] px-4 py-2.5 text-lg font-bold text-white"
                         >
                           同じ成分の市販薬を見る
                         </a>
@@ -145,7 +145,7 @@ export default function OtcSimilarFinder({
                       {n.guideSlug && (
                         <Link
                           href={`/switch/${n.guideSlug}/`}
-                          className="inline-block min-h-[48px] rounded-lg border-2 border-[#1f4d3a] bg-white px-4 py-2.5 text-lg font-bold text-[#1f4d3a]"
+                          className="inline-block min-h-[48px] rounded-lg border-2 border-[#0b5cab] bg-white px-4 py-2.5 text-lg font-bold text-[#0b5cab]"
                         >
                           市販薬に替えるときの注意
                         </Link>
@@ -162,7 +162,7 @@ export default function OtcSimilarFinder({
       {/* ② 用途で探す */}
       <section id="find-by-use" className="mt-12 scroll-mt-24">
         <h2 className="text-2xl font-bold leading-snug md:text-3xl">
-          <span className="mr-2 inline-block rounded-full bg-[#1f4d3a] px-3 py-0.5 text-lg text-white align-middle">2</span>
+          <span className="mr-2 inline-block rounded-full bg-[#0b5cab] px-3 py-0.5 text-lg text-white align-middle">2</span>
           用途で探す（対象77成分のすべて）
         </h2>
         <p className="mt-2 text-lg leading-relaxed">
@@ -173,7 +173,7 @@ export default function OtcSimilarFinder({
             <a
               key={g.key}
               href={`#group-${g.key}`}
-              className="inline-block min-h-[48px] rounded-lg border-2 border-gray-400 bg-white px-4 py-2.5 text-lg font-bold text-gray-900 hover:bg-[#e8f3ec]"
+              className="inline-block min-h-[48px] rounded-lg border-2 border-gray-400 bg-white px-4 py-2.5 text-lg font-bold text-gray-900 hover:bg-[#e8f1fb]"
             >
               {g.label}
             </a>
@@ -185,7 +185,7 @@ export default function OtcSimilarFinder({
           if (groupRows.length === 0) return null;
           return (
             <div key={g.key} id={`group-${g.key}`} className="mt-10 scroll-mt-24">
-              <h3 className="border-l-8 border-[#1f4d3a] pl-3 text-2xl font-bold">{g.label}</h3>
+              <h3 className="border-l-8 border-[#0b5cab] pl-3 text-2xl font-bold">{g.label}</h3>
               <p className="mt-1 text-lg text-gray-800">{g.lead}</p>
               <ul className="mt-4 space-y-4">
                 {groupRows.map((r) => (
@@ -222,7 +222,7 @@ export default function OtcSimilarFinder({
                             <li key={m.slug}>
                               <Link
                                 href={`/medicines/${m.slug}/`}
-                                className="inline-block min-h-[48px] rounded-lg border-2 border-[#1f4d3a] bg-[#e8f3ec] px-4 py-2.5 text-lg font-bold text-[#1f4d3a]"
+                                className="inline-block min-h-[48px] rounded-lg border-2 border-[#0b5cab] bg-[#e8f1fb] px-4 py-2.5 text-lg font-bold text-[#0b5cab]"
                               >
                                 {m.name}
                               </Link>
@@ -238,7 +238,7 @@ export default function OtcSimilarFinder({
                           <Link
                             key={gd.slug}
                             href={`/switch/${gd.slug}/`}
-                            className="inline-block min-h-[48px] rounded-lg bg-[#1f4d3a] px-4 py-2.5 text-lg font-bold text-white"
+                            className="inline-block min-h-[48px] rounded-lg bg-[#0b5cab] px-4 py-2.5 text-lg font-bold text-white"
                           >
                             {gd.rxName}を市販薬に替えるときの注意
                           </Link>

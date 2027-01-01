@@ -220,7 +220,7 @@ export default async function IngredientDetailPage({ params }: Props) {
             <p className="mt-4">
               <a
                 href="#products"
-                className="text-base font-semibold text-brand underline underline-offset-2"
+                className="text-base font-semibold text-brand-ink underline underline-offset-2"
               >
                 ↓ {ing.name}を含む製品 {meds.length} 品を見る
               </a>
@@ -257,7 +257,7 @@ export default async function IngredientDetailPage({ params }: Props) {
                 <li key={f.no}>
                   <Link
                     href={`/otc-similar/ingredient/${f.no}/`}
-                    className="text-base font-semibold text-brand underline underline-offset-2"
+                    className="text-base font-semibold text-brand-ink underline underline-offset-2"
                   >
                     → {f.name}の処方薬と上乗せ額を見る
                   </Link>

@@ -577,7 +577,7 @@ export function MedicineBrowser({
                         <button
                           type="button"
                           onClick={clearAll}
-                          className="min-h-[44px] px-2 text-base font-bold text-brand underline underline-offset-4"
+                          className="min-h-[44px] px-2 text-base font-bold text-brand-ink underline underline-offset-4"
                         >
                           すべて外す
                         </button>
@@ -646,7 +646,7 @@ export function MedicineBrowser({
                           </p>
                         )}
 
-                        <span className="mt-auto pt-3 text-base font-bold text-brand">
+                        <span className="mt-auto pt-3 text-base font-bold text-brand-ink">
                           成分・注意を見る ›
                         </span>
                       </Link>

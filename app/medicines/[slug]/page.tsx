@@ -352,7 +352,7 @@ export default async function MedicineDetailPage({ params }: Props) {
             <div className="flex gap-3 py-2.5">
               <dt className="w-[5.5em] flex-none text-gray-600">薬の種類</dt>
               <dd className="min-w-0 flex-1">
-                <Link href={`/categories/${med.cat}/`} className="font-bold text-brand underline underline-offset-4">
+                <Link href={`/categories/${med.cat}/`} className="font-bold text-brand-ink underline underline-offset-4">
                   {getCategoryLabel(med.cat)}
                 </Link>
               </dd>
@@ -453,7 +453,7 @@ export default async function MedicineDetailPage({ params }: Props) {
                   <li key={i} className="rounded-xl border border-gray-300 bg-white p-3">
                     <div className="flex items-baseline justify-between gap-3">
                       {slug ? (
-                        <Link href={`/ingredients/${slug}/`} className="min-w-0 break-words text-lg font-bold text-brand underline underline-offset-4">
+                        <Link href={`/ingredients/${slug}/`} className="min-w-0 break-words text-lg font-bold text-brand-ink underline underline-offset-4">
                           {norm}
                         </Link>
                       ) : (
@@ -593,7 +593,7 @@ export default async function MedicineDetailPage({ params }: Props) {
                 <li key={s.slug}>
                   <Link
                     href={`/switch/${s.slug}/`}
-                    className="inline-flex min-h-[44px] items-center text-base font-bold text-brand underline underline-offset-4"
+                    className="inline-flex min-h-[44px] items-center text-base font-bold text-brand-ink underline underline-offset-4"
                   >
                     → {s.rxName}と同じ成分の市販薬を見る
                   </Link>
@@ -786,7 +786,7 @@ export default async function MedicineDetailPage({ params }: Props) {
               <p className="mt-3">
                 <Link
                   href={`/ingredients/${firstIngSlug}/`}
-                  className="text-base font-semibold text-brand hover:underline"
+                  className="text-base font-semibold text-brand-ink hover:underline"
                 >
                   → {firstIngNorm}を含む市販薬をすべて見る
                 </Link>
@@ -900,7 +900,7 @@ export default async function MedicineDetailPage({ params }: Props) {
               ))}
             </ul>
             <p className="mt-3">
-              <Link href="/columns/" className="text-base font-semibold text-brand hover:underline">
+              <Link href="/columns/" className="text-base font-semibold text-brand-ink hover:underline">
                 → コラム一覧を見る
               </Link>
             </p>

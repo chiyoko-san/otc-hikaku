@@ -148,7 +148,7 @@ export default async function OtcSimilarIngredientPage({ params }: { params: Par
           <ul className="mt-3 flex flex-wrap gap-2">
             {otc.items.map((m) => (
               <li key={m.slug}>
-                <Link href={`/medicines/${m.slug}/`} className="inline-block min-h-[48px] rounded-lg border-2 border-[#1f4d3a] bg-[#e8f3ec] px-4 py-2.5 text-lg font-bold text-[#1f4d3a]">
+                <Link href={`/medicines/${m.slug}/`} className="inline-block min-h-[48px] rounded-lg border-2 border-[#0b5cab] bg-[#e8f1fb] px-4 py-2.5 text-lg font-bold text-[#0b5cab]">
                   {m.name}
                 </Link>
               </li>
@@ -158,7 +158,7 @@ export default async function OtcSimilarIngredientPage({ params }: { params: Par
         {guides.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {guides.map((g) => (
-              <Link key={g.slug} href={`/switch/${g.slug}/`} className="inline-block min-h-[48px] rounded-lg bg-[#1f4d3a] px-4 py-2.5 text-lg font-bold text-white">
+              <Link key={g.slug} href={`/switch/${g.slug}/`} className="inline-block min-h-[48px] rounded-lg bg-[#0b5cab] px-4 py-2.5 text-lg font-bold text-white">
                 {g.rxName}を市販薬に替えるときの注意
               </Link>
             ))}
@@ -190,7 +190,7 @@ export default async function OtcSimilarIngredientPage({ params }: { params: Par
 
       {group && (
         <p className="mt-6">
-          <Link href={OTC_SIMILAR_PATHS.group(group.key)} className="font-bold text-[#1f4d3a] underline">
+          <Link href={OTC_SIMILAR_PATHS.group(group.key)} className="font-bold text-[#0b5cab] underline">
             {group.label}のほかの対象成分を見る →
           </Link>
         </p>

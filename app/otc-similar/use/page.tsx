@@ -50,7 +50,7 @@ export default function OtcSimilarUseIndexPage() {
                 className="flex min-h-[80px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 hover:border-brand"
               >
                 <span className="block">
-                  <span className="block text-lg font-bold text-brand md:text-xl">{g.label}</span>
+                  <span className="block text-lg font-bold text-brand-ink md:text-xl">{g.label}</span>
                   <span className="mt-1 block text-sm text-gray-600 md:text-base">{g.lead}・対象{count}成分</span>
                 </span>
                 <span className="shrink-0 text-2xl text-brand" aria-hidden="true">›</span>
@@ -62,7 +62,7 @@ export default function OtcSimilarUseIndexPage() {
 
       <p className="mt-10 text-base md:text-lg">
         薬の名前がわかる場合は、
-        <Link href={OTC_SIMILAR_PATHS.name} className="font-bold text-brand underline underline-offset-4">薬の名前で探す</Link>
+        <Link href={OTC_SIMILAR_PATHS.name} className="font-bold text-brand-ink underline underline-offset-4">薬の名前で探す</Link>
         のほうが早く見つかります。
       </p>
     </div>

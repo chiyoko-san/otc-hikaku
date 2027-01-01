@@ -44,7 +44,7 @@ export async function ogImage(opts: {
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          background: '#1f4d3a',
+          background: '#0b5cab',
           color: '#ffffff',
           padding: '52px 64px',
           fontFamily: 'NotoSansJP',

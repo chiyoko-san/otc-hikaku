@@ -214,7 +214,7 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
                 {siblings.map((s) => (
                   <tr key={s.code} className="border-t border-gray-200">
                     <td className="px-3 py-2">
-                      <Link href={OTC_SIMILAR_PATHS.item(s.code)} className="font-bold text-brand underline underline-offset-4">{s.name}</Link>
+                      <Link href={OTC_SIMILAR_PATHS.item(s.code)} className="font-bold text-brand-ink underline underline-offset-4">{s.name}</Link>
                       <span className="ml-2 text-sm text-gray-600">{s.spec}{s.kind === '後発' ? '・ジェネリック' : s.kind === '先発' ? '・先発' : ''}</span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-2">{yen(unitPrice(s))}<span className="text-sm text-gray-600">／{unitLabel(s.spec)}</span></td>
@@ -226,7 +226,7 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
           </div>
           {ing && (
             <p className="mt-3">
-              <Link href={OTC_SIMILAR_PATHS.ingredient(ing.no)} className="text-base font-bold text-brand underline underline-offset-4 md:text-lg">
+              <Link href={OTC_SIMILAR_PATHS.ingredient(ing.no)} className="text-base font-bold text-brand-ink underline underline-offset-4 md:text-lg">
                 {ing.name}の処方薬をすべて見る ›
               </Link>
             </p>
@@ -287,8 +287,8 @@ export default async function OtcSimilarItemPage({ params }: { params: Params | 
       </section>
 
       <p className="mt-8 text-base md:text-lg">
-        制度の説明は<Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand underline underline-offset-4">こちら</Link>。
-        お薬手帳を撮って全部まとめて調べるなら<Link href={OTC_SIMILAR_PATHS.photo} className="font-bold text-brand underline underline-offset-4">撮るだけ</Link>。
+        制度の説明は<Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand-ink underline underline-offset-4">こちら</Link>。
+        お薬手帳を撮って全部まとめて調べるなら<Link href={OTC_SIMILAR_PATHS.photo} className="font-bold text-brand-ink underline underline-offset-4">撮るだけ</Link>。
       </p>
     </div>
   );

@@ -179,7 +179,7 @@ export default function Simulator({ items }: { items: SlimItem[] }) {
         {!q && picked.length === 0 && (
           <p className="mt-3 text-base text-gray-700">
             薬が多いときは
-            <Link href="/otc-similar/photo/" className="font-bold text-brand underline">お薬手帳を撮るだけ</Link>
+            <Link href="/otc-similar/photo/" className="font-bold text-brand-ink underline">お薬手帳を撮るだけ</Link>
             で全部まとめて入れられます。
           </p>
         )}

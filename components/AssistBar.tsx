@@ -30,8 +30,8 @@ function applySize(key: SizeKey) {
   }
 }
 
-/** 文字サイズ切替ボタン。ヘッダー(濃い背景)用の配色 */
-export function FontSizeButton() {
+/** 文字サイズ切替ボタン。tone="dark" は濃い背景のヘッダー用、"light" は白いヘッダー用の配色 */
+export function FontSizeButton({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const [size, setSize] = useState<SizeKey>('std');
 
   useEffect(() => {
@@ -57,7 +57,11 @@ export function FontSizeButton() {
     <button
       type="button"
       onClick={next}
-      className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-white/50 px-3 text-sm font-bold text-white hover:bg-white/10"
+      className={
+        tone === 'light'
+          ? 'inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-gray-400 px-3 text-sm font-bold text-brand-ink hover:bg-brand-light'
+          : 'inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-white/50 px-3 text-sm font-bold text-white hover:bg-white/10'
+      }
       aria-label={`文字の大きさを変える(今は${current.label})`}
     >
       <span aria-hidden="true">文字</span>
@@ -85,7 +89,7 @@ export function NoticeBar() {
           <span className="sm:hidden">2027年3月〜 病院の薬の一部に上乗せ料金</span>
           <span className="hidden sm:inline">2027年3月から、病院の薬の一部に「上乗せ料金」が始まります</span>
         </p>
-        <span className="shrink-0 text-sm font-bold text-brand underline underline-offset-4 md:text-base">
+        <span className="shrink-0 text-sm font-bold text-brand-ink underline underline-offset-4 md:text-base">
           くわしく ›
         </span>
       </div>
@@ -110,7 +114,7 @@ export function FloatingTools() {
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="flex h-12 w-12 items-center justify-center rounded-full border border-gray-300 bg-white/95 text-lg font-bold text-brand shadow-md"
+        className="flex h-12 w-12 items-center justify-center rounded-full border border-gray-300 bg-white/95 text-lg font-bold text-brand-ink shadow-md"
         aria-label="ページの上へ"
       >
         ↑

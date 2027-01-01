@@ -28,7 +28,7 @@ export default function PharmacyKit({
   return (
     <div className="mt-8">
       {/* 操作部（印刷時は非表示） */}
-      <div className="print:hidden rounded-xl border-2 border-[#1f4d3a] bg-[#f3f9f5] p-5">
+      <div className="print:hidden rounded-xl border-2 border-[#0b5cab] bg-[#f3f9f5] p-5">
         <label className="block">
           <span className="text-xl font-bold">薬局・医療機関名（POPに印字されます。空欄でも可）</span>
           <input
@@ -36,7 +36,7 @@ export default function PharmacyKit({
             value={pharmacy}
             onChange={(e) => setPharmacy(e.target.value)}
             placeholder="例：○○薬局 △△店"
-            className="mt-2 w-full rounded-lg border-2 border-gray-500 px-4 py-3 text-xl focus:border-[#1f4d3a] focus:outline-none focus:ring-2 focus:ring-[#1f4d3a]"
+            className="mt-2 w-full rounded-lg border-2 border-gray-500 px-4 py-3 text-xl focus:border-[#0b5cab] focus:outline-none focus:ring-2 focus:ring-[#0b5cab]"
           />
         </label>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="印刷するもの">
@@ -44,7 +44,7 @@ export default function PharmacyKit({
             type="button"
             onClick={() => setSheet('pop')}
             aria-pressed={sheet === 'pop'}
-            className={'min-h-[52px] rounded-lg border-2 px-4 text-lg font-bold ' + (sheet === 'pop' ? 'border-[#1f4d3a] bg-[#1f4d3a] text-white' : 'border-gray-400 bg-white')}
+            className={'min-h-[52px] rounded-lg border-2 px-4 text-lg font-bold ' + (sheet === 'pop' ? 'border-[#0b5cab] bg-[#0b5cab] text-white' : 'border-gray-400 bg-white')}
           >
             患者さん向けPOP（A4）
           </button>
@@ -52,7 +52,7 @@ export default function PharmacyKit({
             type="button"
             onClick={() => setSheet('list')}
             aria-pressed={sheet === 'list'}
-            className={'min-h-[52px] rounded-lg border-2 px-4 text-lg font-bold ' + (sheet === 'list' ? 'border-[#1f4d3a] bg-[#1f4d3a] text-white' : 'border-gray-400 bg-white')}
+            className={'min-h-[52px] rounded-lg border-2 px-4 text-lg font-bold ' + (sheet === 'list' ? 'border-[#0b5cab] bg-[#0b5cab] text-white' : 'border-gray-400 bg-white')}
           >
             薬剤師向け 対象77成分早見表（A4）
           </button>
@@ -80,13 +80,13 @@ export default function PharmacyKit({
               いつもの負担に加えて<strong>薬代の4分の1</strong>を追加でお支払いいただきます。
             </p>
 
-            <div className="mt-6 flex items-center gap-6 rounded-xl border-4 border-[#1f4d3a] p-5">
+            <div className="mt-6 flex items-center gap-6 rounded-xl border-4 border-[#0b5cab] p-5">
               <div className="shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={QR_SRC} alt="QRコード（お薬手帳を撮るだけ）" style={{ width: '52mm', height: '52mm' }} />
               </div>
               <div>
-                <p className="text-3xl font-bold leading-snug text-[#1f4d3a]">お薬手帳を<br />撮るだけ</p>
+                <p className="text-3xl font-bold leading-snug text-[#0b5cab]">お薬手帳を<br />撮るだけ</p>
                 <p className="mt-2 text-xl leading-relaxed">
                   スマートフォンでQRコードを読み取り、お薬手帳の写真を撮ると、
                   <strong>あなたの薬が対象かどうか</strong>と<strong>いくら増えるか</strong>がその場でわかります。
@@ -101,7 +101,7 @@ export default function PharmacyKit({
               <li>・薬をやめたり変えたりする前に、必ずご相談ください</li>
             </ul>
 
-            <div className="mt-8 border-t-4 border-[#1f4d3a] pt-4">
+            <div className="mt-8 border-t-4 border-[#0b5cab] pt-4">
               <p className="text-2xl font-bold">ご相談はこちら</p>
               <p className="mt-1 text-3xl font-bold" style={{ minHeight: '2.5rem' }}>{pharmacy || '　'}</p>
             </div>
@@ -122,7 +122,7 @@ export default function PharmacyKit({
             <div className="mt-3 columns-2 gap-4">
               {groups.map((g) => (
                 <div key={g.label} className="mb-3 break-inside-avoid">
-                  <p className="border-l-4 border-[#1f4d3a] pl-2 text-base font-bold">{g.label}</p>
+                  <p className="border-l-4 border-[#0b5cab] pl-2 text-base font-bold">{g.label}</p>
                   <ul className="mt-1">
                     {g.ingredients.map((i) => (
                       <li key={i.no} className="flex gap-1">

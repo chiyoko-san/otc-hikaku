@@ -85,7 +85,7 @@ export default function SymptomsIndexPage() {
                     href={`/symptoms/${s.slug}/`}
                     className="flex min-h-[56px] flex-col justify-center rounded-xl border border-gray-300 bg-white px-3 py-2 hover:border-brand hover:bg-brand-light"
                   >
-                    <span className="text-lg font-bold leading-tight text-brand">{s.name}</span>
+                    <span className="text-lg font-bold leading-tight text-brand-ink">{s.name}</span>
                     <span className="text-sm text-gray-600">{s.count.toLocaleString('ja-JP')}品</span>
                   </Link>
                 </li>
