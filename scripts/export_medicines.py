@@ -20,6 +20,7 @@ Supabase の medicines テーブル → data/medicines.json の空欄を埋め�
     突き合わせると別の薬の値が入るため。件数と例を報告する
 """
 import argparse
+import collections
 import json
 import os
 import re
@@ -391,9 +392,104 @@ def report_fill(res: dict, meds: list[dict]) -> None:
         out(f"  - 例: {' ／ '.join(ex)}")
 
 
+# ---------- 名前の置き換えの下見（読むだけ） ----------
+
+QUARANTINE_MIN_ID = 1_000_000   # lib/indexable.ts の isQuarantinedMedicine と同じ決まり（id 100万以上 かつ source が pmda）
+
+
+def _first(row: dict, keys) -> str:
+    for k in keys:
+        v = row.get(k)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return ""
+
+
+def _ing_set(v) -> frozenset:
+    """成分の見比べ用: かっこ（分量）を外し、全角半角と空白をそろえた名前の集まり"""
+    if isinstance(v, str):
+        try:
+            v = json.loads(v)
+        except ValueError:
+            v = re.split(r"[、,，\n]", v)
+    names = set()
+    for x in v or []:
+        if isinstance(x, dict):
+            x = x.get("name") or x.get("成分") or ""
+        n = norm_name(re.sub(r"[(（][^)）]*[)）]", "", str(x or "")))
+        if n:
+            names.add(n)
+    return frozenset(names)
+
+
+def rename_preview(meds: list[dict], sb_rows: list[dict]) -> None:
+    """検索に出していない薬（隔離中）について、名前を Supabase の同じ id の名前に置き換えたらどうなるかを数える。
+    何も書き換えない。2027-01-01 の調べで、隔離中の行は「名前・メーカーはその薬、成分・効能は別の薬」のまざった行だと分かった。
+    置き換えてよいのは、成分が Supabase の同じ id と一致する行（＝行の中身が Supabase 側の薬）だけ、という前提を確かめる"""
+    sb_by_id = {str(r.get(ID_KEY)): r for r in sb_rows}
+    cols = sorted({k for r in sb_rows[:50] for k in r})
+    ing_cols = ingredient_keys(cols)
+    out("### 名前の置き換えの下見（読むだけ。ファイルも Supabase も書き換えていません）")
+    out(f"- Supabase の列: {', '.join(cols)}")
+    out(f"- 成分として見た列: {', '.join(ing_cols) or '（見つからない）'}")
+
+    quarantined = [m for m in meds if isinstance(m.get(ID_KEY), int) and m[ID_KEY] >= QUARANTINE_MIN_ID and m.get("source") == "pmda"]
+    q_ids = {id(m) for m in quarantined}
+    live_names = collections.Counter(norm_name(m.get("name")) for m in meds if id(m) not in q_ids)
+    q_names = collections.Counter(norm_name(m.get("name")) for m in quarantined)
+
+    rows = []           # (区分, id, JSON の名前, Supabase の名前, メーカー同じか, だぶり)
+    cnt = collections.Counter()
+    new_names = collections.Counter()
+    for m in quarantined:
+        r = sb_by_id.get(str(m[ID_KEY]))
+        if not r:
+            cnt["Supabase に同じ id が無い"] += 1
+            rows.append(("id無し", m[ID_KEY], m.get("name", ""), "", "", ""))
+            continue
+        a, b = norm_name(m.get("name")), norm_name(r.get("name"))
+        if a == b:
+            cnt["名前が同じ（置き換え不要）"] += 1
+            continue
+        sb_ings = frozenset().union(*[_ing_set(r.get(c)) for c in ing_cols]) if ing_cols else frozenset()
+        same_ings = bool(sb_ings) and _ing_set(m.get("ings")) == sb_ings
+        maker_same = norm_name(m.get("maker")) == norm_name(_first(r, ("maker", "manufacturer", "company", "seller")))
+        if not same_ings:
+            cnt["名前も成分も違う（置き換えない）"] += 1
+            rows.append(("成分も違う", m[ID_KEY], m.get("name", ""), r.get("name", ""), "同" if maker_same else "違", ""))
+            continue
+        dup = "検索に出ている薬と同じ名前" if live_names[b] else ("隔離中の別の行と同じ名前" if q_names[b] else "サイトに無い名前")
+        new_names[b] += 1
+        cnt["名前が違い、成分は一致（置き換えの候補）"] += 1
+        cnt[f"  うち {dup}"] += 1
+        cnt["  うち メーカーは今も同じ" if maker_same else "  うち メーカーも違う"] += 1
+        rows.append(("候補", m[ID_KEY], m.get("name", ""), r.get("name", ""), "同" if maker_same else "違", dup))
+
+    out(f"- 隔離中の薬（id {QUARANTINE_MIN_ID:,} 以上・source が pmda）: **{len(quarantined):,} 件**")
+    order = ["名前が同じ（置き換え不要）", "名前が違い、成分は一致（置き換えの候補）", "  うち 隔離中の別の行と同じ名前",
+             "  うち 検索に出ている薬と同じ名前", "  うち サイトに無い名前", "  うち メーカーは今も同じ", "  うち メーカーも違う",
+             "名前も成分も違う（置き換えない）", "Supabase に同じ id が無い"]
+    for k in order + [k for k in cnt if k not in order]:
+        if k in cnt:
+            out(f"- {k}: **{cnt[k]:,} 件**")
+    clash = sum(v for v in new_names.values() if v > 1)
+    out(f"- 置き換え後の名前が、候補どうしで重なる: **{clash:,} 件**（{sum(1 for v in new_names.values() if v > 1):,} 種類の名前）")
+    out("")
+    out("例（最大40件）: 区分｜id｜今の名前 → Supabase の名前｜メーカー｜置き換え後の名前がどこにあるか")
+    for kind in ("候補", "成分も違う", "id無し"):
+        for r in [x for x in rows if x[0] == kind][: (30 if kind == "候補" else 5)]:
+            out(f"- {r[0]}｜{r[1]}｜{short(r[2], 30)} → {short(r[3], 30)}｜{r[4]}｜{r[5]}")
+    out("")
+    # 全件はログにだけ出す（Step Summary には載せない）
+    print("--- 全件（ログのみ） ---")
+    for r in rows:
+        print("\t".join(str(x) for x in r))
+    print("--- 全件ここまで ---")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["overrides-only", "preview", "apply"], default="preview")
+    ap.add_argument("--mode", choices=["overrides-only", "preview", "apply", "rename-preview"], default="preview")
     ap.add_argument("--supabase-json", help="（動作確認用）Supabase の代わりに読む JSON")
     args = ap.parse_args()
 
@@ -403,6 +499,14 @@ def main() -> None:
 
     out(f"## medicines.json 書き出し（mode: {args.mode}）")
     out("")
+
+    if args.mode == "rename-preview":
+        sb = fetch_supabase(args.supabase_json)
+        out(f"- Supabase `{TABLE}`: {len(sb):,} 行 ／ サイト: {len(meds):,} 件")
+        rename_preview(meds, sb)
+        out("👀 下見なのでファイルは書いていません。")
+        flush_summary()
+        return
 
     if args.mode in ("preview", "apply"):
         sb = fetch_supabase(args.supabase_json)
