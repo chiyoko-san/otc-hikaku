@@ -490,7 +490,7 @@ def rename_preview(meds: list[dict], sb_rows: list[dict]) -> None:
 # ---------- 名前の置き換え（隔離中の薬だけ。Supabase は読むだけ） ----------
 
 RENAME_COPY = ("name", "maker", "risk", "itype", "effect", "pmda_id", "asin", "rakuten_url", "price")   # Supabase の同じ名前の列から写す
-RENAME_ALLOWED = set(RENAME_COPY) | {"pmda_url", "seller", "amazon_tag", "price_updated_at", "drowsy", "warnIngs", "cat", "symptoms",
+RENAME_ALLOWED = set(RENAME_COPY) | {"pmda_url", "seller", "amazon_tag", "price_updated_at", "drowsy", "warnIngs", "cat",
                                      "note", "noteType", "_renamed_from"}
 
 
@@ -527,7 +527,7 @@ def _site_slugs(names: list[str]) -> list[list[str]]:
 def rename_apply(meds: list[dict], sb_rows: list[dict]) -> int:
     """隔離中の薬のうち「名前は違うが成分は Supabase の同じ id と一致する」行を、丸ごと Supabase 側の薬にそろえる。
     行の成分・効能はすでに Supabase 側の薬のものなので、名前・メーカー・区分・PMDA の番号と URL・購入リンクを写し、
-    眠気・警告成分・分類・症状・注意書きを成分と効能から付け直す。source は pmda のまま（＝隔離は外さない）。
+    眠気・警告成分・分類・注意書きを成分と効能から付け直す（症状は今のまま）。source は pmda のまま（＝隔離は外さない）。
     だぶりを作らないため、置き換え後の名前がほかの薬と重なる行は置き換えない"""
     sb_by_id = {str(r.get(ID_KEY)): r for r in sb_rows}
     cols = {k for r in sb_rows[:50] for k in r}
@@ -598,6 +598,12 @@ def rename_apply(meds: list[dict], sb_rows: list[dict]) -> int:
             if k in m and not m.get("asin"):
                 m[k] = ""
         _enrich(m, rules)
+        # 症状は付け直さない（今のまま）。症状が入ると症状ページの一覧に出るようになり、確かめる前に見える場所が増えるため。
+        # 隔離を外すときに、あらためて付ける
+        if "symptoms" in old:
+            m["symptoms"] = old["symptoms"]
+        else:
+            m.pop("symptoms", None)
         for k in set(old) | set(m):
             if old.get(k) != m.get(k):
                 changed_fields[k] += 1
