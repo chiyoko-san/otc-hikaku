@@ -8,7 +8,7 @@
 // 確認できた製品が1つも無い成分は、結論の箱も質問も出さず、これまでどおりの表示にする。
 
 import type { Ingredient, Medicine } from '@/types';
-import { getAllIngredients, getAllMedicines } from './medicines';
+import { getAllIngredients, getMedicinesOf } from './medicines';
 import { normalizeIngredientName } from './slug';
 import { isQuarantinedMedicine, isIndexableMedicine } from './indexable';
 
@@ -32,8 +32,8 @@ export type Summary = {
 };
 
 export function summarize(ing: Ingredient): Summary {
-  const medMap = new Map(getAllMedicines().map((m) => [m.id, m]));
-  const everything = ing.medicineIds.map((id) => medMap.get(id)!).filter(Boolean);
+  // slug で引く（id は22組で重なっていて、id で引くと別の薬が出る）
+  const everything = getMedicinesOf(ing);
   const listed = everything.filter((m) => !isQuarantinedMedicine(m));
   const pending = everything.filter((m) => isQuarantinedMedicine(m));
 

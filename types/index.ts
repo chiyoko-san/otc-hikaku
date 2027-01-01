@@ -43,6 +43,8 @@ export type Ingredient = {
   rawNames: string[];        // 正規化元の表記バリエーション
   description?: string;      // ING 辞書から
   medicineIds: number[];     // 含まれる薬品ID
+  // 含まれる薬品の slug（一覧を出すときはこちらで引く。id は22組で重なっていて、id で引くと別の薬になる）
+  medicineSlugs: string[];
 };
 
 // 症状(集約)
@@ -51,6 +53,8 @@ export type Symptom = {
   slug: string;
   group?: string;            // "痛み・熱"
   medicineIds: number[];
+  // 該当する薬品の slug（一覧を出すときはこちらで引く。理由は Ingredient と同じ）
+  medicineSlugs: string[];
 };
 
 // アキネーター (Supabase版: ak_categories / ak_questions / ak_choices)
