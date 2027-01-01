@@ -215,6 +215,7 @@ def fill_from_supabase(meds: list[dict], sb_rows: list[dict], zero_empty: set[st
     ing_empty_before = {k: sum(1 for m in meds if is_empty(m.get(k))) for k in ing_keys}
 
     name_diff: list[tuple] = []
+    renamed_held = 0
     for m in meds:
         sid = str(m.get(ID_KEY))
         r = sb_by_id.get(sid)
@@ -223,6 +224,11 @@ def fill_from_supabase(meds: list[dict], sb_rows: list[dict], zero_empty: set[st
         if not same_medicine(m, r):
             # 同じ id に別の薬が入っている。別の薬の値で埋めない
             name_diff.append((sid, m.get("name"), r.get("name")))
+            continue
+        if m.get("_renamed_from") is not None and m.get("source") == "pmda":
+            # rename-apply で名前をそろえた隔離中の薬。隔離を外すまでは穴埋めしない
+            # （症状が埋まると、確かめる前に症状ページへ出てしまう）
+            renamed_held += 1
             continue
         for jk, sk in keymap.items():
             cur = m.get(jk)
@@ -256,6 +262,7 @@ def fill_from_supabase(meds: list[dict], sb_rows: list[dict], zero_empty: set[st
         "ing_keys": ing_keys, "ing_before": ing_empty_before, "ing_after": ing_empty_after,
         "only_sb": only_sb,
         "name_diff": name_diff,
+        "renamed_held": renamed_held,
     }
 
 
@@ -358,6 +365,8 @@ def apply_overrides(meds: list[dict], ov: dict) -> tuple[int, int, int]:
 def report_fill(res: dict, meds: list[dict]) -> None:
     out(f"- JSON の薬: {len(meds):,} 件 ／ Supabase と id が一致: {res['matched_ids']:,} 件")
     out(f"- 空欄が1つ以上埋まった薬: **{res['touched']:,} 件**")
+    if res.get("renamed_held"):
+        out(f"- 名前をそろえた隔離中の薬（隔離を外すまで穴埋めしない）: **{res['renamed_held']:,} 件**")
     nd = res.get("name_diff") or []
     out(f"- 同じ id でも名前が違うので、穴埋めを見送った薬: **{len(nd):,} 件**")
     if nd:
@@ -487,9 +496,176 @@ def rename_preview(meds: list[dict], sb_rows: list[dict]) -> None:
     print("--- 全件ここまで ---")
 
 
+# ---------- 名前の置き換え（隔離中の薬だけ。Supabase は読むだけ） ----------
+
+RENAME_COPY = ("name", "maker", "risk", "itype", "effect", "pmda_id", "asin", "rakuten_url", "price")   # Supabase の同じ名前の列から写す
+RENAME_ALLOWED = set(RENAME_COPY) | {"pmda_url", "seller", "amazon_tag", "price_updated_at", "drowsy", "warnIngs", "cat",
+                                     "note", "noteType", "_renamed_from"}
+
+
+_NAME_EFFECT = (("かぜ|感冒", "かぜ|感冒"), ("胃腸", "胃"), ("点眼|目薬", "目|眼"), ("便秘", "便秘"), ("水虫", "水虫|みずむし"))
+
+
+def _eye_mismatch(rows: list[dict]) -> tuple[int, int]:
+    """つじつまの目安: 名前に「かぜ・胃腸・点眼・便秘・水虫」などの言葉があるのに、効能にそれらしい言葉が無い行の数と、名前に言葉がある行の数"""
+    bad = total = 0
+    for m in rows:
+        name, effect = str(m.get("name") or ""), str(m.get("effect") or "")
+        for n_pat, e_pat in _NAME_EFFECT:
+            if re.search(n_pat, name):
+                total += 1
+                bad += 0 if re.search(e_pat, effect) else 1
+                break
+    return bad, total
+
+
+def _site_slugs(names: list[str]) -> list[list[str]]:
+    """サイトと同じ関数（lib/slug.ts をコンパイルしたもの）で、名前の並びからページの住所を出す。
+    SLUG_JS_DIR に slug.js のあるフォルダを渡す。用意できていなければ、確かめられないので止める"""
+    import subprocess
+    d = os.environ.get("SLUG_JS_DIR", "")
+    if not d or not (Path(d) / "slug.js").exists():
+        raise SystemExit("❌ ページの住所を確かめる道具がありません（SLUG_JS_DIR に lib/slug.ts をコンパイルした slug.js のフォルダを指定）")
+    r = subprocess.run(["node", str(ROOT / "scripts" / "slug_tool.js"), d], input=json.dumps(names, ensure_ascii=False),
+                       capture_output=True, text=True, timeout=300)
+    if r.returncode != 0:
+        raise SystemExit(f"❌ ページの住所の計算に失敗しました: {r.stderr[:300]}")
+    return json.loads(r.stdout)
+
+
+def rename_apply(meds: list[dict], sb_rows: list[dict]) -> int:
+    """隔離中の薬のうち「名前は違うが成分は Supabase の同じ id と一致する」行を、丸ごと Supabase 側の薬にそろえる。
+    行の成分・効能はすでに Supabase 側の薬のものなので、名前・メーカー・区分・PMDA の番号と URL・購入リンクを写し、
+    眠気・警告成分・分類・注意書きを成分と効能から付け直す（症状は今のまま）。source は pmda のまま（＝隔離は外さない）。
+    だぶりを作らないため、置き換え後の名前がほかの薬と重なる行は置き換えない"""
+    sb_by_id = {str(r.get(ID_KEY)): r for r in sb_rows}
+    cols = {k for r in sb_rows[:50] for k in r}
+    ing_cols = ingredient_keys(sorted(cols))
+    quarantined = [m for m in meds if isinstance(m.get(ID_KEY), int) and m[ID_KEY] >= QUARANTINE_MIN_ID and m.get("source") == "pmda"]
+    q_obj = {id(m) for m in quarantined}
+    before = {id(m): json.dumps(m, ensure_ascii=False, sort_keys=True) for m in meds}
+    eye_before = _eye_mismatch(quarantined)
+
+    cand: dict[int, dict] = {}      # id(m) → Supabase の行
+    skip = collections.Counter()
+    for m in quarantined:
+        r = sb_by_id.get(str(m[ID_KEY]))
+        if not r:
+            skip["Supabase に同じ id が無い"] += 1
+            continue
+        if norm_name(m.get("name")) == norm_name(r.get("name")):
+            skip["名前が同じ（置き換え不要）"] += 1
+            continue
+        sb_ings = frozenset().union(*[_ing_set(r.get(c)) for c in ing_cols]) if ing_cols else frozenset()
+        if not sb_ings or _ing_set(m.get("ings")) != sb_ings:
+            skip["名前も成分も違う"] += 1
+            continue
+        if not norm_name(r.get("name")):
+            skip["Supabase の名前が空"] += 1
+            continue
+        cand[id(m)] = r
+
+    # 検索に出ている薬と同じ名前になる行は置き換えない（同じ薬が2つ見えてしまうのを避ける）。
+    # 隔離中の薬どうしで名前が重なるのは許す（どちらも検索に出ておらず、あとで隔離を外すときに整理する）。
+    # 連鎖して外さないこと: 隔離中の名前は入れ替わりなので、1件外すたびに「その名前を受け取るはずの行」も外すと、ほとんど全部が外れる
+    live_names = {norm_name(m.get("name")) for m in meds if id(m) not in q_obj}
+    for m in quarantined:
+        if id(m) in cand and norm_name(cand[id(m)].get("name")) in live_names:
+            del cand[id(m)]
+            skip["置き換え後の名前が、検索に出ている薬と同じ"] += 1
+    slugs_before = _site_slugs([m.get("name", "") for m in meds])
+
+    rules = _load_enrich_rules()
+    changed_fields = collections.Counter()
+    examples = []
+    for m in quarantined:
+        r = cand.get(id(m))
+        if not r:
+            continue
+        old = dict(m)
+        m["_renamed_from"] = old.get("name", "")
+        for k in RENAME_COPY:
+            if k not in r:
+                continue
+            v = r[k]
+            if k in ("name", "maker", "effect", "pmda_id", "asin", "rakuten_url"):
+                v = v if isinstance(v, str) else ""
+                if k in ("name", "effect") and not v.strip():
+                    continue            # 名前と効能は空で上書きしない
+            elif k == "risk" and not (v is None or (isinstance(v, (int, float)) and not isinstance(v, bool))):
+                continue
+            elif k == "itype" and not (isinstance(v, str) and v):
+                continue
+            elif k == "price" and not (v is None or isinstance(v, (int, float))):
+                continue
+            m[k] = v
+        if isinstance(r.get("detail_url"), str) and r["detail_url"]:
+            m["pmda_url"] = r["detail_url"]
+        if "seller" in m:
+            del m["seller"]             # 発売元は前の名前の薬のもの。Supabase に列が無いので消す
+        for k in ("amazon_tag", "price_updated_at"):
+            if k in m and not m.get("asin"):
+                m[k] = ""
+        _enrich(m, rules)
+        # 症状は付け直さない（今のまま）。症状が入ると症状ページの一覧に出るようになり、確かめる前に見える場所が増えるため。
+        # 隔離を外すときに、あらためて付ける
+        if "symptoms" in old:
+            m["symptoms"] = old["symptoms"]
+        else:
+            m.pop("symptoms", None)
+        for k in set(old) | set(m):
+            if old.get(k) != m.get(k):
+                changed_fields[k] += 1
+        if len(examples) < 12:
+            examples.append(f"id {m[ID_KEY]}: 「{old.get('name', '')}／{old.get('maker', '')}」→「{m['name']}／{m.get('maker', '')}」 成分 {short((m.get('ings') or [])[:2], 50)}")
+
+    # ---- 書き換えたのが狙った行と項目だけかを確かめる（違えば止める） ----
+    touched = 0
+    for m in meds:
+        now = json.dumps(m, ensure_ascii=False, sort_keys=True)
+        if now == before[id(m)]:
+            continue
+        touched += 1
+        if id(m) not in q_obj or id(m) not in cand:
+            raise SystemExit(f"❌ 対象でない薬が変わっています: id {m.get(ID_KEY)}")
+        was = json.loads(before[id(m)])
+        bad = {k for k in set(was) | set(m) if was.get(k) != m.get(k)} - RENAME_ALLOWED
+        if bad:
+            raise SystemExit(f"❌ 変えてはいけない項目が変わっています: id {m.get(ID_KEY)} {sorted(bad)}")
+        if was.get(ID_KEY) != m.get(ID_KEY) or m.get("source") != "pmda" or was.get("ings") != m.get("ings"):
+            raise SystemExit(f"❌ id・source・成分が変わっています: id {m.get(ID_KEY)}")
+    clash = sum(1 for m in quarantined if id(m) in cand and norm_name(m.get("name")) in live_names)
+    if clash:
+        raise SystemExit(f"❌ 検索に出ている薬と同じ名前の行が {clash} 件できています")
+    # ページの住所（slug）は名前から作られ、同じ slug は並び順で番号が付く。検索に出ている薬の住所が1つも変わらないことを、サイトと同じ関数で確かめる
+    slugs_after = _site_slugs([m.get("name", "") for m in meds])
+    moved = [m for m, b, a in zip(meds, slugs_before, slugs_after) if id(m) not in q_obj and b[1] != a[1]]
+    if moved:
+        raise SystemExit(f"❌ 検索に出ている薬のページの住所が {len(moved)} 件変わります（例: {moved[0].get('name')}）。置き換えを中止します")
+    q_dup = collections.Counter(norm_name(m.get("name")) for m in quarantined)
+    q_dup_kinds = sum(1 for v in q_dup.values() if v > 1)
+    eye_after = _eye_mismatch(quarantined)
+
+    out("### 名前の置き換え（隔離中の薬だけ。Supabase は読むだけ。source は pmda のまま＝検索には出さない）")
+    out(f"- 隔離中の薬: {len(quarantined):,} 件 ／ **置き換えた: {len(cand):,} 件**（変わった行を数え直すと {touched:,} 件）")
+    for k, v in skip.items():
+        out(f"- 置き換えなかった — {k}: {v:,} 件")
+    out("- 変わった項目と件数: " + "、".join(f"{k} {v:,}" for k, v in sorted(changed_fields.items(), key=lambda x: -x[1])))
+    out(f"- つじつまの目安（名前に「かぜ・胃腸・点眼・便秘・水虫」があるのに、効能にその言葉が無い行）: {eye_before[0]}/{eye_before[1]} → **{eye_after[0]}/{eye_after[1]}**")
+    out(f"- 隔離中の薬どうしで名前が重なっているもの: {q_dup_kinds:,} 種類（どれも検索に出ていない）")
+    out(f"- 確かめたこと: 変わったのは対象の行だけ／変わった項目は決めた範囲だけ／id・source・成分は変わっていない／"
+        f"検索に出ている薬と同じ名前の行はできていない／検索に出ている薬 {len(meds) - len(quarantined):,} 件のページの住所は1つも変わっていない")
+    out("")
+    out("例:")
+    for e in examples:
+        out(f"- {e}")
+    out("")
+    return len(cand)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["overrides-only", "preview", "apply", "rename-preview"], default="preview")
+    ap.add_argument("--mode", choices=["overrides-only", "preview", "apply", "rename-preview", "rename-apply"], default="preview")
     ap.add_argument("--supabase-json", help="（動作確認用）Supabase の代わりに読む JSON")
     args = ap.parse_args()
 
@@ -505,6 +681,19 @@ def main() -> None:
         out(f"- Supabase `{TABLE}`: {len(sb):,} 行 ／ サイト: {len(meds):,} 件")
         rename_preview(meds, sb)
         out("👀 下見なのでファイルは書いていません。")
+        flush_summary()
+        return
+
+    if args.mode == "rename-apply":
+        sb = fetch_supabase(args.supabase_json)
+        out(f"- Supabase `{TABLE}`: {len(sb):,} 行 ／ サイト: {len(meds):,} 件")
+        n = rename_apply(meds, sb)
+        new_raw = dump_like(root, raw)
+        if n and new_raw != raw:
+            JSON_PATH.write_text(new_raw, encoding="utf-8")
+            out(f"✅ data/medicines.json を書き換えました（薬 {len(meds):,} 件のうち {n:,} 件）。")
+        else:
+            out("変更はありませんでした。")
         flush_summary()
         return
 
