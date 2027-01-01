@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { FontSizeButton } from '@/components/AssistBar';
+import { TRIAL } from '@/lib/design-trial';
+
+// 2027-01-01 試し版: 白いヘッダー（lib/design-trial.ts の whiteHeader で切り替え）
+const W = TRIAL.whiteHeader;
 
 // 2026-12-30 UI・UX改善の試し版: 主なメニューを「探し方」の5つに整理。
 // 被害報告は主なメニューと分けて置く（PC は右端の小さめのリンク、スマホはメニューの下の段）。
@@ -43,13 +47,13 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-brand-deep shadow-md">
+      <header className={W ? 'sticky top-0 z-40 border-b border-gray-200 bg-white shadow-sm' : 'sticky top-0 z-40 bg-brand-deep shadow-md'}>
         <div className="container-wide flex items-center justify-between gap-3 py-3">
           <Link
             href="/"
-            className="flex-shrink-0 text-xl font-bold tracking-tight text-white"
+            className={W ? 'flex-shrink-0 text-xl font-bold tracking-tight text-brand-ink' : 'flex-shrink-0 text-xl font-bold tracking-tight text-white'}
           >
-            クスリノ<em className="not-italic text-brand-bright">コンパス</em>
+            クスリノ<em className={W ? 'not-italic text-[#0e7c6b]' : 'not-italic text-brand-bright'}>コンパス</em>
           </Link>
 
           {/* PC: 横並びナビ */}
@@ -58,14 +62,22 @@ export function Header() {
               <Link
                 key={n.href}
                 href={n.href}
-                className="whitespace-nowrap rounded px-3 py-2 text-base font-bold text-white transition hover:bg-white/10"
+                className={
+                  W
+                    ? 'whitespace-nowrap rounded px-3 py-2 text-base font-bold text-brand-ink transition hover:bg-brand-light'
+                    : 'whitespace-nowrap rounded px-3 py-2 text-base font-bold text-white transition hover:bg-white/10'
+                }
               >
                 {n.label}
               </Link>
             ))}
             <Link
               href="/damage-reports/"
-              className="ml-3 whitespace-nowrap border-l border-white/30 pl-4 text-sm text-white/80 underline underline-offset-4 hover:text-white"
+              className={
+                W
+                  ? 'ml-3 whitespace-nowrap border-l border-gray-300 pl-4 text-sm text-gray-600 underline underline-offset-4 hover:text-brand'
+                  : 'ml-3 whitespace-nowrap border-l border-white/30 pl-4 text-sm text-white/80 underline underline-offset-4 hover:text-white'
+              }
             >
               被害報告
             </Link>
@@ -73,10 +85,14 @@ export function Header() {
 
           {/* 右側: 文字サイズ + (スマホ)メニュー */}
           <div className="flex items-center gap-2">
-            <FontSizeButton />
+            <FontSizeButton tone={W ? 'light' : 'dark'} />
             <button
               type="button"
-              className="md:hidden -mr-2 inline-flex h-10 w-10 items-center justify-center rounded text-white hover:bg-white/10"
+              className={
+                W
+                  ? 'md:hidden -mr-2 inline-flex h-10 w-10 items-center justify-center rounded text-brand-ink hover:bg-brand-light'
+                  : 'md:hidden -mr-2 inline-flex h-10 w-10 items-center justify-center rounded text-white hover:bg-white/10'
+              }
               aria-label={open ? 'メニューを閉じる' : 'メニューを開く'}
               aria-expanded={open}
               aria-controls="mobile-nav"

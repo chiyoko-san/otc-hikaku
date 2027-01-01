@@ -30,8 +30,8 @@ function applySize(key: SizeKey) {
   }
 }
 
-/** 文字サイズ切替ボタン。ヘッダー(濃い背景)用の配色 */
-export function FontSizeButton() {
+/** 文字サイズ切替ボタン。tone="dark" は濃い背景のヘッダー用、"light" は白いヘッダー用の配色 */
+export function FontSizeButton({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const [size, setSize] = useState<SizeKey>('std');
 
   useEffect(() => {
@@ -57,7 +57,11 @@ export function FontSizeButton() {
     <button
       type="button"
       onClick={next}
-      className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-white/50 px-3 text-sm font-bold text-white hover:bg-white/10"
+      className={
+        tone === 'light'
+          ? 'inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-gray-400 px-3 text-sm font-bold text-brand-ink hover:bg-brand-light'
+          : 'inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-white/50 px-3 text-sm font-bold text-white hover:bg-white/10'
+      }
       aria-label={`文字の大きさを変える(今は${current.label})`}
     >
       <span aria-hidden="true">文字</span>
