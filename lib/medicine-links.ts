@@ -22,7 +22,7 @@ const MIN_RING = 4;
 
 type Ring = { label: string; members: Medicine[] };
 
-let _ringOf: Map<number, Ring> | null = null;
+let _ringOf: Map<string, Ring> | null = null;
 let _ingRings: Map<string, Ring> | null = null;
 let _catRings: Map<string, Ring> | null = null;
 
@@ -45,7 +45,8 @@ function build() {
     else byIng.set(key, [m]);
   }
 
-  const ringOf = new Map<number, Ring>();
+  // 輪は slug で引く（id は22組で重なっていて、id で引くと別の薬の輪になる。2027-01-01）
+  const ringOf = new Map<string, Ring>();
   const ingRings = new Map<string, Ring>();
   const rest: Medicine[] = [];
 
@@ -60,7 +61,7 @@ function build() {
     );
     const ring: Ring = { label: `${key}を含むほかの市販薬`, members };
     ingRings.set(key, ring);
-    for (const m of members) ringOf.set(m.id, ring);
+    for (const m of members) ringOf.set(m.slug, ring);
   }
 
   // 主成分の仲間が少ない薬は、分類ごとの輪に入れる
@@ -80,7 +81,7 @@ function build() {
       members,
     };
     catRings.set(cat, ring);
-    for (const m of members) ringOf.set(m.id, ring);
+    for (const m of members) ringOf.set(m.slug, ring);
   }
 
   _ringOf = ringOf;
@@ -103,8 +104,8 @@ export function getPeerMedicines(
 
   // 自分が輪に入っていれば自分の位置から。検索に出していない薬のページでは、
   // 同じ主成分→同じ分類の輪を借りて、id から決まる位置から始める
-  let ring = _ringOf!.get(med.id) ?? null;
-  let start = ring ? ring.members.findIndex((m) => m.id === med.id) : -1;
+  let ring = _ringOf!.get(med.slug) ?? null;
+  let start = ring ? ring.members.findIndex((m) => m.slug === med.slug) : -1;
   if (!ring) {
     ring =
       _ingRings!.get(primaryIngredient(med)) ??

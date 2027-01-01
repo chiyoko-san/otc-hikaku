@@ -201,7 +201,40 @@ export function getMedicineBySlug(slug: string): Medicine | null {
 }
 
 /**
+ * 2つ以上の薬が使っている id（2027-01-01）。
+ * data/medicines.json には、同じ id を別の薬が使っている組が 22組ある
+ * （例: 850082 に「ツムラの薬養酒」と「ダイアジンA軟膏」）。
+ * id で薬を引くと後ろの1つだけになり、別の薬が出る。一覧は slug で引くこと。
+ */
+let _duplicateIds: Set<number> | null = null;
+
+export function getDuplicateMedicineIds(): Set<number> {
+  if (_duplicateIds) return _duplicateIds;
+  const seen = new Set<number>();
+  const dup = new Set<number>();
+  for (const m of getAllMedicines()) {
+    if (seen.has(m.id)) dup.add(m.id);
+    else seen.add(m.id);
+  }
+  _duplicateIds = dup;
+  return dup;
+}
+
+/**
+ * 成分・症状に入っている薬を返す（slug で引くので、id が重なっている薬でも取り違えない）
+ */
+export function getMedicinesOf(group: { medicineSlugs: string[] }): Medicine[] {
+  const out: Medicine[] = [];
+  for (const slug of group.medicineSlugs) {
+    const m = getMedicineBySlug(slug);
+    if (m) out.push(m);
+  }
+  return out;
+}
+
+/**
  * ID → 薬品 (旧URL互換, Map化)
+ * 注意: id が重なっている22組では、後ろの薬が返る。一覧づくりには使わない（getMedicinesOf を使う）
  */
 export function getMedicineById(id: number): Medicine | null {
   if (!_byId) {
@@ -250,11 +283,16 @@ export function getAllIngredients(): Ingredient[] {
           rawNames: [],
           description: INGREDIENT_DICT[normalized],
           medicineIds: [],
+          medicineSlugs: [],
         });
       }
       const ing = map.get(normalized)!;
       if (!ing.rawNames.includes(rawIng)) ing.rawNames.push(rawIng);
-      if (!ing.medicineIds.includes(med.id)) ing.medicineIds.push(med.id);
+      // 同じ薬を2回入れない。id ではなく slug で見る（id は22組で重なっている）
+      if (!ing.medicineSlugs.includes(med.slug)) {
+        ing.medicineSlugs.push(med.slug);
+        ing.medicineIds.push(med.id);
+      }
     }
   }
 
@@ -299,9 +337,11 @@ export function getAllSymptoms(): Symptom[] {
           slug,
           group: symToGroup.get(sym),
           medicineIds: [],
+          medicineSlugs: [],
         });
       }
       map.get(sym)!.medicineIds.push(med.id);
+      map.get(sym)!.medicineSlugs.push(med.slug);
     }
   }
 
