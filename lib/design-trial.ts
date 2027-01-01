@@ -7,8 +7,8 @@
 //   art:         絵を入れる（最初の画面のイラスト、症状の色つきの丸）。他社に画像0枚のページは無い
 //   compact:     トップを短くする（「今日の薬」をたたむ）。薬を探す他社サイトは画面3枚分未満
 export const TRIAL = {
-  whiteHeader: true,
-  bands: true,
-  art: false,
+  whiteHeader: false,
+  bands: false,
+  art: true,
   compact: false,
 } as const;
