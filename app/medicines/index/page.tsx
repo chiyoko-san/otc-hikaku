@@ -48,7 +48,7 @@ export default function MedicineIndexPage() {
                 href={`/medicines/index/${r.key}/`}
                 className="flex min-h-[64px] flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white px-3 py-3 hover:border-brand"
               >
-                <span className="text-xl font-bold text-brand">{r.label}</span>
+                <span className="text-xl font-bold text-brand-ink">{r.label}</span>
                 <span className="text-xs text-gray-500">{r.count.toLocaleString('ja-JP')}品</span>
               </Link>
             </li>
@@ -59,7 +59,7 @@ export default function MedicineIndexPage() {
                 href={`/medicines/index/${r.key}/`}
                 className="flex min-h-[64px] flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white px-3 py-3 hover:border-brand"
               >
-                <span className="text-xl font-bold text-brand">{r.label}</span>
+                <span className="text-xl font-bold text-brand-ink">{r.label}</span>
                 <span className="text-xs text-gray-500">{r.count.toLocaleString('ja-JP')}品</span>
               </Link>
             </li>
@@ -77,7 +77,7 @@ export default function MedicineIndexPage() {
                 href={`/medicines/index/${r.key}/`}
                 className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-3 hover:border-brand"
               >
-                <span className="font-bold text-brand">{r.label.replace('漢字で始まる薬：', '')}</span>
+                <span className="font-bold text-brand-ink">{r.label.replace('漢字で始まる薬：', '')}</span>
                 <span className="shrink-0 text-sm text-gray-500">{r.count.toLocaleString('ja-JP')}品 ›</span>
               </Link>
             </li>
@@ -87,7 +87,7 @@ export default function MedicineIndexPage() {
 
       <p className="mt-10 text-base text-gray-600">
         症状や成分から探すなら
-        <Link href="/medicines/" className="mx-1 font-bold text-brand underline underline-offset-4">薬を探す</Link>
+        <Link href="/medicines/" className="mx-1 font-bold text-brand-ink underline underline-offset-4">薬を探す</Link>
         へ。
       </p>
     </div>

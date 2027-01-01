@@ -63,8 +63,8 @@ export default function SimulatorPage() {
       </section>
 
       <p className="mt-8 text-base md:text-lg">
-        制度の説明は<Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand underline underline-offset-4">こちら</Link>。
-        同じ成分の市販薬は<Link href={OTC_SIMILAR_PATHS.use} className="font-bold text-brand underline underline-offset-4">用途で探す</Link>から。
+        制度の説明は<Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand-ink underline underline-offset-4">こちら</Link>。
+        同じ成分の市販薬は<Link href={OTC_SIMILAR_PATHS.use} className="font-bold text-brand-ink underline underline-offset-4">用途で探す</Link>から。
       </p>
     </div>
   );

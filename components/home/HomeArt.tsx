@@ -18,7 +18,7 @@ export function HeroArt({ className }: { className?: string }) {
     >
       {/* 背景のやわらかい形 */}
       <path d="M40 150c0-70 60-120 140-120s150 40 150 110-70 100-150 100S40 220 40 150z" fill="#d5e6f7" />
-      <circle cx="312" cy="52" r="10" fill="#f3cf72" />
+      <circle cx="226" cy="58" r="9" fill="#f3cf72" />
       <circle cx="58" cy="70" r="6" fill="#9cc3ea" />
       <circle cx="330" cy="200" r="5" fill="#9cc3ea" />
       {/* 床の影 */}
@@ -62,10 +62,10 @@ export function HeroArt({ className }: { className?: string }) {
 
       {/* 虫めがね */}
       <g>
-        <circle cx="196" cy="72" r="34" fill="#ffffff" fillOpacity=".75" stroke="#0b5cab" strokeWidth="6" />
-        <path d="M221 97l26 26" stroke="#0b5cab" strokeWidth="10" strokeLinecap="round" />
-        <rect x="180" y="60" width="32" height="7" rx="3.5" fill="#0b5cab" />
-        <rect x="180" y="74" width="22" height="7" rx="3.5" fill="#9cc3ea" />
+        <circle cx="292" cy="92" r="31" fill="#ffffff" fillOpacity=".85" stroke="#0b5cab" strokeWidth="6" />
+        <path d="M315 115l24 24" stroke="#0b5cab" strokeWidth="10" strokeLinecap="round" />
+        <rect x="277" y="81" width="30" height="7" rx="3.5" fill="#0b5cab" />
+        <rect x="277" y="95" width="20" height="7" rx="3.5" fill="#9cc3ea" />
       </g>
     </svg>
   );

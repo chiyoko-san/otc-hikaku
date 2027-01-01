@@ -89,7 +89,7 @@ export function NoticeBar() {
           <span className="sm:hidden">2027年3月〜 病院の薬の一部に上乗せ料金</span>
           <span className="hidden sm:inline">2027年3月から、病院の薬の一部に「上乗せ料金」が始まります</span>
         </p>
-        <span className="shrink-0 text-sm font-bold text-brand underline underline-offset-4 md:text-base">
+        <span className="shrink-0 text-sm font-bold text-brand-ink underline underline-offset-4 md:text-base">
           くわしく ›
         </span>
       </div>
@@ -114,7 +114,7 @@ export function FloatingTools() {
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="flex h-12 w-12 items-center justify-center rounded-full border border-gray-300 bg-white/95 text-lg font-bold text-brand shadow-md"
+        className="flex h-12 w-12 items-center justify-center rounded-full border border-gray-300 bg-white/95 text-lg font-bold text-brand-ink shadow-md"
         aria-label="ページの上へ"
       >
         ↑

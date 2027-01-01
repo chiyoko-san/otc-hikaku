@@ -63,7 +63,7 @@ function EntryCard({ href, title, note }: { href: string; title: string; note: s
       className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 hover:border-brand"
     >
       <span className="block">
-        <span className="block text-lg font-bold text-brand md:text-xl">{title}</span>
+        <span className="block text-lg font-bold text-brand-ink md:text-xl">{title}</span>
         <span className="mt-1 block text-sm text-gray-600 md:text-base">{note}</span>
       </span>
       <span className="shrink-0 text-2xl text-brand" aria-hidden="true">
@@ -271,7 +271,7 @@ export default function OtcSimilarHubPage() {
             <p className="mt-3 text-sm text-gray-600 md:text-base">
               薬価は厚生労働省の薬価基準収載品目リスト（{getYakkaDateLabel()}時点）。数量は一般的な処方量の目安で、実際の処方量・薬価・負担割合により変わります。ジェネリックは薬価が安いぶん上乗せ額も小さくなります。
             </p>
-            <Link href={OTC_SIMILAR_PATHS.quick} className="mt-3 inline-block text-base font-bold text-brand underline underline-offset-4 md:text-lg">
+            <Link href={OTC_SIMILAR_PATHS.quick} className="mt-3 inline-block text-base font-bold text-brand-ink underline underline-offset-4 md:text-lg">
               よく出る薬21種の早見表を見る ›
             </Link>
           </div>
@@ -307,7 +307,7 @@ export default function OtcSimilarHubPage() {
                   <span className="font-bold md:text-xl">{d.rxName}</span>
                 </div>
                 <p className="mt-1 text-sm text-gray-600 md:text-base">成分：{d.genericName}</p>
-                <Link href={`/switch/${d.slug}/`} className="mt-3 inline-block text-base font-bold text-brand underline underline-offset-4 md:text-lg">
+                <Link href={`/switch/${d.slug}/`} className="mt-3 inline-block text-base font-bold text-brand-ink underline underline-offset-4 md:text-lg">
                   同じ成分の市販薬を見る ›
                 </Link>
               </li>
@@ -345,7 +345,7 @@ export default function OtcSimilarHubPage() {
         <p className="mt-2 text-base md:text-lg">
           患者さんへの説明に使えるA4 POP（薬局名入り・QRコード付き）と、対象77成分の早見表を無料で印刷できます。
         </p>
-        <Link href={OTC_SIMILAR_PATHS.pharmacy} className="mt-3 inline-block text-base font-bold text-brand underline underline-offset-4 md:text-lg">
+        <Link href={OTC_SIMILAR_PATHS.pharmacy} className="mt-3 inline-block text-base font-bold text-brand-ink underline underline-offset-4 md:text-lg">
           説明キットを印刷する ›
         </Link>
       </section>

@@ -96,7 +96,7 @@ export default function OtcSimilarAllPage() {
               <li key={ing.no} className="panel">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <Link href={OTC_SIMILAR_PATHS.ingredient(ing.no)} className="text-base font-bold text-brand underline underline-offset-4 md:text-lg">
+                    <Link href={OTC_SIMILAR_PATHS.ingredient(ing.no)} className="text-base font-bold text-brand-ink underline underline-offset-4 md:text-lg">
                       {ing.name}
                     </Link>
                     <p className="mt-1 text-sm text-gray-600 md:text-base">
@@ -146,11 +146,11 @@ export default function OtcSimilarAllPage() {
 
       <p className="mt-8 text-base md:text-lg">
         自分の薬で金額を出すなら
-        <Link href={OTC_SIMILAR_PATHS.photo} className="mx-1 font-bold text-brand underline underline-offset-4">お薬手帳を撮るだけ</Link>
+        <Link href={OTC_SIMILAR_PATHS.photo} className="mx-1 font-bold text-brand-ink underline underline-offset-4">お薬手帳を撮るだけ</Link>
         か
-        <Link href={OTC_SIMILAR_PATHS.simulator} className="mx-1 font-bold text-brand underline underline-offset-4">シミュレーター</Link>
+        <Link href={OTC_SIMILAR_PATHS.simulator} className="mx-1 font-bold text-brand-ink underline underline-offset-4">シミュレーター</Link>
         へ。制度の説明は
-        <Link href={OTC_SIMILAR_PATHS.hub} className="mx-1 font-bold text-brand underline underline-offset-4">こちら</Link>。
+        <Link href={OTC_SIMILAR_PATHS.hub} className="mx-1 font-bold text-brand-ink underline underline-offset-4">こちら</Link>。
       </p>
     </div>
   );

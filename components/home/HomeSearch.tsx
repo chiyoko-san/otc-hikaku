@@ -111,12 +111,12 @@ export function HomeSearch() {
             enterKeyHint="search"
             placeholder="薬の名前・成分名"
             aria-describedby="home-search-hint"
-            className="h-14 w-full rounded-xl border-2 border-brand bg-white pl-12 pr-3 text-lg text-brand-ink placeholder:text-gray-500 focus:outline-none focus:ring-4 focus:ring-brand/20 md:h-16 md:text-xl"
+            className="h-14 w-full rounded-xl border-2 border-brand bg-white shadow-sm pl-12 pr-3 text-lg text-brand-ink placeholder:text-gray-500 focus:outline-none focus:ring-4 focus:ring-brand/20 md:h-16 md:text-xl"
           />
         </label>
         <button
           type="submit"
-          className="h-14 flex-none rounded-xl bg-brand px-5 text-lg font-bold text-white hover:bg-brand-dark md:h-16 md:px-8 md:text-xl"
+          className="h-14 flex-none rounded-xl bg-brand shadow-sm px-5 text-lg font-bold text-white hover:bg-brand-dark md:h-16 md:px-8 md:text-xl"
         >
           検索
         </button>
@@ -150,7 +150,7 @@ export function HomeSearch() {
               <li>
                 <Link
                   href={`/search/?q=${encodeURIComponent(q.trim())}`}
-                  className="flex min-h-[52px] items-center px-4 py-2 text-base font-bold text-brand underline underline-offset-4 hover:bg-brand-light md:text-lg"
+                  className="flex min-h-[52px] items-center px-4 py-2 text-base font-bold text-brand-ink underline underline-offset-4 hover:bg-brand-light md:text-lg"
                 >
                   「{q.trim()}」の検索結果をすべて見る
                 </Link>

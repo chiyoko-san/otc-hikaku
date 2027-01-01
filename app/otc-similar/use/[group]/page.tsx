@@ -107,9 +107,9 @@ export default async function OtcSimilarGroupPage({
         </ul>
         <p className="mt-6">
           薬の名前がわかる場合は
-          <Link href={OTC_SIMILAR_PATHS.name} className="font-bold text-brand underline underline-offset-4">薬の名前で探す</Link>
+          <Link href={OTC_SIMILAR_PATHS.name} className="font-bold text-brand-ink underline underline-offset-4">薬の名前で探す</Link>
           が早いです。制度の説明は
-          <Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand underline underline-offset-4">こちら</Link>。
+          <Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand-ink underline underline-offset-4">こちら</Link>。
         </p>
       </section>
     </div>
@@ -161,7 +161,7 @@ function IngredientCard({ row: r }: { row: OtcSimilarRow }) {
       </div>
 
       <p className="mt-4">
-        <Link href={OTC_SIMILAR_PATHS.ingredient(r.no)} className="text-base font-bold text-brand underline underline-offset-4 md:text-lg">
+        <Link href={OTC_SIMILAR_PATHS.ingredient(r.no)} className="text-base font-bold text-brand-ink underline underline-offset-4 md:text-lg">
           この成分のすべての処方薬（薬価）と市販薬を見る →
         </Link>
       </p>

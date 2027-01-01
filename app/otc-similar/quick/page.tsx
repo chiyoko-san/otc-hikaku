@@ -140,7 +140,7 @@ export default function OtcSimilarQuickPage() {
           <li key={r.item.code} className="panel">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <Link href={OTC_SIMILAR_PATHS.item(r.item.code)} className="text-lg font-bold text-brand underline underline-offset-4 md:text-xl">
+                <Link href={OTC_SIMILAR_PATHS.item(r.item.code)} className="text-lg font-bold text-brand-ink underline underline-offset-4 md:text-xl">
                   {r.item.name}
                 </Link>
                 <p className="mt-1 text-sm text-gray-600 md:text-base">
@@ -214,7 +214,7 @@ export default function OtcSimilarQuickPage() {
             className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 hover:border-brand"
           >
             <span className="block">
-              <span className="block text-lg font-bold text-brand md:text-xl">シミュレーター</span>
+              <span className="block text-lg font-bold text-brand-ink md:text-xl">シミュレーター</span>
               <span className="mt-1 block text-sm text-gray-600 md:text-base">薬の名前と量、負担割合を入れて計算</span>
             </span>
             <span className="shrink-0 text-2xl text-brand" aria-hidden="true">›</span>
@@ -245,9 +245,9 @@ export default function OtcSimilarQuickPage() {
 
       <p className="mt-8 text-base md:text-lg">
         上乗せ額が大きい薬の
-        <Link href={OTC_SIMILAR_PATHS.ranking} className="mx-1 font-bold text-brand underline underline-offset-4">ランキング</Link>
+        <Link href={OTC_SIMILAR_PATHS.ranking} className="mx-1 font-bold text-brand-ink underline underline-offset-4">ランキング</Link>
         も見られます。制度の説明は
-        <Link href={OTC_SIMILAR_PATHS.hub} className="mx-1 font-bold text-brand underline underline-offset-4">こちら</Link>。
+        <Link href={OTC_SIMILAR_PATHS.hub} className="mx-1 font-bold text-brand-ink underline underline-offset-4">こちら</Link>。
       </p>
     </div>
   );

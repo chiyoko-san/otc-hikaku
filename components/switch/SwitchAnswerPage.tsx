@@ -58,7 +58,7 @@ function AnswerNote({ children }: { children: ReactNode }) {
 function AnswerLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <p className="mt-auto pt-3">
-      <a href={href} className="text-base font-bold text-brand underline underline-offset-2">
+      <a href={href} className="text-base font-bold text-brand-ink underline underline-offset-2">
         ↓ {children}
       </a>
     </p>
@@ -410,7 +410,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                   <ul className="space-y-2 text-base leading-relaxed">
                     {splitSentences(a.same).map((t) => (
                       <li key={t} className="flex gap-2">
-                        <span className="flex-none font-bold text-brand" aria-hidden="true">
+                        <span className="flex-none font-bold text-brand-ink" aria-hidden="true">
                           ＝
                         </span>
                         <span>{t}</span>
@@ -487,7 +487,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                   {variants.map((v, i) => (
                     <span key={v.id}>
                       {i > 0 && '、'}
-                      <Link href={`/medicines/${v.slug}/`} className="font-bold text-brand underline">
+                      <Link href={`/medicines/${v.slug}/`} className="font-bold text-brand-ink underline">
                         {v.name}
                       </Link>
                     </span>
@@ -523,7 +523,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             </div>
             {similarCategory && (
               <p className="mt-3">
-                <Link href={`/categories/${similarCategory.id}/`} className="font-bold text-brand underline">
+                <Link href={`/categories/${similarCategory.id}/`} className="font-bold text-brand-ink underline">
                   似た用途の市販薬（{similarCategory.label}）を成分で探す →
                 </Link>
                 <span className="ml-1 text-sm text-gray-600">成分は違うので、処方薬の代わりになるとは限りません。</span>
@@ -632,7 +632,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
               <OtcSimilarPriceTable no={entry.otcSimilarNo} limit={3} />
               {rxItems.length > 0 && (
                 <p className="mt-3">
-                  <Link href={OTC_SIMILAR_PATHS.ingredient(entry.otcSimilarNo)} className="font-bold text-brand underline">
+                  <Link href={OTC_SIMILAR_PATHS.ingredient(entry.otcSimilarNo)} className="font-bold text-brand-ink underline">
                     {entry.genericName}の処方薬{rxItems.length}品目すべての薬価と上乗せ額を見る
                   </Link>
                 </p>
@@ -645,7 +645,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                 {entry.rxName}は、{OTC_SIMILAR_META.effectiveLabel}からの上乗せ料金の対象（77成分）に入っていません。
               </p>
               <p className="mt-2 text-base text-gray-700">令和9年度以降に対象の拡大が検討されているため、今後変わる可能性があります。</p>
-              <Link href={OTC_SIMILAR_PATHS.hub} className="mt-2 inline-block font-bold text-brand underline">
+              <Link href={OTC_SIMILAR_PATHS.hub} className="mt-2 inline-block font-bold text-brand-ink underline">
                 上乗せ料金の説明と対象成分を見る
               </Link>
             </div>
@@ -708,7 +708,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                 <li key={s.slug}>
                   <Link
                     href={`/switch/${s.slug}/`}
-                    className="flex min-h-[52px] items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-2 font-bold text-brand"
+                    className="flex min-h-[52px] items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-2 font-bold text-brand-ink"
                   >
                     <span>{s.rxName}と同じ成分の市販薬</span>
                     <span aria-hidden="true">→</span>
@@ -728,7 +728,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                 <li key={c.id} className="card p-4">
                   <Link href={columnHref(c)} className="block">
                     {c.tag && <span className="pill-brand mb-1">{c.tag}</span>}
-                    <span className="block text-base font-bold leading-snug text-brand">{c.title}</span>
+                    <span className="block text-base font-bold leading-snug text-brand-ink">{c.title}</span>
                     {c.summary && (
                       <span className="mt-1 block text-sm leading-relaxed text-gray-600">
                         {c.summary.length > 70 ? `${c.summary.slice(0, 70)}…` : c.summary}
@@ -748,7 +748,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             対象は厚生労働省の公表で{OTC_SIMILAR_META.ingredientCount}成分・{OTC_SIMILAR_META.itemCountLabel}です。
           </p>
           <p className="mt-2">
-            <Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand underline">
+            <Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand-ink underline">
               なぜ上乗せ？いくら増える？かからない人は？
             </Link>
           </p>

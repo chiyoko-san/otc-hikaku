@@ -44,7 +44,7 @@ export default function OtcSimilarNamePage() {
 
       <p className="mt-10 text-base text-gray-600">
         対象の成分は、厚生労働省の公表（2027年3月1日施行時点）によります。
-        制度の説明は<Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand underline underline-offset-4">こちら</Link>。
+        制度の説明は<Link href={OTC_SIMILAR_PATHS.hub} className="font-bold text-brand-ink underline underline-offset-4">こちら</Link>。
       </p>
     </div>
   );

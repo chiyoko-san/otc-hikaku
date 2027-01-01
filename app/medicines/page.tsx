@@ -35,7 +35,7 @@ export default function HomePage() {
         <h1 className="text-3xl font-extrabold tracking-tight text-brand-ink md:text-4xl">市販薬を探す</h1>
         <p className="mt-2 text-base leading-relaxed text-gray-700 md:text-lg">
           {all.length.toLocaleString()}品から、名前・症状・リスク区分でしぼり込めます。名前の頭文字から探すなら
-          <Link href="/medicines/index/" className="mx-1 font-bold text-brand underline underline-offset-4">50音順の一覧</Link>
+          <Link href="/medicines/index/" className="mx-1 font-bold text-brand-ink underline underline-offset-4">50音順の一覧</Link>
           へ。
         </p>
       </header>

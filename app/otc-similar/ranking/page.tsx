@@ -149,7 +149,7 @@ export default function OtcSimilarRankingPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <Link href={OTC_SIMILAR_PATHS.item(r.item.code)} className="text-base font-bold text-brand underline underline-offset-4 md:text-lg">
+                        <Link href={OTC_SIMILAR_PATHS.item(r.item.code)} className="text-base font-bold text-brand-ink underline underline-offset-4 md:text-lg">
                           {r.item.name}
                         </Link>
                         <p className="mt-1 text-sm text-gray-600">
@@ -201,14 +201,14 @@ export default function OtcSimilarRankingPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 text-sm md:text-base">
                     <p>
-                      <Link href={OTC_SIMILAR_PATHS.item(s.from.code)} className="font-bold text-brand underline underline-offset-4">
+                      <Link href={OTC_SIMILAR_PATHS.item(s.from.code)} className="font-bold text-brand-ink underline underline-offset-4">
                         {s.from.name}
                       </Link>
                       <span className="text-gray-600">（上乗せ +{yen(s.fromS)}）</span>
                     </p>
                     <p className="mt-1">
                       →
-                      <Link href={OTC_SIMILAR_PATHS.item(s.to.code)} className="ml-1 font-bold text-brand underline underline-offset-4">
+                      <Link href={OTC_SIMILAR_PATHS.item(s.to.code)} className="ml-1 font-bold text-brand-ink underline underline-offset-4">
                         {s.to.name}
                       </Link>
                       <span className="text-gray-600">（上乗せ +{yen(s.toS)}）</span>
@@ -217,7 +217,7 @@ export default function OtcSimilarRankingPage() {
                   </div>
                   <div className="shrink-0 text-right">
                     <div className="text-xs text-gray-600">減る額</div>
-                    <div className="text-xl font-bold text-brand md:text-2xl">−{yen(s.saving)}</div>
+                    <div className="text-xl font-bold text-brand-ink md:text-2xl">−{yen(s.saving)}</div>
                   </div>
                 </div>
               </div>
@@ -244,7 +244,7 @@ export default function OtcSimilarRankingPage() {
             className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 hover:border-brand"
           >
             <span className="block">
-              <span className="block text-lg font-bold text-brand md:text-xl">よく出る薬の早見表</span>
+              <span className="block text-lg font-bold text-brand-ink md:text-xl">よく出る薬の早見表</span>
               <span className="mt-1 block text-sm text-gray-600 md:text-base">ロキソニン・アレグラ・ヒルドイドなど21種</span>
             </span>
             <span className="shrink-0 text-2xl text-brand" aria-hidden="true">›</span>
@@ -263,7 +263,7 @@ export default function OtcSimilarRankingPage() {
 
       <p className="mt-8 text-base md:text-lg">
         制度の説明は
-        <Link href={OTC_SIMILAR_PATHS.hub} className="mx-1 font-bold text-brand underline underline-offset-4">こちら</Link>。
+        <Link href={OTC_SIMILAR_PATHS.hub} className="mx-1 font-bold text-brand-ink underline underline-offset-4">こちら</Link>。
       </p>
     </div>
   );

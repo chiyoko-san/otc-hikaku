@@ -57,9 +57,9 @@ export default function PhotoPage() {
 
       <p className="mt-8 text-base md:text-lg">
         写真が使えない場合は
-        <Link href={OTC_SIMILAR_PATHS.name} className="font-bold text-brand underline underline-offset-4">薬の名前で探す</Link>
+        <Link href={OTC_SIMILAR_PATHS.name} className="font-bold text-brand-ink underline underline-offset-4">薬の名前で探す</Link>
         か
-        <Link href={OTC_SIMILAR_PATHS.simulator} className="font-bold text-brand underline underline-offset-4">シミュレーター</Link>
+        <Link href={OTC_SIMILAR_PATHS.simulator} className="font-bold text-brand-ink underline underline-offset-4">シミュレーター</Link>
         をご利用ください。
       </p>
     </div>

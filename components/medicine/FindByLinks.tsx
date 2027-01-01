@@ -31,7 +31,7 @@ export function FindByLinks() {
           href={l.href}
           className="flex min-h-[56px] flex-col justify-center rounded-xl border border-gray-300 p-4 transition hover:border-brand hover:bg-brand-light"
         >
-          <span className="mb-1 block text-lg font-bold text-brand">
+          <span className="mb-1 block text-lg font-bold text-brand-ink">
             {l.title}
           </span>
           <span className="block text-sm leading-relaxed text-gray-700">
