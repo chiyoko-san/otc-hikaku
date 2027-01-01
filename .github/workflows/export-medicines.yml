@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "overrides-only＝手直しだけ ／ preview＝何件埋まるか見るだけ ／ apply＝書き込む"
+        description: "overrides-only＝手直しだけ ／ preview＝何件埋まるか見るだけ ／ apply＝書き込む ／ rename-preview＝隔離中の薬の名前の置き換えを下見（読むだけ）"
         type: choice
         options:
           - overrides-only
           - preview
           - apply
+          - rename-preview
         default: overrides-only
   schedule:
     - cron: "0 20 * * 6"   # 毎週日曜 05:00 JST（apply）
@@ -41,7 +42,7 @@ jobs:
         run: python scripts/export_medicines.py --mode "$MODE"
 
       - name: Commit
-        if: env.MODE != 'preview'
+        if: env.MODE == 'apply' || env.MODE == 'overrides-only'
         run: |
           if git diff --quiet -- data/medicines.json; then
             echo "変更なし"
