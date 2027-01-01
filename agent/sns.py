@@ -215,7 +215,8 @@ SYSTEM = """あなたは日本の市販薬比較サイト「クスリノコン�
 読む人は、病院で薬をもらっている人とその家族。高齢の人も多いので、むずかしい言葉を使わず、短い文で書きます。
 
 絶対に守ること:
-- 数字・日付・薬の名前・条件は、渡された「使ってよい事実」に書いてあるものだけを、意味を変えずに使う。計算し直さない。足さない
+- 数字・日付・薬の名前・条件は、渡された「使ってよい事実」に書いてあるものだけを、意味を変えずに使う。計算し直さない。足さない。
+  丸めない（事実が「約96.6円」なら「約96.6円」と書く。96円や97円にしない。小数はそのまま）
 - 薬をすすめない。「おすすめ」「効く」「治る」「安全」「お得」「必ず」などの断定・誘導を書かない。買うこと・切り替えることを促さない
 - 監修・資格を名乗らない。ニュースの中身、人物、会社、他のサイトには触れない
 - web検索は「いまの季節の悩み・関心ごと」と「いま読まれている投稿の型（書き出し・構成・長さ）」を知るためだけに使う。
@@ -386,7 +387,13 @@ def validate(post: dict, pack: dict, names: set[str]) -> list[str]:
                 ng.append(f"{where}: 使えない言い回し「{m.group(0)}」")
         bad = sorted(numbers_in(s) - allowed)
         if bad:
-            ng.append(f"{where}: 「使ってよい事実」に無い数字 {', '.join(bad)}")
+            # 多いのは小数の丸め（事実は 96.6円 なのに 96円・97円 と書く）。どの数字のことかを伝えて書き直させる
+            hints = []
+            for n in bad:
+                near = sorted(a for a in allowed if "." in a and n.isdigit() and abs(float(a) - int(n)) < 1)
+                if near:
+                    hints.append(f"{n} は、事実では {'・'.join(near)}。丸めずにそのまま書く")
+            ng.append(f"{where}: 「使ってよい事実」に無い数字 {', '.join(bad)}" + (f"（{'／'.join(hints)}）" if hints else ""))
         sn = nfkc(s)
         for nm in names:
             if nm in sn and nm not in pack_n:
