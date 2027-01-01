@@ -2,7 +2,7 @@ import type { Medicine } from '@/types';
 import { normalizeIngredientName } from './slug';
 import { getOtcSimilarByNo, type OtcSimilarIngredient } from './otc-similar-77';
 import { estimate, findItemByName, type OtcSimilarItem } from './otc-similar-items';
-import { getAllMedicines, getEnrichedMedicines } from './medicines';
+import { getAllMedicines, getEnrichedMedicines, getDuplicateMedicineIds } from './medicines';
 import { generatedSwitchDrugs, type GeneratedRxItem } from './switch-generated';
 
 /**
@@ -846,6 +846,30 @@ export function getOtcSimilarForSwitch(entry: SwitchDrug): OtcSimilarIngredient 
   return entry.otcSimilarNo == null ? null : getOtcSimilarByNo(entry.otcSimilarNo);
 }
 
+/** この市販薬の成分に、切替エントリの成分が入っているか */
+function hasSwitchIngredient(entry: SwitchDrug, med: Medicine): boolean {
+  const normIngs = (med.ings || [])
+    .filter((i) => typeof i === 'string' && i.trim().length > 0)
+    .map((i) => normalizeIngredientName(i));
+  return entry.ingredientKeys.some((key) => normIngs.some((n) => n.includes(key)));
+}
+
+/**
+ * id で拾った市販薬から、id が重なっているせいでまぎれた別の薬を外す（2027-01-01）。
+ * data/medicines.json には同じ id を2つの薬が使っている組が 22組あり、id で拾うと両方が出る
+ * （例: ヨクイニンエキスのページに「ラグエスA坐剤」）。重なっている id の薬だけ、成分で確かめる。
+ * 同じ id のどの薬も成分が合わないときは、これまでどおり全部残す（成分名の表記ゆれで消さないため）。
+ */
+function dropDuplicateIdStrangers(entry: SwitchDrug, list: Medicine[]): Medicine[] {
+  const dup = getDuplicateMedicineIds();
+  if (!list.some((m) => dup.has(m.id))) return list;
+  const matched = new Set<number>();
+  for (const m of list) {
+    if (dup.has(m.id) && hasSwitchIngredient(entry, m)) matched.add(m.id);
+  }
+  return list.filter((m) => !dup.has(m.id) || !matched.has(m.id) || hasSwitchIngredient(entry, m));
+}
+
 /**
  * 切替エントリに対応する同成分の市販薬を medicines.json から抽出
  *
@@ -861,7 +885,7 @@ export function getOtcMatchesForSwitch(entry: SwitchDrug, limit = 12): Medicine[
     // 生成薬: 照合済みの id をそのまま使う（処方薬名で始まる製品を先頭に）
     const ids = new Set(a.otcIds);
     const brand = entry.rxName.replace(/[(（].*$/, '');
-    const list = getAllMedicines().filter((m) => ids.has(m.id));
+    const list = dropDuplicateIdStrangers(entry, getAllMedicines().filter((m) => ids.has(m.id)));
     list.sort((x, y) => Number(y.name.startsWith(brand)) - Number(x.name.startsWith(brand)));
     return list.slice(0, limit);
   }
@@ -905,7 +929,7 @@ export function getOtcCombosForSwitch(entry: SwitchDrug, limit = 12): Medicine[]
   const ids = entry.answer?.otcComboIds;
   if (!ids || ids.length === 0) return [];
   const set = new Set(ids);
-  return getAllMedicines().filter((m) => set.has(m.id)).slice(0, limit);
+  return dropDuplicateIdStrangers(entry, getAllMedicines().filter((m) => set.has(m.id))).slice(0, limit);
 }
 
 /** answer.excludeOtcKeys で一覧から外した製品（「別の薬です」と注記するために返す） */
@@ -970,8 +994,17 @@ export function findSwitchDrugsForMedicine(med: Medicine): SwitchDrug[] {
     entry.ingredientKeys.some((key) => normIngs.some((n) => n.includes(key)))
   );
   // 生成薬は照合済みの id で逆引き（単剤・配合どちらでも）
-  const generated = getAllSwitchDrugs().filter(
-    (d) => d.source === 'generated' && (d.answer?.otcIds?.includes(med.id) || d.answer?.otcComboIds?.includes(med.id))
-  );
+  // id が重なっている薬は、切替ページ側でこの薬が実際に出ているものだけにする（同じ id の別の薬への逆引きを防ぐ）
+  const dupId = getDuplicateMedicineIds().has(med.id);
+  const generated = getAllSwitchDrugs().filter((d) => {
+    if (d.source !== 'generated') return false;
+    const single = !!d.answer?.otcIds?.includes(med.id);
+    const combo = !!d.answer?.otcComboIds?.includes(med.id);
+    if (!single && !combo) return false;
+    if (!dupId) return true;
+    const ids = new Set([...(d.answer?.otcIds ?? []), ...(d.answer?.otcComboIds ?? [])]);
+    const shown = dropDuplicateIdStrangers(d, getAllMedicines().filter((m) => ids.has(m.id)));
+    return shown.some((m) => m.slug === med.slug);
+  });
   return [...curated, ...generated];
 }

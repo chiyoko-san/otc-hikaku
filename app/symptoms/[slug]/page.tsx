@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import {
   getAllSymptoms,
   getSymptomBySlug,
-  getAllMedicines,
+  getMedicinesOf,
   getLegacySymptomSlugMap,
 } from '@/lib/medicines';
 import { MedicineGrid } from '@/components/medicine/MedicineGrid';
@@ -84,9 +84,9 @@ function pickRotating(rows: ColumnRow[], seed: string, n: number): ColumnRow[] {
 //   「腸内環境」「血圧」「中性脂肪」などは掲載品がすべて機能性表示食品で、
 //   以前は「腸内環境に効く市販薬 20種」という題名のまま、本文には1品も表示されていなかった
 //   （区分1〜3類の薬だけを並べていたため）。
-function splitByType(sym: { medicineIds: number[] }) {
-  const medMap = new Map(getAllMedicines().map((m) => [m.id, m]));
-  const all = sym.medicineIds.map((id) => medMap.get(id)!).filter(Boolean);
+function splitByType(sym: { medicineSlugs: string[] }) {
+  // slug で引く（id は22組で重なっていて、id で引くと別の薬が出る）
+  const all = getMedicinesOf(sym);
   const foods = all.filter((m) => m.itype === 'functional');
   const meds = all.filter((m) => m.itype !== 'functional');
   return { meds, foods, foodOnly: meds.length === 0 && foods.length > 0 };
