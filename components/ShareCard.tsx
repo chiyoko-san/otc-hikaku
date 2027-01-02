@@ -32,6 +32,10 @@ type Props = {
   hashtags?: string[];
   /** 記事ページなど、主役でない場所用の小さめ表示 */
   compact?: boolean;
+  /** 見た目。default＝白い囲み／bare＝囲みなし（外側の区切りに任せる）／dashed＝点線の囲み */
+  tone?: 'default' | 'bare' | 'dashed';
+  /** 見出しを外側で出すとき true */
+  hideHeading?: boolean;
 };
 
 const LINE_GREEN = '#06C755';
@@ -44,6 +48,8 @@ export function ShareCard({
   xText,
   hashtags = ['上乗せ料金'],
   compact = false,
+  tone = 'default',
+  hideHeading = false,
 }: Props) {
   const [href, setHref] = useState(url ?? '');
   const [canNativeShare, setCanNativeShare] = useState(false);
@@ -90,14 +96,22 @@ export function ShareCard({
 
   return (
     <section
-      className={`panel ${compact ? 'mt-8' : 'mt-10'} print:hidden`}
+      className={`${
+        tone === 'bare'
+          ? ''
+          : tone === 'dashed'
+            ? 'rounded-2xl border-2 border-dashed border-gray-400 bg-gray-50 p-5'
+            : `panel ${compact ? 'mt-8' : 'mt-10'}`
+      } print:hidden`}
       aria-label="この内容を人に送る"
     >
-      <h2 className={compact ? 'text-base font-bold' : 'text-lg font-bold md:text-xl'}>{heading}</h2>
+      {!hideHeading && (
+        <h2 className={compact ? 'text-base font-bold' : 'text-lg font-bold md:text-xl'}>{heading}</h2>
+      )}
       <p className="mt-1 text-sm text-gray-600">{lead}</p>
 
       {/* 送る文章のプレビュー(吹き出し) */}
-      <div className="mt-4 rounded-2xl rounded-tl-sm bg-brand-light px-4 py-3 text-sm leading-relaxed text-brand-ink md:text-base">
+      <div className={`mt-4 rounded-2xl rounded-tl-sm ${tone === 'default' ? 'bg-brand-light' : 'border border-gray-200 bg-white'} px-4 py-3 text-sm leading-relaxed text-brand-ink md:text-base`}>
         <p className="whitespace-pre-wrap break-words">{message}</p>
         {href ? <p className="mt-1 break-all text-gray-600">{href}</p> : null}
       </div>

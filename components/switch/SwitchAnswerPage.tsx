@@ -23,6 +23,8 @@ import { MedicineCard } from '@/components/medicine/MedicineCard';
 import { ShareCard } from '@/components/ShareCard';
 import OtcSimilarPriceTable from '@/components/OtcSimilarPriceTable';
 import { Icon } from '@/components/icons/Icon';
+import { SwitchSection } from '@/components/switch/SwitchSection';
+import { SWITCH_TRIAL } from '@/lib/design-trial';
 
 /* ---- 答えの札（絵・問い・大きな答え・補足） ---- */
 function AnswerTile({
@@ -161,19 +163,11 @@ export function switchAnswerSummary(entry: SwitchDrug) {
   return { matches, monthly, risk, riskLine, topNames: picks };
 }
 
-function H2({ id, children }: { id?: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className="mb-4 border-l-4 border-brand pl-3 text-xl font-bold md:text-2xl">
-      {children}
-    </h2>
-  );
-}
-
-function MedicineGrid({ list }: { list: Medicine[] }) {
+function MedicineGrid({ list, badge = '同成分' }: { list: Medicine[]; badge?: string }) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {list.map((m) => (
-        <MedicineCard key={m.id} med={m} badge="同成分" />
+        <MedicineCard key={m.id} med={m} badge={badge} />
       ))}
     </div>
   );
@@ -450,21 +444,33 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
           </p>
         </section>
 
-        <ShareCard
-          heading="家族にも送っておきませんか？"
-          lead="「病院の薬、市販で買えるの？」と聞かれたときに、この文章をそのまま送れます。"
-          message={shareMessage}
-          url={`${SITE_URL}${path}`}
-          xText={shareX}
-          hashtags={['上乗せ料金', 'OTC類似薬']}
-        />
+        {SWITCH_TRIAL ? (
+          <SwitchSection kind="share" title={SWITCH_TRIAL === 'b' ? '家族にも送っておきませんか？' : undefined}>
+            <ShareCard
+              tone={SWITCH_TRIAL ? (SWITCH_TRIAL === 'c' ? 'dashed' : 'bare') : 'default'}
+              hideHeading={SWITCH_TRIAL === 'b'}
+              heading="家族にも送っておきませんか？"
+              lead="「病院の薬、市販で買えるの？」と聞かれたときに、この文章をそのまま送れます。"
+              message={shareMessage}
+              url={`${SITE_URL}${path}`}
+              xText={shareX}
+              hashtags={['上乗せ料金', 'OTC類似薬']}
+            />
+          </SwitchSection>
+        ) : (
+          <ShareCard
+            heading="家族にも送っておきませんか？"
+            lead="「病院の薬、市販で買えるの？」と聞かれたときに、この文章をそのまま送れます。"
+            message={shareMessage}
+            url={`${SITE_URL}${path}`}
+            xText={shareX}
+            hashtags={['上乗せ料金', 'OTC類似薬']}
+          />
+        )}
 
         {/* ── 同じ成分の市販薬 一覧 ── */}
         {count > 0 && (
-          <section className="mb-10">
-            <H2 id="otc">
-              {partial ? `${partial}（${count}品）` : `${entry.rxName}と同じ成分の市販薬 ${count}品`}
-            </H2>
+          <SwitchSection kind="otc" id="otc" title={<>{partial ? `${partial}（${count}品）` : `${entry.rxName}と同じ成分の市販薬 ${count}品`}</>}>
             {groupA.length > 0 && groupB.length > 0 ? (
               <>
                 <h3 className="mb-3 text-lg font-bold">
@@ -499,25 +505,23 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             <p className="mt-3 text-sm text-gray-600">
               一覧はPMDAの承認情報にもとづきます。値段は販売店ごとに違うため載せていません。対象年齢・1回の量は製品ごとにパッケージで確認してください。
             </p>
-          </section>
+          </SwitchSection>
         )}
 
         {comboCount > 0 && (
-          <section className="mb-10">
-            <H2 id="combo">{entry.genericName}にほかの成分が加わった市販薬 {comboCount}品</H2>
+          <SwitchSection kind="combo" id="combo" title={<>{entry.genericName}にほかの成分が加わった市販薬 {comboCount}品</>}>
             <p className="mb-3 text-base text-gray-700">
               {entry.rxName}の成分に、別の成分を組み合わせた製品です。同じ成分が入っていても、ほかの成分の分だけ効能や注意点が変わります。
             </p>
-            <MedicineGrid list={combos} />
+            <MedicineGrid list={combos} badge={SWITCH_TRIAL ? '＋他の成分' : '同成分'} />
             {comboCount > combos.length && (
               <p className="mt-2 text-sm text-gray-600">処方数量の多い順に{combos.length}品を表示（全{comboCount}品）。</p>
             )}
-          </section>
+          </SwitchSection>
         )}
 
         {count === 0 && comboCount === 0 && (
-          <section className="mb-10">
-            <H2>同じ成分の市販薬は確認できません</H2>
+          <SwitchSection kind="info" title={<>同じ成分の市販薬は確認できません</>}>
             <div className="callout-warn">
               <p className="text-base">{entry.altNote ?? a.same}</p>
             </div>
@@ -529,13 +533,12 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                 <span className="ml-1 text-sm text-gray-600">成分は違うので、処方薬の代わりになるとは限りません。</span>
               </p>
             )}
-          </section>
+          </SwitchSection>
         )}
 
         {/* ── 処方薬の一覧（生成薬で、上乗せ対象でない薬）── */}
         {generated && entry.otcSimilarNo == null && rxList.length > 0 && (
-          <section className="mb-10">
-            <H2 id="rx">{entry.rxName}の処方薬一覧（先発・ジェネリック・薬価）</H2>
+          <SwitchSection kind="money" id="rx" title={<>{entry.rxName}の処方薬一覧（先発・ジェネリック・薬価）</>}>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-base">
                 <thead className="bg-gray-100">
@@ -566,13 +569,12 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
               処方数量の多い順に{Math.min(10, rxList.length)}品目（全{rxList.length}品目）。薬価は{dateLabel}時点の薬価基準。
               {entry.rxName}は2027年3月からの上乗せ料金の対象に入っていないため、薬代に上乗せはありません。
             </p>
-          </section>
+          </SwitchSection>
         )}
 
         {/* ── ネットで買える区分 ── */}
         {count > 0 && (
-        <section className="mb-10">
-          <H2 id="online">ネットで買えるか（{risk.label}）</H2>
+        <SwitchSection kind="info" id="online" title={<>ネットで買えるか（{risk.label}）</>}>
           <div className="panel">
             <p>
               <span className={`${risk.cls} mr-2 align-middle`}>{risk.label}</span>
@@ -586,12 +588,11 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                 : `${entry.rxName}と同じ成分の市販薬は${risk.label}なので、この制限はありません。`}
             </p>
           </div>
-        </section>
+        </SwitchSection>
         )}
 
         {/* ── 上乗せ料金 ── */}
-        <section className="mb-10">
-          <H2 id="fee">2027年3月からの上乗せ料金</H2>
+        <SwitchSection kind="money" id="fee" title={<>2027年3月からの上乗せ料金</>}>
           {isTarget && entry.otcSimilarNo != null ? (
             <>
               <p>
@@ -650,11 +651,10 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
               </Link>
             </div>
           )}
-        </section>
+        </SwitchSection>
 
         {/* ── 処方薬との違い・注意 ── */}
-        <section className="mb-10">
-          <H2 id="diff">{hasText ? '処方薬と市販薬の違い・切り替えるときの注意' : '切り替えるときの注意'}</H2>
+        <SwitchSection kind="info" id="diff" title={hasText ? '処方薬と市販薬の違い・切り替えるときの注意' : '切り替えるときの注意'}>
           {hasText && (
             <div className="panel">
               <p>
@@ -684,11 +684,10 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             <div className="callout-title">注意</div>
             <p className="text-base leading-relaxed">{entry.caution}</p>
           </div>
-        </section>
+        </SwitchSection>
 
         {/* ── よくある質問（JSON-LD と同じ内容を本文にも出す） ── */}
-        <section className="mb-10">
-          <H2 id="faq">よくある質問</H2>
+        <SwitchSection kind="info" id="faq" title={<>よくある質問</>}>
           <dl className="space-y-4">
             {faqs.map((f) => (
               <div key={f.q} className="panel">
@@ -697,12 +696,11 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
               </div>
             ))}
           </dl>
-        </section>
+        </SwitchSection>
 
         {/* ── 同じ用途のほかの処方薬 ── */}
         {siblings.length > 0 && (
-          <section className="mb-10">
-            <H2>同じ用途のほかの処方薬</H2>
+          <SwitchSection kind="info" title={<>同じ用途のほかの処方薬</>}>
             <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {siblings.map((s) => (
                 <li key={s.slug}>
@@ -716,13 +714,12 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                 </li>
               ))}
             </ul>
-          </section>
+          </SwitchSection>
         )}
 
         {/* ── 関連コラム ── */}
         {relatedColumns.length > 0 && (
-          <section className="mb-10">
-            <H2>関連コラム</H2>
+          <SwitchSection kind="info" title={<>関連コラム</>}>
             <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {relatedColumns.map((c) => (
                 <li key={c.id} className="card p-4">
@@ -738,7 +735,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
                 </li>
               ))}
             </ul>
-          </section>
+          </SwitchSection>
         )}
 
         {/* ── 制度の背景（1行） ── */}
