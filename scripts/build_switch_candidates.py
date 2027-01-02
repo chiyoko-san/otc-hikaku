@@ -289,7 +289,7 @@ def match_otc(ingredient: str, index) -> tuple[list[dict], list[dict]]:
     return single, combo
 
 
-RISK_LABEL = {0: "要指導", 1: "第1類", 2: "第2類", 2.5: "指定第2類", 3: "第3類"}
+RISK_LABEL = {0: "要指導", 1: "第1類", 2: "第2類", 2.5: "指定第2類", 3: "第3類", 4: "指定医薬部外品"}
 
 
 # ---------------------------------------------------------------- 既存30薬
@@ -404,8 +404,12 @@ def build(limit: int) -> tuple[list[dict], list[dict], dict]:
         single, combo = match_otc(r["ingredient"], oidx)
         r["otc_single"] = single
         r["otc_combo"] = combo
-        # risk 0 = 要指導医薬品（ネット販売不可）。0 も数える
-        risks = Counter(m.get("risk") for m in single if m.get("risk") is not None)
+        # risk 0 は「要指導医薬品」と「区分なし（指定医薬部外品など）」の両方に使われている。
+        # 医薬部外品は 4 として数え、要指導医薬品（ネット販売不可）と取り違えない
+        risks = Counter(
+            4 if m.get("itype") in ("designated_quasi", "quasi") else m.get("risk")
+            for m in single if m.get("risk") is not None
+        )
         r["otc_risk"] = risks.most_common(1)[0][0] if risks else None
         nos = {code_to_no[p["code"]] for p in r["products"] if p["code"] in code_to_no}
         r["otc_similar_no"] = sorted(nos)[0] if nos else None

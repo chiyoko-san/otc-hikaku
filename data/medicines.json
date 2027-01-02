@@ -48665,7 +48665,7 @@
    "price": null,
    "id": 997643,
    "_at": "2026-03-22T13:45:25.926657",
-   "itype": "otc",
+   "itype": "designated_quasi",
    "pmda_id": "J0601005352"
   },
   {
