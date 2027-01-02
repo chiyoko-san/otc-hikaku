@@ -32,8 +32,8 @@ type Props = {
   hashtags?: string[];
   /** 記事ページなど、主役でない場所用の小さめ表示 */
   compact?: boolean;
-  /** 見た目。default＝白い囲み／bare＝囲みなし（外側の区切りに任せる）／dashed＝点線の囲み */
-  tone?: 'default' | 'bare' | 'dashed';
+  /** 見た目。default＝白い囲み／bare＝囲みなし（外側の区切りに任せる）／dashed＝点線の囲み／slim＝小さく1段（送る文章は押すと開く） */
+  tone?: 'default' | 'bare' | 'dashed' | 'slim';
   /** 見出しを外側で出すとき true */
   hideHeading?: boolean;
 };
@@ -101,22 +101,26 @@ export function ShareCard({
           ? ''
           : tone === 'dashed'
             ? 'rounded-2xl border-2 border-dashed border-gray-400 bg-gray-50 p-5'
+            : tone === 'slim'
+              ? 'rounded-xl border border-gray-200 bg-white p-4'
             : `panel ${compact ? 'mt-8' : 'mt-10'}`
       } print:hidden`}
       aria-label="この内容を人に送る"
     >
       {!hideHeading && (
-        <h2 className={compact ? 'text-base font-bold' : 'text-lg font-bold md:text-xl'}>{heading}</h2>
+        <h2 className={compact || tone === 'slim' ? 'text-base font-bold' : 'text-lg font-bold md:text-xl'}>{heading}</h2>
       )}
-      <p className="mt-1 text-sm text-gray-600">{lead}</p>
+      {tone !== 'slim' && <p className="mt-1 text-sm text-gray-600">{lead}</p>}
 
-      {/* 送る文章のプレビュー(吹き出し) */}
-      <div className={`mt-4 rounded-2xl rounded-tl-sm ${tone === 'default' ? 'bg-brand-light' : 'border border-gray-200 bg-white'} px-4 py-3 text-sm leading-relaxed text-brand-ink md:text-base`}>
-        <p className="whitespace-pre-wrap break-words">{message}</p>
-        {href ? <p className="mt-1 break-all text-gray-600">{href}</p> : null}
-      </div>
+      {/* 送る文章のプレビュー(吹き出し)。slim では下の「送られる文章を見る」の中に入れる */}
+      {tone !== 'slim' && (
+        <div className={`mt-4 rounded-2xl rounded-tl-sm ${tone === 'default' ? 'bg-brand-light' : 'border border-gray-200 bg-white'} px-4 py-3 text-sm leading-relaxed text-brand-ink md:text-base`}>
+          <p className="whitespace-pre-wrap break-words">{message}</p>
+          {href ? <p className="mt-1 break-all text-gray-600">{href}</p> : null}
+        </div>
+      )}
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className={`${tone === 'slim' ? 'mt-3' : 'mt-4'} grid grid-cols-2 gap-2 sm:flex sm:flex-wrap`}>
         <a
           href={lineHref}
           target="_blank"
@@ -145,6 +149,18 @@ export function ShareCard({
           </button>
         ) : null}
       </div>
+
+      {tone === 'slim' && (
+        <details className="mt-3">
+          <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-base text-gray-700 underline underline-offset-2">
+            送られる文章を見る
+          </summary>
+          <div className="mt-2 rounded-xl bg-gray-50 px-4 py-3 text-sm leading-relaxed text-brand-ink md:text-base">
+            <p className="whitespace-pre-wrap break-words">{message}</p>
+            {href ? <p className="mt-1 break-all text-gray-600">{href}</p> : null}
+          </div>
+        </details>
+      )}
     </section>
   );
 }

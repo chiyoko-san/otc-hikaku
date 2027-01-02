@@ -11,6 +11,8 @@ import { Icon } from '@/components/icons/Icon';
 //   a: 帯で分ける   … 区切りごとに地の色を変える（白・うす紫・うす灰・うす緑）＋丸い絵
 //   b: 札つきの箱   … 区切りごとに、色つきの見出し帯がついた箱に入れる
 //   c: 青のまま形で … 色は青と灰だけ。見出しの上の札と、線・点線の形で分ける
+//   d: 並べ方で分ける … 色も飾りも足さない。中身の並べ方を変える（同じ成分＝カード／ほかの成分入り＝1つの箱に行で並べる／
+//      薬価＝表／家族に送る＝小さく1段）。区切りは細い線と、見出しの上の小さい灰色の字だけ
 // 見出しの文言・id・中身は変えない。赤は使わない（赤は注意書きだけ）。
 
 export type SectionKind = 'otc' | 'combo' | 'money' | 'share' | 'info';
@@ -197,6 +199,22 @@ export function SwitchSection({
           </h2>
         )}
         <div className={kind === 'combo' ? 'border-l-4 border-dotted border-brand pl-3' : ''}>{children}</div>
+      </section>
+    );
+  }
+
+  /* ── d: 並べ方で分ける（色・飾りは足さない） ── */
+  if (v === 'd') {
+    if (kind === 'share') return <section className="mb-10">{children}</section>;
+    return (
+      <section className="mb-10 border-t border-gray-300 pt-6">
+        {look.label && <p className="mb-1 text-sm font-bold text-gray-600">{look.label}</p>}
+        {title && (
+          <h2 id={id} className="mb-4 text-xl font-bold leading-snug md:text-2xl">
+            {title}
+          </h2>
+        )}
+        {children}
       </section>
     );
   }

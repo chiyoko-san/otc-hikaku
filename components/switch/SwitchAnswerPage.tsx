@@ -19,7 +19,7 @@ import { pickRelatedColumns, columnHref } from '@/lib/related-columns';
 import { SITE_URL, buildBreadcrumbJsonLd, buildFaqJsonLd } from '@/lib/seo';
 import { Breadcrumb } from '@/components/layout/Breadcrumb';
 import { JsonLd } from '@/components/layout/JsonLd';
-import { MedicineCard } from '@/components/medicine/MedicineCard';
+import { MedicineCard, riskClass, riskLabel, whatFor } from '@/components/medicine/MedicineCard';
 import { ShareCard } from '@/components/ShareCard';
 import OtcSimilarPriceTable from '@/components/OtcSimilarPriceTable';
 import { Icon } from '@/components/icons/Icon';
@@ -169,6 +169,46 @@ function MedicineGrid({ list, badge = '同成分' }: { list: Medicine[]; badge?:
       {list.map((m) => (
         <MedicineCard key={m.id} med={m} badge={badge} />
       ))}
+    </div>
+  );
+}
+
+/** 行の一覧（試し版d）。1つの白い箱の中に、薬を1行ずつ線で区切って並べる。
+ *  はじめの first 品だけ見せ、残りは「残り○品を見る」を押すと開く（リンクは HTML に残る） */
+function MedicineRows({ list, first = 5 }: { list: Medicine[]; first?: number }) {
+  const row = (m: Medicine) => {
+    const risk = riskLabel(m.risk, m.itype);
+    return (
+      <li key={m.id} className="border-t border-gray-200 first:border-t-0">
+        <Link href={`/medicines/${m.slug}/`} className="flex min-h-[56px] items-center gap-3 px-4 py-3">
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-bold leading-snug text-gray-900">{m.name}</span>
+            <span className="block truncate text-sm text-gray-700">
+              {whatFor(m)}
+              {m.maker ? `｜${m.maker}` : ''}
+            </span>
+          </span>
+          {risk && <span className={`flex-none ${riskClass(m.risk, m.itype)}`}>{risk}</span>}
+          <span className="flex-none text-gray-400" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+      </li>
+    );
+  };
+  const head = list.slice(0, first);
+  const rest = list.slice(first);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-gray-300 bg-white">
+      <ul>{head.map(row)}</ul>
+      {rest.length > 0 && (
+        <details className="border-t border-gray-200">
+          <summary className="flex min-h-[52px] cursor-pointer items-center justify-center px-4 text-base font-bold text-brand-ink underline underline-offset-2">
+            残り{rest.length}品を見る
+          </summary>
+          <ul className="border-t border-gray-200">{rest.map(row)}</ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -447,7 +487,7 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
         {SWITCH_TRIAL ? (
           <SwitchSection kind="share" title={SWITCH_TRIAL === 'b' ? '家族にも送っておきませんか？' : undefined}>
             <ShareCard
-              tone={SWITCH_TRIAL ? (SWITCH_TRIAL === 'c' ? 'dashed' : 'bare') : 'default'}
+              tone={SWITCH_TRIAL === 'd' ? 'slim' : SWITCH_TRIAL === 'c' ? 'dashed' : SWITCH_TRIAL ? 'bare' : 'default'}
               hideHeading={SWITCH_TRIAL === 'b'}
               heading="家族にも送っておきませんか？"
               lead="「病院の薬、市販で買えるの？」と聞かれたときに、この文章をそのまま送れます。"
@@ -513,7 +553,11 @@ export default async function SwitchAnswerPage({ entry }: { entry: SwitchDrug })
             <p className="mb-3 text-base text-gray-700">
               {entry.rxName}の成分に、別の成分を組み合わせた製品です。同じ成分が入っていても、ほかの成分の分だけ効能や注意点が変わります。
             </p>
-            <MedicineGrid list={combos} badge={SWITCH_TRIAL ? '＋他の成分' : '同成分'} />
+            {SWITCH_TRIAL === 'd' ? (
+              <MedicineRows list={combos} />
+            ) : (
+              <MedicineGrid list={combos} badge={SWITCH_TRIAL ? '＋他の成分' : '同成分'} />
+            )}
             {comboCount > combos.length && (
               <p className="mt-2 text-sm text-gray-600">処方数量の多い順に{combos.length}品を表示（全{comboCount}品）。</p>
             )}

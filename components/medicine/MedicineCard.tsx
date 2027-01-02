@@ -17,7 +17,7 @@ import { Icon } from '@/components/icons/Icon';
 //   色は区分のバッジだけ。左の色帯・タグ・分類の札はやめた。
 //   アイコンの枠は全カードに同じ大きさで置く（形がわからない薬は「薬の箱」）ので、一覧の高さが揃う。
 
-function riskClass(risk: number, itype?: string): string {
+export function riskClass(risk: number, itype?: string): string {
   if (itype === 'functional') return 'risk-functional';
   if (itype === 'designated_quasi') return 'risk-dquasi';
   if (itype === 'quasi') return 'risk-quasi';
@@ -29,7 +29,7 @@ function riskClass(risk: number, itype?: string): string {
 }
 
 /** 区分の短い名前。区分が取れていない薬は null（バッジを出さない。区分は製品ページで案内） */
-function riskLabel(risk: number, itype?: string): string | null {
+export function riskLabel(risk: number, itype?: string): string | null {
   if (itype === 'functional') return '機能性';
   if (itype === 'designated_quasi') return '指定医薬部外品';
   if (itype === 'quasi') return '医薬部外品';
@@ -41,7 +41,7 @@ function riskLabel(risk: number, itype?: string): string | null {
 }
 
 /** 何の薬か（1行）。症状3つまで → 無ければ効能 → 無ければ分類 */
-function whatFor(med: Medicine): string {
+export function whatFor(med: Medicine): string {
   const symptoms = med.symptoms || [];
   if (symptoms.length > 0) {
     return symptoms.slice(0, 3).join('・') + (symptoms.length > 3 ? ' など' : '');
