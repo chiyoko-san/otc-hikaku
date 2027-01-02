@@ -14,9 +14,6 @@ name: Trio agent（毎週土曜7時・集客／回遊／再訪の3つの係と�
 on:
   schedule:
     - cron: "10 22 * * 5"   # 毎週土曜 07:10 JST（UTC 金曜 22:10）。成長エージェント（6:00）のあと
-  push:   # 試し用（Merge の前に消す）
-    branches: [agent/trio]
-    paths: ['.github/workflows/trio-agent.yml']
   workflow_dispatch:
     inputs:
       mode:
