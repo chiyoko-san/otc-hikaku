@@ -12,6 +12,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'お薬手帳や薬袋の写真を撮るだけで、2027年3月からのOTC類似薬「上乗せ料金」の対象かどうかと、いくら増えるかがわかります。薬の名前を打つ必要はありません。写真は保存しません。',
   path: OTC_SIMILAR_PATHS.photo,
+  ogImageRoute: true,
 });
 
 export default function PhotoPage() {

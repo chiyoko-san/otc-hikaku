@@ -26,7 +26,7 @@ function titleSize(t: string): number {
 }
 
 export async function ogImage(opts: {
-  tag?: string; // 左上の赤いラベル（例: 上乗せ対象）
+  tag?: string; // 左上のラベル（例: 上乗せ対象）。白地に青い字（赤は注意書きだけに使う決まり）
   kicker?: string; // ラベルの右の小さい文字（例: 2027年3月から）
   title: string;
   subtitle?: string;
@@ -55,8 +55,8 @@ export async function ogImage(opts: {
             <div
               style={{
                 display: 'flex',
-                background: '#b42318',
-                color: '#ffffff',
+                background: '#ffffff',
+                color: '#0b5cab',
                 fontSize: 28,
                 padding: '8px 20px',
                 borderRadius: 12,
@@ -66,14 +66,14 @@ export async function ogImage(opts: {
               {tag}
             </div>
           )}
-          <div style={{ display: 'flex', fontSize: 28, color: '#cfe8da' }}>{kicker}</div>
+          <div style={{ display: 'flex', fontSize: 28, color: '#d6e6f7' }}>{kicker}</div>
         </div>
 
         <div style={{ display: 'flex', flex: 1, alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, paddingRight: big ? 40 : 0 }}>
             <div style={{ display: 'flex', fontSize: titleSize(title), lineHeight: 1.25, fontWeight: 700 }}>{title}</div>
             {subtitle && (
-              <div style={{ display: 'flex', fontSize: 30, color: '#cfe8da', marginTop: 20, lineHeight: 1.4 }}>{subtitle}</div>
+              <div style={{ display: 'flex', fontSize: 30, color: '#d6e6f7', marginTop: 20, lineHeight: 1.4 }}>{subtitle}</div>
             )}
           </div>
           {big && (
@@ -84,7 +84,7 @@ export async function ogImage(opts: {
                 alignItems: 'center',
                 justifyContent: 'center',
                 background: '#ffffff',
-                color: '#b42318',
+                color: '#14263d',
                 borderRadius: 24,
                 padding: '24px 36px',
                 minWidth: 320,
@@ -96,7 +96,7 @@ export async function ogImage(opts: {
           )}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 28, color: '#cfe8da' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 28, color: '#d6e6f7' }}>
           <div style={{ display: 'flex' }}>クスリノコンパス　kusuri-compass.com</div>
           <div style={{ display: 'flex' }}>広告なし・厚労省公開情報ベース</div>
         </div>

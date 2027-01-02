@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           : `${entry.rxName}（${entry.genericName}）と同じ成分の市販薬の有無と、代わりの選び方。`) +
       `${fee}処方薬との違い（対象年齢・使える症状）と購入時の注意も解説。PMDA・厚労省の公開情報ベース。`,
     path: `/switch/${entry.slug}/`,
+    ogImageRoute: true,
     type: 'article',
   });
   if (entry.index === false) {

@@ -16,6 +16,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'ロキソニン・アレグラ・ヒルドイドなど、2027年3月からのOTC類似薬「上乗せ料金」で自分の薬代がいくら増えるかを計算。薬の名前か成分名で探し、数量と負担割合（1〜3割）を選ぶだけ。薬価は厚生労働省の公開データ。',
   path: OTC_SIMILAR_PATHS.simulator,
+  ogImageRoute: true,
 });
 
 export default function SimulatorPage() {

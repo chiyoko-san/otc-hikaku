@@ -45,6 +45,7 @@ export async function generateMetadata({ params }: { params: Params | Promise<Pa
     title: `${item.name}の上乗せ料金はいくら？｜${unit}あたり+${yen(unitSurcharge(item))}（2027年3月〜）`,
     description: `${item.name}（${item.ingredient}、${item.maker}）は2027年3月からのOTC類似薬「上乗せ料金」の対象。${priceLabel(item)}なので上乗せ額は+${yen(unitSurcharge(item))}／${unit}。処方量と負担割合別の金額、ジェネリックとの差、同じ成分の市販薬を掲載。`,
     path: OTC_SIMILAR_PATHS.item(item.code),
+    ogImageRoute: true,
     type: 'article',
   });
 }

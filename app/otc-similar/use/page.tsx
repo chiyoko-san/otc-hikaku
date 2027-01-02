@@ -12,6 +12,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     '花粉症、湿布、保湿剤など12の用途から、2027年3月からの上乗せ料金（OTC類似薬の特別料金）の対象成分と、同じ成分の市販薬を探せます。',
   path: OTC_SIMILAR_PATHS.use,
+  ogImageRoute: true,
 });
 
 export default function OtcSimilarUseIndexPage() {

@@ -22,6 +22,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'ロキソニン・アレグラ・ヒルドイドなど、2027年3月から処方時に薬代の4分の1が上乗せされるOTC類似薬77成分。なぜ始まるのか、いくら増えるのか、自分の薬が対象かを薬の名前から調べられます。',
   path: OTC_SIMILAR_PATHS.hub,
+  ogImageRoute: true,
 });
 
 const FAQS = [
