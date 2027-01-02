@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { SWITCH_TRIAL } from '@/lib/design-trial';
+import { SWITCH_BAND, SWITCH_TRIAL } from '@/lib/design-trial';
 import { Icon } from '@/components/icons/Icon';
 
 // 配置先: components/switch/SwitchSection.tsx
@@ -74,6 +74,15 @@ const LOOK: Record<SectionKind, Look> = {
     soft: 'bg-gray-100',
     border: 'border-gray-300',
   },
+};
+
+/** 試し版e の帯の色。lib/design-trial.ts の SWITCH_BAND で選ぶ。どれも淡い色だけ（字の色は変えない）
+ *  0: 青と灰（最初の案）／1: 青の濃淡／2: 生成り（あたたかい灰）／3: 生成り＋青（送る＝生成り、ほかの成分入り＝青） */
+const BANDS: Record<0 | 1 | 2 | 3, Record<Exclude<SectionKind, 'info'>, string>> = {
+  0: { share: '#e8f1fb', otc: '#ffffff', combo: '#e9edf2', money: '#ffffff' },
+  1: { share: '#d9e8f8', otc: '#ffffff', combo: '#edf3fa', money: '#ffffff' },
+  2: { share: '#f3ede0', otc: '#ffffff', combo: '#f0eee9', money: '#ffffff' },
+  3: { share: '#f3ede0', otc: '#ffffff', combo: '#e8f1fb', money: '#eceff3' },
 };
 
 /** 「送る」の絵（紙ひこうき）。アイコン集に無いのでここに置く */
@@ -206,8 +215,7 @@ export function SwitchSection({
 
   /* ── e: 全幅の帯。囲まずに、区切りごとに地の色を端から端まで変える（色は白・うすい青・うすい灰だけ） ── */
   if (v === 'e') {
-    const color =
-      kind === 'share' ? '#e8f1fb' : kind === 'combo' ? '#e9edf2' : kind === 'otc' || kind === 'money' ? '#ffffff' : null;
+    const color = kind === 'info' ? null : BANDS[SWITCH_BAND][kind];
     // 画面の端まで色を伸ばす（横スクロールを出さない書き方）
     const band = color
       ? { backgroundColor: color, boxShadow: `0 0 0 100vmax ${color}`, clipPath: 'inset(0 -100vmax)' }

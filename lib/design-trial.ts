@@ -17,3 +17,6 @@ export const TRIAL = {
 // 2027-01-02 処方薬ページ（/switch/○○/）の区切りの試し版。'a'｜'b'｜'c'｜'d'｜'e'｜null（今の形）。
 // 中身は components/switch/SwitchSection.tsx。3つの試し版はこの値だけが違う。
 export const SWITCH_TRIAL: 'a' | 'b' | 'c' | 'd' | 'e' | null = 'e';
+
+// 試し版e の帯の色（0〜3）。中身は components/switch/SwitchSection.tsx の BANDS。
+export const SWITCH_BAND: 0 | 1 | 2 | 3 = 0;
