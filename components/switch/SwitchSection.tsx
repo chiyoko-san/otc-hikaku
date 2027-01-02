@@ -13,6 +13,7 @@ import { Icon } from '@/components/icons/Icon';
 //   c: 青のまま形で … 色は青と灰だけ。見出しの上の札と、線・点線の形で分ける
 //   d: 並べ方で分ける … 色も飾りも足さない。中身の並べ方を変える（同じ成分＝カード／ほかの成分入り＝1つの箱に行で並べる／
 //      薬価＝表／家族に送る＝小さく1段）。区切りは細い線と、見出しの上の小さい灰色の字だけ
+//   e: d の並べ方のまま、囲みをやめて、区切りごとに画面の端から端まで地の色を変える（白・うすい青・うすい灰）
 // 見出しの文言・id・中身は変えない。赤は使わない（赤は注意書きだけ）。
 
 export type SectionKind = 'otc' | 'combo' | 'money' | 'share' | 'info';
@@ -199,6 +200,27 @@ export function SwitchSection({
           </h2>
         )}
         <div className={kind === 'combo' ? 'border-l-4 border-dotted border-brand pl-3' : ''}>{children}</div>
+      </section>
+    );
+  }
+
+  /* ── e: 全幅の帯。囲まずに、区切りごとに地の色を端から端まで変える（色は白・うすい青・うすい灰だけ） ── */
+  if (v === 'e') {
+    const color =
+      kind === 'share' ? '#e8f1fb' : kind === 'combo' ? '#e9edf2' : kind === 'otc' || kind === 'money' ? '#ffffff' : null;
+    // 画面の端まで色を伸ばす（横スクロールを出さない書き方）
+    const band = color
+      ? { backgroundColor: color, boxShadow: `0 0 0 100vmax ${color}`, clipPath: 'inset(0 -100vmax)' }
+      : undefined;
+    return (
+      <section className={kind === 'share' ? 'py-6' : 'py-8'} style={band}>
+        {look.label && kind !== 'share' && <p className="mb-1 text-sm font-bold text-gray-600">{look.label}</p>}
+        {title && (
+          <h2 id={id} className="mb-4 text-xl font-bold leading-snug md:text-2xl">
+            {title}
+          </h2>
+        )}
+        {children}
       </section>
     );
   }
