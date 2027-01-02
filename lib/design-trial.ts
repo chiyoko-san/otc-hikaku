@@ -19,4 +19,4 @@ export const TRIAL = {
 export const SWITCH_TRIAL: 'a' | 'b' | 'c' | 'd' | 'e' | null = 'e';
 
 // 試し版e の帯の色（0〜3）。中身は components/switch/SwitchSection.tsx の BANDS。
-export const SWITCH_BAND: 0 | 1 | 2 | 3 = 0;
+export const SWITCH_BAND: 0 | 1 | 2 | 3 = 2;
