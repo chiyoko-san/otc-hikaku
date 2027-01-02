@@ -16,4 +16,4 @@ export const TRIAL = {
 
 // 2027-01-02 処方薬ページ（/switch/○○/）の区切りの試し版。'a'｜'b'｜'c'｜null（今の形）。
 // 中身は components/switch/SwitchSection.tsx。3つの試し版はこの値だけが違う。
-export const SWITCH_TRIAL: 'a' | 'b' | 'c' | null = 'a';
+export const SWITCH_TRIAL: 'a' | 'b' | 'c' | null = 'c';
