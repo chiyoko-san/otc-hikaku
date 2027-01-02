@@ -13,14 +13,17 @@ export function buildMetadata(opts: {
   description?: string;
   path: string;
   image?: string;
+  /** 同じフォルダに opengraph-image.tsx（そのページ専用の共有カードの絵）があるページは true。
+   *  true にしないと、絵があっても既定の /ogp.png が使われる（2027-01-02 まで全ページがそうなっていた） */
+  ogImageRoute?: boolean;
   noindex?: boolean;
   type?: 'website' | 'article';
 }): Metadata {
-  const { title, description, path, image, noindex, type = 'website' } = opts;
+  const { title, description, path, image, ogImageRoute, noindex, type = 'website' } = opts;
   const url = `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
   const fullTitle = title.includes(SITE_NAME) ? title : `${title}|${SITE_NAME}`;
   const desc = description || SITE_DESCRIPTION;
-  const img = image || DEFAULT_OGP;
+  const img = image || (ogImageRoute ? `${url.replace(/\/?$/, '/')}opengraph-image/` : DEFAULT_OGP);
 
   return {
     title: { absolute: fullTitle },

@@ -15,6 +15,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     '2027年3月からのOTC類似薬「上乗せ料金」について、患者さんへの説明に使えるA4 POP（薬局名入り・QRコード付き）と、対象77成分の早見表を無料で印刷できます。広告なし・厚労省公開情報ベース。',
   path: OTC_SIMILAR_PATHS.pharmacy,
+  ogImageRoute: true,
 });
 
 export default function PharmacyPage() {

@@ -12,6 +12,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'お薬手帳や薬袋の名前から、2027年3月からの上乗せ料金（OTC類似薬の特別料金）の対象かどうかを調べられます。頭文字を押すか、名前を入力してください。',
   path: OTC_SIMILAR_PATHS.name,
+  ogImageRoute: true,
 });
 
 export default function OtcSimilarNamePage() {

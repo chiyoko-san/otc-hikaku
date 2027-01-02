@@ -36,6 +36,7 @@ export async function generateMetadata({
     title: `${g.label}の処方薬に上乗せ料金｜対象成分と同じ成分の市販薬`,
     description: `${g.lead} 2027年3月からの上乗せ料金（OTC類似薬の特別料金）の対象となる${g.label}の成分と、同じ成分を含む市販薬の一覧です。`,
     path: OTC_SIMILAR_PATHS.group(g.key),
+    ogImageRoute: true,
   });
 }
 

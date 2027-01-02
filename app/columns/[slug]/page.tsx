@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: col.title,
     description: col.summary || col.title,
     path: `/columns/${col.slug || col.id}/`,
+    ogImageRoute: true,
     image: col.thumb || undefined,
     type: 'article',
   });

@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: { params: Params | Promise<Pa
     title: `${ing.name}${rx}の上乗せ料金｜対象の処方薬${items.length}品目の薬価と同じ成分の市販薬${otc.count}件`,
     description: `${ing.name}は2027年3月からのOTC類似薬「上乗せ料金」の対象成分（${ing.use}）。該当する処方薬${items.length}品目の薬価と上乗せ額、同じ成分を含む市販薬${otc.count}件、切替時の注意をまとめました。`,
     path: OTC_SIMILAR_PATHS.ingredient(ing.no),
+    ogImageRoute: true,
   });
 }
 
