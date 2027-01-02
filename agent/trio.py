@@ -54,7 +54,7 @@ MILESTONE_DUE = (28, 56, 84)
 TARGET_MAX_RATIO = 3.0          # 目標は今の3倍まで（根拠のない大きすぎる数字を止める）
 KEEP_GOALS = 40                 # 記録に残す目標の数（係ごと）
 HIST_WEEKS = 8                  # 審査係が見る過去の週の数
-VERDICTS = ("妥当", "低すぎる", "高すぎる")
+VERDICTS = ("妥当", "低すぎる", "高すぎる", "判定できない")
 
 ROLES = {
     "acquire": {
@@ -389,92 +389,106 @@ def past_text(st: dict) -> str:
 
 # ───────────────────────── 審査係（目標の数字を外から見る） ─────────────────────────
 
-def trend_stats(metric: str, now: dict, hist: list[dict], due_days: int, baseline: float, target: float) -> dict:
-    """過去の週ごとの値から、この目標の高さをくらべる材料を計算する（計算はここでやり、AI にはさせない）。
-    hist は新しい順（hist[0] が1週前）"""
+def trend_stats(metric: str, now: dict, hist: list[dict], due_days: int, baseline: float, target: float,
+                unit_days: int = 7) -> dict:
+    """過去の値から、この目標の高さを判定する。判定は決まった計算で出す（AI には決めさせない）。
+    hist は新しい順（hist[0] が1つ前の期間）。unit_days は値の間隔（週ごとなら7、28日ごとなら28）。
+
+    判定の決まり（k = 期限までの期間の数）:
+      いつもの上下の幅 = 過去に k 期間で動いた割合（上下とも）の中ほど
+      過去の最高の伸び = 過去に k 期間で伸びた割合の最高
+      低すぎる … 要る伸びが「いつもの上下の幅」より小さい（何もしなくても届きうる）
+      高すぎる … 要る伸びが「過去の最高の伸びの2倍」（伸びた実績が無ければ、いつもの上下の幅の2倍）を超える。
+                 ただし今の値が落ちこんでいるときは、いつもの水準（過去の値の中ほど）までは妥当とする
+      妥当     … その間
+      判定できない … 過去の値が4つ未満
+    """
+    unit = "週" if unit_days == 7 else f"{unit_days}日"
     past = [h.get(metric) for h in reversed(hist)]
     past = [v for v in past if v is not None]
     vals = past + [now.get(metric)]
-    k = max(1, due_days // 7)
-    growths = [(vals[i + k] / vals[i] - 1) * 100 for i in range(len(vals) - k) if vals[i]]
+    k = max(1, due_days // unit_days)
+    moves = [(vals[i + k] / vals[i] - 1) * 100 for i in range(len(vals) - k) if vals[i]]
     need = (target / baseline - 1) * 100 if baseline else None
-    st = {
-        "過去の週ごとの値（古い順、最後が今）": vals,
-        "過去の最高": max(past) if past else None,
-        "過去の最低": min(past) if past else None,
-        f"過去に{k}週間で伸びた割合の最高(%)": round(max(growths), 1) if growths else None,
-        f"過去に{k}週間で伸びた割合の中ほど(%)": round(sorted(growths)[len(growths) // 2], 1) if growths else None,
-        "この目標に要る伸び(%)": round(need, 1) if need is not None else None,
-        "気づき": [],
-    }
-    if past and target <= max(past):
-        st["気づき"].append(f"目標 {target} は、過去{len(past)}週にすでに出た値（最高 {max(past)}）以下")
-    if growths and need is not None and need > max(max(growths) * 2, 10):
-        st["気づき"].append(f"要る伸び {need:.0f}% は、過去に同じ期間で伸びた最高 {max(growths):.0f}% の2倍を超える")
-    if len(past) < 4:
-        st["気づき"].append(f"過去の値が {len(past)} 週分しか無い（くらべる材料が少ない）")
+    st: dict = {"値の間隔": f"{unit}ごと", "過去の値（古い順、最後が今）": vals,
+                "過去の最高": max(past) if past else None, "過去の最低": min(past) if past else None,
+                "期限までの期間": f"{unit} × {k}", "この目標に要る伸び(%)": round(need, 1) if need is not None else None,
+                "気づき": []}
+    if len(past) < 4 or not moves or need is None:
+        st["判定"] = "判定できない"
+        st["気づき"].append(f"過去の値が {len(past)} 個しか無く、くらべられない")
+        return st
+    noise = sorted(abs(m) for m in moves)[len(moves) // 2]
+    best = max(moves)
+    # 上の線は最低でも +10%（過去がほとんど動いていないときに、どんな目標も「高すぎる」にならないように）
+    ceil_pct = min(max(best * 2, noise * 2, 10.0) if best > 0 else max(noise * 2, 10.0), (TARGET_MAX_RATIO - 1) * 100)
+    lo, hi = baseline * (1 + noise / 100), baseline * (1 + ceil_pct / 100)
+    usual = sorted(past)[len(past) // 2]
+    if usual > hi:
+        # 今の値がいつもより落ちこんでいるとき、いつもの水準（過去の値の中ほど）に戻すところまでは妥当とする
+        hi = min(usual, baseline * TARGET_MAX_RATIO)
+        st["気づき"].append(f"今の値は、過去の値の中ほど {usual} より低い（落ちこみ中）")
+    lo = min(lo, hi)   # 伸びが大きい時期は、下の線が上限（今の3倍）を超えることがある。そのときは上限にそろえる
+    st.update({
+        "いつもの上下の幅（期限までの期間で動く割合の中ほど, %）": round(noise, 1),
+        "過去の最高の伸び（期限までの期間, %）": round(best, 1),
+        "妥当な幅（下）": round(lo, 2), "妥当な幅（上）": round(hi, 2),
+    })
+    st["判定"] = "低すぎる" if target < lo else "高すぎる" if target > hi else "妥当"
+    st["妥当と見る値"] = round((lo + hi) / 2, 2)
+    if target <= max(past):
+        st["気づき"].append(f"目標 {target} は過去の最高 {max(past)} 以下（落ちこんだ分を取り戻す目標）")
     return st
 
 
 AUDIT_PROMPT = """あなたは市販薬の比較サイト「クスリノコンパス」の審査係です。
 集客係・回遊係・再訪係・司令塔のどれでもありません。目標を決めた本人の言い分をうのみにせず、
-過去の実績の数字だけを根拠に、目標の高さが妥当かを見ます。打ち手の良し悪しは審査しません（数字の高さだけ）。
+過去の実績の数字だけを根拠に、目標の高さを読む人に説明します。
 
-# 見方
-- 低すぎる: 何もしなくても届きそう。過去にすでに出た値以下、またはいつもの上下の幅の中に収まる
-- 高すぎる: 過去の伸び方からみて届く見込みがほとんど無い。届かないと分かっている目標は、未達の理由が学べない
-- 妥当: 打ち手が効けば届き、効かなければ届かない高さ（五分五分）
-- 年末年始など、直近の値がいつもと違うと読めるときは、そのことを理由に書く
-- 打ち手がまだサイトに入っていない（運営者の OK 待ち）なら、期限までに入る保証は無い。それも高さの判断に入れる
-- 数字は下の「材料」にあるものだけを使う。自分で計算し直さない
+# 決まり
+- 判定（妥当／低すぎる／高すぎる／判定できない）は、道具が過去の実績から決まった計算で出したものです。
+  あなたは判定を変えません。なぜその判定になるのかを、材料の数字を使って、やさしい言葉で説明します
+- 低すぎる = 要る伸びが、いつもの上下の幅より小さい（何もしなくても届きうる）
+- 高すぎる = 要る伸びが、過去の最高の伸びの2倍を超える（届かなかったとき、理由が学べない）
+- 打ち手の良し悪しは見ません。打ち手がまだサイトに入っていないことは、判定の理由にしません（注意に書くのはよい）
+- 年末年始など、直近の値がいつもと違うと読めるときは、注意に1文で書く
+- 数字は下の「材料」にあるものだけを使う。自分で計算し直さない。専門用語を使わない
 
 # 返事
 JSON だけを返す（前後に文章を書かない。最初の文字は {{ ）。
 {{
-  "verdict": "妥当 / 低すぎる / 高すぎる のどれか",
-  "reason": "そう見る理由。材料の数字を2つ以上使って2〜3文",
-  "suggest_target": 妥当でないときは、妥当だと思う目標の値（数値）。妥当なら null,
+  "reason": "その判定になる理由。材料の数字を2つ以上使って2文以内",
   "note": "目標を読む人への注意を1文（無ければ空文字）"
 }}
 
 # 審査する目標
 {goal}
 
-# 材料（道具が計算した値）
+# 材料（道具が計算した値。判定もここにある）
 {stats}
 """
 
 
-def check_audit(out: object, baseline: float) -> list[str]:
+def check_audit(out: object) -> list[str]:
     if not isinstance(out, dict):
         return ["返事が JSON のかたまりでない"]
-    errs = []
-    if out.get("verdict") not in VERDICTS:
-        errs.append(f"verdict が {VERDICTS} のどれでもない")
-    if not str(out.get("reason", "")).strip():
-        errs.append("reason が空")
-    st = out.get("suggest_target")
-    if out.get("verdict") in ("低すぎる", "高すぎる"):
-        if not isinstance(st, (int, float)) or isinstance(st, bool):
-            errs.append("妥当でないときは suggest_target に数値が要る")
-        elif st <= baseline or (baseline > 0 and st > baseline * TARGET_MAX_RATIO):
-            errs.append(f"suggest_target {st} が、今の値 {baseline} より大きく3倍まで、の範囲に無い")
-    return errs
+    return [] if str(out.get("reason", "")).strip() else ["reason が空"]
 
 
-def audit(label: str, metric_ja: str, baseline: float, target: float, due_days: int, why: str,
-          action_note: str, stats: dict) -> dict | None:
+def audit(label: str, metric_ja: str, baseline: float, target: float, due_days: int, why: str, stats: dict) -> dict:
+    """判定は stats（決まった計算）のもの。AI には説明だけを書かせる。AI が答えなくても判定は残る"""
     goal = {"だれの目標": label, "数字": metric_ja, "今の値": baseline, "目標": target, "期限（日後）": due_days,
-            "決めた本人の理由": why, "打ち手の状態": action_note}
+            "決めた本人の理由": why}
     out, errs = ask(AUDIT_PROMPT.format(goal=json.dumps(goal, ensure_ascii=False, indent=1),
                                         stats=json.dumps(stats, ensure_ascii=False, indent=1)),
-                    lambda o: check_audit(o, baseline), max_tokens=1200)
+                    check_audit, max_tokens=800)
     if out is None:
-        log(f"審査係の返事が検査に通りませんでした（{label}）:", errs)
-        return None
-    return {"by": "審査係", "verdict": out["verdict"], "reason": str(out["reason"]).strip(),
-            "suggest_target": out.get("suggest_target"), "note": str(out.get("note", "")).strip(),
-            "flags": stats.get("気づき", [])}
+        log(f"審査係の説明が検査に通りませんでした（{label}）:", errs)
+    return {"by": "審査係", "verdict": stats["判定"],
+            "reason": str((out or {}).get("reason", "")).strip() or "（説明は今週ありません。判定は計算で出ています）",
+            "note": str((out or {}).get("note", "")).strip(),
+            "suggest_target": stats.get("妥当と見る値"), "low": stats.get("妥当な幅（下）"), "high": stats.get("妥当な幅（上）"),
+            "need_pct": stats.get("この目標に要る伸び(%)"), "flags": stats.get("気づき", [])}
 
 
 # ───────────────────────── 検査 ─────────────────────────
@@ -580,7 +594,7 @@ def run(dry: bool) -> int:
     # 審査係が使う過去の週ごとの値（新しい順。hist[0] が前の7日）
     hist = [window_metrics(s, prop, site, end - dt.timedelta(days=7 * i)) for i in range(1, HIST_WEEKS + 1)]
     prev = hist[0]
-    monthly_hist = [monthly_users(s, prop, end - dt.timedelta(days=28 * i)) for i in range(1, 4)]
+    monthly_hist = [monthly_users(s, prop, end - dt.timedelta(days=28 * i)) for i in range(1, 7)]
     ctx = context(s, prop, site, end)
     monthly = monthly_users(s, prop, end)
     log("今の値:", json.dumps(now, ensure_ascii=False))
@@ -636,10 +650,10 @@ def run(dry: bool) -> int:
                     ms_now["result"] = {"date": g.d(TODAY), "value": monthly,
                                         "status": "achieved" if monthly >= ms_now["target"] else "missed"}
                 bm = boss["milestone"]
-                mstats = trend_stats("m", {"m": monthly}, [{"m": v} for v in monthly_hist], 28, monthly, bm["target"])
-                mstats["注意"] = "値は28日ごとの月間ユーザー数。伸びの割合は28日あたり。目標の期限は " + str(bm["due_days"]) + " 日後"
+                mstats = trend_stats("m", {"m": monthly}, [{"m": v} for v in monthly_hist], bm["due_days"], monthly,
+                                     bm["target"], unit_days=28)
                 ma = audit("司令塔（途中の目標）", "月間ユーザー数（直近28日）", monthly, bm["target"], bm["due_days"],
-                           str(bm.get("why", "")), "（打ち手は3つの係が出す）", mstats)
+                           str(bm.get("why", "")), mstats)
                 north["milestones"].append({
                     "set": g.d(TODAY), "baseline": monthly, "target": bm["target"],
                     "due": g.d(TODAY + dt.timedelta(days=bm["due_days"])),
@@ -667,27 +681,28 @@ def run(dry: bool) -> int:
             reports[r] = {"failed": errs}
             continue
 
-        def audit_goal(o: dict) -> dict | None:
+        def audit_goal(o: dict) -> dict:
             m = o["goal"]["metric"]
             st_ = trend_stats(m, now, hist, o["goal"]["due_days"], now[m], o["goal"]["target"])
             return audit(ROLES[r]["ja"], METRIC_JA[m][0], now[m], o["goal"]["target"], o["goal"]["due_days"],
-                         str(o["goal"].get("why", "")), "まだサイトに入っていない（運営者の OK 待ち）", st_)
+                         str(o["goal"].get("why", "")), st_)
 
         au = audit_goal(out)
         first = None
-        if au and au["verdict"] != "妥当":
+        if au["verdict"] in ("低すぎる", "高すぎる"):
             # 妥当でないと言われたら、1回だけ決め直す。従わないなら why に理由を書かせる
             first = {"metric": out["goal"]["metric"], "target": out["goal"]["target"], "due_days": out["goal"]["due_days"],
                      "audit": au}
             again = prompt + (
                 "\n\n# 審査係の意見（あなたとは別の立場で、過去の実績の数字だけを見ている）\n"
                 f"あなたが決めた目標（{out['goal']['metric']} を {out['goal']['target']}、{out['goal']['due_days']}日後）は"
-                f"「{au['verdict']}」と見られました。\n理由: {au['reason']}\n審査係が妥当と見る値: {au['suggest_target']}\n"
-                "この意見を受けて、目標を決め直してください。従う必要はありませんが、従わないなら goal.why にその理由を書くこと。")
+                f"「{au['verdict']}」と判定されました。\n理由: {au['reason']}\n"
+                f"過去の実績からみた妥当な幅: {au['low']} 〜 {au['high']}（同じ数字・同じ期限のとき）\n"
+                "この判定を受けて、目標を決め直してください。幅の外に置くなら、goal.why にその理由を数字で書くこと。")
             out2, errs2 = ask(again, lambda o, r=r: check_goal(r, o, now), max_tokens=4000)
             if out2 is not None:
                 out = out2
-                au = audit_goal(out) or au
+                au = audit_goal(out)
             else:
                 log(f"{ROLES[r]['ja']}の決め直しが検査に通らず、最初の目標を使います:", errs2)
         gl, ac = out["goal"], out["action"]
@@ -747,8 +762,10 @@ def render(now, prev, monthly, north, boss, boss_errs, judged, reports, dry) -> 
         if ms.get("why"):
             L.append(f"  - 理由: {ms['why']}")
         if ms.get("audit"):
-            L.append(f"  - 審査係: **{ms['audit']['verdict']}** — {ms['audit']['reason']}"
-                     + (f"（妥当と見る値: {ms['audit']['suggest_target']:,}人）" if ms['audit'].get('suggest_target') else ""))
+            ma = ms["audit"]
+            L.append(f"  - 審査係: **{ma['verdict']}** — {ma['reason']}"
+                     + (f"（過去の実績からみた妥当な幅: {ma['low']:,.0f}〜{ma['high']:,.0f}人）" if ma.get("low") else "")
+                     + (f" {ma['note']}" if ma.get("note") else ""))
     if boss:
         L.append(f"- 読み: {boss.get('north_star', '')}")
         L.append(f"- 今週いちばん足を引っぱっている係: **{ROLES[boss['bottleneck']]['ja']}** — {boss.get('bottleneck_why', '')}")
@@ -791,8 +808,9 @@ def render(now, prev, monthly, north, boss, boss_errs, judged, reports, dry) -> 
             if ft:
                 L.append(f"  - 最初に決めた目標は {fmt(ft['metric'], ft['target'])}（{ft['due_days']}日後）で、"
                          f"審査係に「{ft['audit']['verdict']}」と言われて決め直しました")
-            elif au["verdict"] != "妥当" and au.get("suggest_target"):
-                L.append(f"  - 審査係が妥当と見る値: {fmt(x['metric'], au['suggest_target'])}")
+            if au.get("low") is not None:
+                L.append(f"  - 過去の実績からみた妥当な幅: {fmt(x['metric'], au['low'])} 〜 {fmt(x['metric'], au['high'])}"
+                         f"（この目標に要る伸び {au['need_pct']}%）")
         else:
             L.append("- 審査係: 今週は審査できませんでした")
         if "new" in rep:
