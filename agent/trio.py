@@ -7,12 +7,16 @@
   再訪係 retain  … 一度来た人に、また来てもらう方法を考える
   司令塔         … 月間ユーザー数 100万人 を最終目標に、途中の目標を置く。
                    係の目標が届かなかったときは「なぜ届かなかったか」の仮説を書き、次の目標に渡す。
+  審査係 audit   … 係でも司令塔でもない立場で、決まった目標の数字だけを見る。
+                   過去8週の実績とくらべて「妥当／低すぎる／高すぎる」を言う。
+                   妥当でないと言われた係は、1回だけ目標を決め直す（従わないなら理由を書く）。
 
 1回の流れ:
   1) GA4・Search Console から数字を取る（数字は API の値から、この道具が計算する。AI には計算させない）
   2) 期限が来た目標を、数字で「達成／未達」と判定する
   3) 司令塔（AI）が、未達の目標ごとに仮説と次への教訓を書き、途中の目標（月間ユーザー数）を置く
   4) 各係（AI）が、司令塔の教訓を読んで、次の目標を1つと、そのための打ち手を1つ決める
+     → 審査係（AI）が過去8週の実績とくらべて審査し、妥当でなければ係が1回だけ決め直す
   5) 検査に通ったものだけを data/agent/trio/ に記録し、Issue（ラベル trio-agent）に週報を出す
 
 係が書き換えるのは data/agent/trio/*.json だけ。サイトのコード・薬のデータは触らない。
@@ -49,6 +53,8 @@ DUE_CHOICES = (7, 14, 28)
 MILESTONE_DUE = (28, 56, 84)
 TARGET_MAX_RATIO = 3.0          # 目標は今の3倍まで（根拠のない大きすぎる数字を止める）
 KEEP_GOALS = 40                 # 記録に残す目標の数（係ごと）
+HIST_WEEKS = 8                  # 審査係が見る過去の週の数
+VERDICTS = ("妥当", "低すぎる", "高すぎる")
 
 ROLES = {
     "acquire": {
@@ -381,6 +387,96 @@ def past_text(st: dict) -> str:
     return json.dumps(rows, ensure_ascii=False, indent=1) if rows else "（まだ無い。今回が最初の目標）"
 
 
+# ───────────────────────── 審査係（目標の数字を外から見る） ─────────────────────────
+
+def trend_stats(metric: str, now: dict, hist: list[dict], due_days: int, baseline: float, target: float) -> dict:
+    """過去の週ごとの値から、この目標の高さをくらべる材料を計算する（計算はここでやり、AI にはさせない）。
+    hist は新しい順（hist[0] が1週前）"""
+    past = [h.get(metric) for h in reversed(hist)]
+    past = [v for v in past if v is not None]
+    vals = past + [now.get(metric)]
+    k = max(1, due_days // 7)
+    growths = [(vals[i + k] / vals[i] - 1) * 100 for i in range(len(vals) - k) if vals[i]]
+    need = (target / baseline - 1) * 100 if baseline else None
+    st = {
+        "過去の週ごとの値（古い順、最後が今）": vals,
+        "過去の最高": max(past) if past else None,
+        "過去の最低": min(past) if past else None,
+        f"過去に{k}週間で伸びた割合の最高(%)": round(max(growths), 1) if growths else None,
+        f"過去に{k}週間で伸びた割合の中ほど(%)": round(sorted(growths)[len(growths) // 2], 1) if growths else None,
+        "この目標に要る伸び(%)": round(need, 1) if need is not None else None,
+        "気づき": [],
+    }
+    if past and target <= max(past):
+        st["気づき"].append(f"目標 {target} は、過去{len(past)}週にすでに出た値（最高 {max(past)}）以下")
+    if growths and need is not None and need > max(max(growths) * 2, 10):
+        st["気づき"].append(f"要る伸び {need:.0f}% は、過去に同じ期間で伸びた最高 {max(growths):.0f}% の2倍を超える")
+    if len(past) < 4:
+        st["気づき"].append(f"過去の値が {len(past)} 週分しか無い（くらべる材料が少ない）")
+    return st
+
+
+AUDIT_PROMPT = """あなたは市販薬の比較サイト「クスリノコンパス」の審査係です。
+集客係・回遊係・再訪係・司令塔のどれでもありません。目標を決めた本人の言い分をうのみにせず、
+過去の実績の数字だけを根拠に、目標の高さが妥当かを見ます。打ち手の良し悪しは審査しません（数字の高さだけ）。
+
+# 見方
+- 低すぎる: 何もしなくても届きそう。過去にすでに出た値以下、またはいつもの上下の幅の中に収まる
+- 高すぎる: 過去の伸び方からみて届く見込みがほとんど無い。届かないと分かっている目標は、未達の理由が学べない
+- 妥当: 打ち手が効けば届き、効かなければ届かない高さ（五分五分）
+- 年末年始など、直近の値がいつもと違うと読めるときは、そのことを理由に書く
+- 打ち手がまだサイトに入っていない（運営者の OK 待ち）なら、期限までに入る保証は無い。それも高さの判断に入れる
+- 数字は下の「材料」にあるものだけを使う。自分で計算し直さない
+
+# 返事
+JSON だけを返す（前後に文章を書かない。最初の文字は {{ ）。
+{{
+  "verdict": "妥当 / 低すぎる / 高すぎる のどれか",
+  "reason": "そう見る理由。材料の数字を2つ以上使って2〜3文",
+  "suggest_target": 妥当でないときは、妥当だと思う目標の値（数値）。妥当なら null,
+  "note": "目標を読む人への注意を1文（無ければ空文字）"
+}}
+
+# 審査する目標
+{goal}
+
+# 材料（道具が計算した値）
+{stats}
+"""
+
+
+def check_audit(out: object, baseline: float) -> list[str]:
+    if not isinstance(out, dict):
+        return ["返事が JSON のかたまりでない"]
+    errs = []
+    if out.get("verdict") not in VERDICTS:
+        errs.append(f"verdict が {VERDICTS} のどれでもない")
+    if not str(out.get("reason", "")).strip():
+        errs.append("reason が空")
+    st = out.get("suggest_target")
+    if out.get("verdict") in ("低すぎる", "高すぎる"):
+        if not isinstance(st, (int, float)) or isinstance(st, bool):
+            errs.append("妥当でないときは suggest_target に数値が要る")
+        elif st <= baseline or (baseline > 0 and st > baseline * TARGET_MAX_RATIO):
+            errs.append(f"suggest_target {st} が、今の値 {baseline} より大きく3倍まで、の範囲に無い")
+    return errs
+
+
+def audit(label: str, metric_ja: str, baseline: float, target: float, due_days: int, why: str,
+          action_note: str, stats: dict) -> dict | None:
+    goal = {"だれの目標": label, "数字": metric_ja, "今の値": baseline, "目標": target, "期限（日後）": due_days,
+            "決めた本人の理由": why, "打ち手の状態": action_note}
+    out, errs = ask(AUDIT_PROMPT.format(goal=json.dumps(goal, ensure_ascii=False, indent=1),
+                                        stats=json.dumps(stats, ensure_ascii=False, indent=1)),
+                    lambda o: check_audit(o, baseline), max_tokens=1200)
+    if out is None:
+        log(f"審査係の返事が検査に通りませんでした（{label}）:", errs)
+        return None
+    return {"by": "審査係", "verdict": out["verdict"], "reason": str(out["reason"]).strip(),
+            "suggest_target": out.get("suggest_target"), "note": str(out.get("note", "")).strip(),
+            "flags": stats.get("気づき", [])}
+
+
 # ───────────────────────── 検査 ─────────────────────────
 
 def check_goal(role: str, out: object, now: dict) -> list[str]:
@@ -481,7 +577,10 @@ def run(dry: bool) -> int:
 
     end = TODAY - dt.timedelta(days=1)
     now = window_metrics(s, prop, site, end)
-    prev = window_metrics(s, prop, site, end - dt.timedelta(days=7))
+    # 審査係が使う過去の週ごとの値（新しい順。hist[0] が前の7日）
+    hist = [window_metrics(s, prop, site, end - dt.timedelta(days=7 * i)) for i in range(1, HIST_WEEKS + 1)]
+    prev = hist[0]
+    monthly_hist = [monthly_users(s, prop, end - dt.timedelta(days=28 * i)) for i in range(1, 4)]
     ctx = context(s, prop, site, end)
     monthly = monthly_users(s, prop, end)
     log("今の値:", json.dumps(now, ensure_ascii=False))
@@ -536,10 +635,15 @@ def run(dry: bool) -> int:
                 if ms_now:
                     ms_now["result"] = {"date": g.d(TODAY), "value": monthly,
                                         "status": "achieved" if monthly >= ms_now["target"] else "missed"}
+                bm = boss["milestone"]
+                mstats = trend_stats("m", {"m": monthly}, [{"m": v} for v in monthly_hist], 28, monthly, bm["target"])
+                mstats["注意"] = "値は28日ごとの月間ユーザー数。伸びの割合は28日あたり。目標の期限は " + str(bm["due_days"]) + " 日後"
+                ma = audit("司令塔（途中の目標）", "月間ユーザー数（直近28日）", monthly, bm["target"], bm["due_days"],
+                           str(bm.get("why", "")), "（打ち手は3つの係が出す）", mstats)
                 north["milestones"].append({
-                    "set": g.d(TODAY), "baseline": monthly, "target": boss["milestone"]["target"],
-                    "due": g.d(TODAY + dt.timedelta(days=boss["milestone"]["due_days"])),
-                    "why": str(boss["milestone"].get("why", "")).strip()})
+                    "set": g.d(TODAY), "baseline": monthly, "target": bm["target"],
+                    "due": g.d(TODAY + dt.timedelta(days=bm["due_days"])),
+                    "why": str(bm.get("why", "")).strip(), **({"audit": ma} if ma else {})})
                 north["milestones"] = north["milestones"][-24:]
 
     # 4) 各係が次の目標を決める（進行中の目標が残っている係は、そのまま続ける）
@@ -562,6 +666,30 @@ def run(dry: bool) -> int:
             log(f"{ROLES[r]['ja']}の返事が検査に通りませんでした:", errs)
             reports[r] = {"failed": errs}
             continue
+
+        def audit_goal(o: dict) -> dict | None:
+            m = o["goal"]["metric"]
+            st_ = trend_stats(m, now, hist, o["goal"]["due_days"], now[m], o["goal"]["target"])
+            return audit(ROLES[r]["ja"], METRIC_JA[m][0], now[m], o["goal"]["target"], o["goal"]["due_days"],
+                         str(o["goal"].get("why", "")), "まだサイトに入っていない（運営者の OK 待ち）", st_)
+
+        au = audit_goal(out)
+        first = None
+        if au and au["verdict"] != "妥当":
+            # 妥当でないと言われたら、1回だけ決め直す。従わないなら why に理由を書かせる
+            first = {"metric": out["goal"]["metric"], "target": out["goal"]["target"], "due_days": out["goal"]["due_days"],
+                     "audit": au}
+            again = prompt + (
+                "\n\n# 審査係の意見（あなたとは別の立場で、過去の実績の数字だけを見ている）\n"
+                f"あなたが決めた目標（{out['goal']['metric']} を {out['goal']['target']}、{out['goal']['due_days']}日後）は"
+                f"「{au['verdict']}」と見られました。\n理由: {au['reason']}\n審査係が妥当と見る値: {au['suggest_target']}\n"
+                "この意見を受けて、目標を決め直してください。従う必要はありませんが、従わないなら goal.why にその理由を書くこと。")
+            out2, errs2 = ask(again, lambda o, r=r: check_goal(r, o, now), max_tokens=4000)
+            if out2 is not None:
+                out = out2
+                au = audit_goal(out) or au
+            else:
+                log(f"{ROLES[r]['ja']}の決め直しが検査に通らず、最初の目標を使います:", errs2)
         gl, ac = out["goal"], out["action"]
         n = 1 + sum(1 for x in st["goals"] if x["id"].startswith(g.d(TODAY)))
         goal = {
@@ -573,6 +701,10 @@ def run(dry: bool) -> int:
             "action": {k: str(ac.get(k, "")).strip() for k in ("name", "what", "expect", "concerns", "brief")},
             "ask": str(out.get("ask", "")).strip(), "status": "running",
         }
+        if au:
+            goal["audit"] = au
+        if first:
+            goal["first_try"] = first
         # 打ち手を入れてもらう前に期限が来た目標を「同じ打ち手で続ける」とき、入れた日を引きつぐ
         last = st["goals"][-1] if st["goals"] else None
         if ac.get("same_action") is True and last and last.get("action_done"):
@@ -614,6 +746,9 @@ def render(now, prev, monthly, north, boss, boss_errs, judged, reports, dry) -> 
         L.append(f"- 途中の目標: **{ms['target']:,}人**（{ms['due']} まで。決めた日 {ms['set']}、そのとき {ms['baseline']:,}人）")
         if ms.get("why"):
             L.append(f"  - 理由: {ms['why']}")
+        if ms.get("audit"):
+            L.append(f"  - 審査係: **{ms['audit']['verdict']}** — {ms['audit']['reason']}"
+                     + (f"（妥当と見る値: {ms['audit']['suggest_target']:,}人）" if ms['audit'].get('suggest_target') else ""))
     if boss:
         L.append(f"- 読み: {boss.get('north_star', '')}")
         L.append(f"- 今週いちばん足を引っぱっている係: **{ROLES[boss['bottleneck']]['ja']}** — {boss.get('bottleneck_why', '')}")
@@ -649,6 +784,17 @@ def render(now, prev, monthly, north, boss, boss_errs, judged, reports, dry) -> 
         head = "新しい目標" if "new" in rep else "進行中の目標（続き）"
         L.append(f"\n**{head}**: {METRIC_JA[x['metric']][0]} を {fmt(x['metric'], x['baseline'])} → "
                  f"**{fmt(x['metric'], x['target'])}**（{x['due']} まで）")
+        au = x.get("audit")
+        if au:
+            L.append(f"- 審査係: **{au['verdict']}** — {au['reason']}" + (f" {au['note']}" if au.get("note") else ""))
+            ft = x.get("first_try")
+            if ft:
+                L.append(f"  - 最初に決めた目標は {fmt(ft['metric'], ft['target'])}（{ft['due_days']}日後）で、"
+                         f"審査係に「{ft['audit']['verdict']}」と言われて決め直しました")
+            elif au["verdict"] != "妥当" and au.get("suggest_target"):
+                L.append(f"  - 審査係が妥当と見る値: {fmt(x['metric'], au['suggest_target'])}")
+        else:
+            L.append("- 審査係: 今週は審査できませんでした")
         if "new" in rep:
             if x.get("reading"):
                 L.append(f"- 今の読み: {x['reading']}")
