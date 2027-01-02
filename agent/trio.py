@@ -434,7 +434,10 @@ def trend_stats(metric: str, now: dict, hist: list[dict], due_days: int, baselin
         "過去の最高の伸び（期限までの期間, %）": round(best, 1),
         "妥当な幅（下）": round(lo, 2), "妥当な幅（上）": round(hi, 2),
     })
-    st["判定"] = "低すぎる" if target < lo else "高すぎる" if target > hi else "妥当"
+    # 人数・回数のような整数の数字は、線を整数にそろえてからくらべる（520 と 520.86 で「低すぎる」にならないように）
+    whole = isinstance(baseline, int) and not isinstance(baseline, bool)
+    lo_c, hi_c = (int(lo), int(hi) + 1) if whole else (round(lo, 2), round(hi, 2))
+    st["判定"] = "低すぎる" if target < lo_c else "高すぎる" if target > hi_c else "妥当"
     st["妥当と見る値"] = round((lo + hi) / 2, 2)
     if target <= max(past):
         st["気づき"].append(f"目標 {target} は過去の最高 {max(past)} 以下（落ちこんだ分を取り戻す目標）")
