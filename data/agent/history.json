@@ -70,6 +70,15 @@
       "users_prev": 571,
       "gsc_week_clicks": 52,
       "gsc_prev_week_clicks": 65
+    },
+    {
+      "date": "2027-01-02",
+      "users": 432,
+      "users_prev": 493,
+      "views": 609,
+      "views_prev": 881,
+      "gsc_week_clicks": 75,
+      "gsc_prev_week_clicks": 52
     }
   ],
   "actions": [
@@ -234,6 +243,42 @@
       "type": "featured",
       "target": "/",
       "detail": "トップの「よく調べられている薬」を12件に更新（新しく2件）"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "revert",
+      "target": "/medicines/puroderumaripeakurimu/",
+      "detail": "タイトル差し替えでクリック率が 1.62%→0.9% に下がったため元に戻した"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "title",
+      "target": "/medicines/puroderumaripeakurimu/",
+      "detail": "タイトル差し替え「プロデルマリペアクリーム｜成分・効能と似た薬との違い」→「プロデルマリペアクリーム｜成分・効能・クリームと軟膏の違い」（表示712回・クリック率1.1%）"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "title",
+      "target": "/medicines/hisutominesupuremiamu/",
+      "detail": "タイトル差し替え「ヒストミンエースプレミアムの効果・成分｜眠くなる？似た薬との違い」→「ヒストミンエースプレミアムの効果・成分・評判まとめ」（表示212回・クリック率0.5%）"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "title",
+      "target": "/medicines/medeipeinredei/",
+      "detail": "タイトル差し替え「メディペインレディの効果・成分｜眠くなる？似た薬との違い」→「メディペインレディの効果・成分｜眠くなる？生理痛への使用」（表示111回・クリック率0.9%）"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "title",
+      "target": "/medicines/bassarutoaii/",
+      "detail": "タイトル差し替え「バッサルトAIIの効果・成分｜眠くなる？似た薬との違い」→「バッサルトAIIの効果・成分｜バファリンとの違いも比較」（表示102回・クリック率1.0%）"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "featured",
+      "target": "/",
+      "detail": "トップの「よく調べられている薬」を12件に更新（新しく4件）"
     }
   ],
   "sagasu_skip": []
