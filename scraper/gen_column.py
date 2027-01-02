@@ -311,7 +311,7 @@ def load_checked_switch_drugs() -> list[dict]:
         if not t or not (t.get("same") or t.get("differs")):
             continue
         risk = d.get("otcRisk")
-        risk = "" if risk in (None, 0) else (str(int(risk)) if float(risk) == int(risk) else str(risk))
+        risk = "" if risk in (None, 0, 4) else (str(int(risk)) if float(risk) == int(risk) else str(risk))
         out.append({
             "slug": d["slug"],
             "rx": d.get("rxName", ""),

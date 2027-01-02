@@ -26003,7 +26003,7 @@
     "外用薬"
    ],
    "otcSimilarNo": 50,
-   "otcRisk": 0,
+   "otcRisk": 2.5,
    "otcSingleIds": [
     159630,
     786898,
@@ -28807,7 +28807,7 @@
     "外用薬"
    ],
    "otcSimilarNo": 59,
-   "otcRisk": 0,
+   "otcRisk": 2.5,
    "otcSingleIds": [
     567418,
     731294,
@@ -31909,7 +31909,7 @@
     "内用薬"
    ],
    "otcSimilarNo": null,
-   "otcRisk": 0,
+   "otcRisk": 4,
    "otcSingleIds": [
     997643
    ],

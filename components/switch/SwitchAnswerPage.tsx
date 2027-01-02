@@ -131,6 +131,13 @@ const RISK_INFO: Record<string, RiskInfo> = {
     short: 'ドラッグストアでもネットでも買えます',
     detail: 'ドラッグストアの棚からも、ネット通販でも買えます。',
   },
+  '4': {
+    label: '指定医薬部外品',
+    cls: 'risk-none',
+    short: 'ドラッグストアでもネットでも買えます',
+    detail:
+      '医薬品ではなく「指定医薬部外品」です。薬剤師や登録販売者がいない店でも販売でき、ネット通販でも買えます。',
+  },
 };
 
 export function riskInfoFor(risk: number): RiskInfo {
