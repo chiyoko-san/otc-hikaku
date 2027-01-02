@@ -28,6 +28,9 @@ BANNED = [
     "よく効く", "すぐ効く", "医師", "薬剤師", "監修", "専門家", "公式", "ランキング", "激安", "驚", "!", "！",
     "http", "<", ">",
 ]
+# ページに載っていない中身をうたう言葉（2027-01-02「…評判まとめ」という題名が出たため追加）。
+# このサイトに利用者の声は載っていない。題名だけを見る（薬の名前に含まれる場合は除く。例: レビューA錠）
+NO_SUCH_CONTENT = ["評判", "口コミ", "クチコミ", "レビュー", "体験談"]
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 EXP_STATUS = {"proposed", "running", "fix", "grow", "drop", "skipped"}
@@ -55,6 +58,10 @@ def check_title(title: object, name: object) -> list[str]:
     b = banned_in(title)
     if b:
         errs.append(f"タイトルに使えない言葉: {'・'.join(b)}")
+    rest = title.replace(name, "") if isinstance(name, str) and name else title
+    c = [w for w in NO_SUCH_CONTENT if w in rest]
+    if c:
+        errs.append(f"タイトルがページに無い中身をうたっている: {'・'.join(c)}")
     return errs
 
 
