@@ -1,0 +1,96 @@
+name: Trio agent（毎週土曜7時・集客／回遊／再訪の3つの係と司令塔）
+
+# 3つの係がそれぞれ自分で目標を1つ決め、打ち手を1つ出す。期限が来たら数字で判定する。
+# 届かなかった目標は、司令塔が「なぜ届かなかったか」の仮説を書き、次の目標に渡す。
+# 司令塔の最終目標は 月間ユーザー数 100万人（直近28日の利用者数）。
+#   - 本体: agent/trio.py   記録: data/agent/trio/*.json   週報: Issue（ラベル trio-agent）
+#   - 係が書き換えるのは data/agent/trio/*.json だけ。サイトのコード・薬のデータは触らない
+#   - 打ち手は案として出すだけ。サイトに入れるのは運営者の OK のあと
+# 手動実行:
+#   dryrun = 数字と案を出すだけ（記録しない・Issue も出さない。結果は Summary に出る）
+#   run    = 本番どおり記録して Issue を出す
+#   done   = 打ち手をサイトに入れた日を記録する（goal_id に目標の id）
+
+on:
+  schedule:
+    - cron: "10 22 * * 5"   # 毎週土曜 07:10 JST（UTC 金曜 22:10）。成長エージェント（6:00）のあと
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dryrun=試し（記録しない） / run=記録して Issue を出す / done=打ち手を入れた日を記録"
+        type: choice
+        required: true
+        default: dryrun
+        options:
+          - dryrun
+          - run
+          - done
+      goal_id:
+        description: "done のときだけ: 目標の id（週報の「作る人への依頼文」の見出しにある）"
+        type: string
+        required: false
+        default: ""
+      date:
+        description: "done のときだけ: 入れた日 YYYY-MM-DD（空欄なら今日）"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: trio-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # 定時は run。手動は選んだもの。それ以外（あり得ないが念のため）は dryrun
+      MODE: ${{ github.event.inputs.mode || (github.event_name == 'schedule' && 'run') || 'dryrun' }}
+      GOAL_ID: ${{ github.event.inputs.goal_id || '' }}
+      DONE_DATE: ${{ github.event.inputs.date || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install --quiet requests google-auth
+
+      - name: 数字を取る・判定する・目標を決める
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$MODE" = "done" ]; then
+            python agent/trio.py done --goal "$GOAL_ID" --date "$DONE_DATE"
+          elif [ "$MODE" = "dryrun" ]; then
+            python agent/trio.py run --dry
+          else
+            python agent/trio.py run
+          fi
+
+      - name: 検査して記録を残す
+        if: env.MODE != 'dryrun'
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "main 以外では記録を残しません"; exit 0
+          fi
+          if [ -z "$(git status --porcelain -- data/agent/trio)" ]; then
+            echo "変更なし"; exit 0
+          fi
+          python agent/trio.py validate
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/agent/trio
+          git commit -m "3つの係 週次の記録 $(date -u +%Y%m%d)"
+          git pull --rebase origin main && git push origin HEAD:main
